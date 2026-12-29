@@ -1,0 +1,18 @@
+# Environment secrets and local credentials
+.env
+.env.*
+!.env.example
+.dev.vars
+.wrangler/
+.cloudflare/
+*.pem
+*.key
+*.p12
+*.log
+
+# Node and build artefacts
+node_modules/
+dist/
+build/
+.DS_Store
+Thumbs.db

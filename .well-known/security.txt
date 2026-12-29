@@ -1,0 +1,5 @@
+Contact: mailto:chatterjee.subha24@gmail.com
+Expires: 2027-12-29T23:59:59Z
+Preferred-Languages: en, bn, hi
+Canonical: https://e-cat007.github.io/2025ECAT/.well-known/security.txt
+Policy: https://e-cat007.github.io/2025ECAT/SECURITY.md
