@@ -35,6 +35,12 @@ async function openPage(path, viewport, name) {
   record(title.length > 10, name + ": document title exists");
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
   record(!overflow, name + ": no horizontal overflow at " + viewport.width + "px");
+  const shortButtons = await page.locator("button:visible").evaluateAll(items =>
+    items.filter(item => item.getBoundingClientRect().height < 43.5)
+      .map(item => (item.id || item.className || item.textContent || "button").toString().trim().slice(0, 70))
+  );
+  record(shortButtons.length === 0, name + ": visible buttons are at least 44px high" +
+    (shortButtons.length ? " (" + shortButtons.join(", ") + ")" : ""));
   if (path !== "index.html") {
     const homeLink = page.locator('a[aria-label="Return to ECAT homepage"]').first();
     record(await homeLink.count() > 0 && await homeLink.isVisible().catch(() => false), name + ": visible return-to-home link");
@@ -65,6 +71,7 @@ try {
   // Every public page is checked at both desktop and mobile widths.
   for (const [label, viewport] of [
     ["desktop", { width: 1440, height: 960 }],
+    ["small-mobile", { width: 360, height: 800 }],
     ["mobile", { width: 390, height: 844 }]
   ]) {
     for (const path of pages) {
@@ -79,7 +86,7 @@ try {
           return Math.ceil(el.getBoundingClientRect().height / lineHeight);
         });
         record(headlineLines <= 2, label + ": homepage headline stays compact");
-        if (label === "mobile") {
+        if (viewport.width <= 760) {
           const mobileNavHeight = await page.locator("nav.top.desk").evaluate(el => el.getBoundingClientRect().height);
           const navColor = await page.locator("nav.top.desk a").first().evaluate(el => getComputedStyle(el).color);
           record(mobileNavHeight <= 60, "mobile: homepage navigation stays on one compact row");
@@ -89,7 +96,7 @@ try {
         record(await page.locator("#showcaseAutoLabel").innerText() === "AUTO · 5 SEC", label + ": Explore ECAT advertises the five-second interval");
         record(await page.locator("#programmeAutoLabel").innerText() === "AUTO · 5 SEC", label + ": Learning at Every Stage advertises the five-second interval");
         const columns = await page.locator("#method .method-step").evaluateAll(items => [...new Set(items.slice(0, 3).map(el => Math.round(el.getBoundingClientRect().left)))].length);
-        record(columns === (label === "mobile" ? 1 : 3), label + ": teaching cards use the intended responsive grid");
+        record(columns === (viewport.width <= 760 ? 1 : 3), label + ": teaching cards use the intended responsive grid");
         await page.evaluate(() => {
           const section = document.querySelector("#method");
           const top = section.getBoundingClientRect().top + window.scrollY;
@@ -116,9 +123,14 @@ try {
         const bnTitle = await page.locator("#method-title").innerText();
         record(bnTitle.includes("বুঝে শেখা"), label + ": Bengali default copy restores correctly");
 
-        if (label === "mobile") {
-          record(await page.locator("#barMitraOpen").isVisible(), "mobile: Mitra is available in the fixed quick-access bar");
+        if (viewport.width <= 760) {
+          record(await page.locator("#barMitraOpen").isVisible(), label + ": Mitra is available in the fixed quick-access bar");
           await page.locator("#barMitraOpen").click();
+          await page.locator("#chat").waitFor({ state: "visible" });
+          const barExpanded = await page.locator("#barMitraOpen").getAttribute("aria-expanded");
+          record(barExpanded === "true", label + ": quick-access bar opens Mitra");
+          await page.locator("#helpClose").click();
+          await page.locator("#chat").waitFor({ state: "hidden" });
         }
         await page.locator("#methodMitraOpen").click();
         const expanded = await page.locator("#ab").getAttribute("aria-expanded");
