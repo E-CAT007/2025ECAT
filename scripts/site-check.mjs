@@ -72,7 +72,7 @@ else pass("no duplicate HTML IDs");
 
 
 const coreJs = read("assets/ecat-core.js");
-const publicGoogleLinkSources = html + "\\n" + coreJs;
+const publicGoogleLinkSources = html + "\\n" + coreJs + " " + readme;
 if (publicGoogleLinkSources.includes("https://share.google/VwIIbLHQxvUFkw81a4")) {
   fail("old shortened ECAT Google profile link remains in the homepage or Quick Help");
 } else pass("homepage and Quick Help do not use the old shortened Google link");
