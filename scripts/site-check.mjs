@@ -95,7 +95,7 @@ const gallerySection = html.match(/<section[^>]*id="learning-gallery"[^>]*>[\s\S
 if (!gallerySection) fail("prominent homepage learning gallery is missing");
 else if (html.indexOf('id="learning-gallery"') > html.indexOf('id="showcase"')) fail("learning gallery must appear before the 12-slide showcase");
 else pass("learning gallery is prominently placed before the main showcase");
-const galleryPhotoIds = ["8363040","3231358","4622108","6256258","8471840","35571660","5212337"];
+const galleryPhotoIds = ["8923036","12199101","8423405","5905531","5427666","10643463","10498787"];
 if (!gallerySection.includes('data-programme-slideshow')) fail("independent homepage photo slideshow is missing");
 else {
   for (const photoId of galleryPhotoIds) {
@@ -111,8 +111,10 @@ else {
   const slideCount = (gallerySection.match(/data-program-slide/g) || []).length;
   if (slideCount !== galleryPhotoIds.length) fail("learning gallery should contain seven photos (found " + slideCount + ")");
   else pass("all seven retained and new educational photos are in the homepage gallery");
-  if (["Kaboompics","MART PRODUCTION","Tuấn Nguyễn","Max Fischer"].some(name => gallerySection.includes(name))) fail("photographer names must not appear in the visible gallery");
+  if (["Mikhail Nilov","Eternal Traveler","Pavel Danilyuk","Katerina Holmes","Tima Miroshnichenko","Ron Lach","Micah Eleazar"].some(name => gallerySection.includes(name))) fail("photographer names must not appear in the visible gallery");
   else pass("photographer names are not displayed in the visible slideshow");
+  if (!gallerySection.includes("not photographs of ECAT classrooms")) fail("stock-photo disclaimer is missing from the homepage gallery");
+  else pass("illustrative stock photos are clearly distinguished from real ECAT centre photographs");
 }
 const programSlide = html.match(/<article[^>]*class="ad-slide program-feature"[^>]*>[\s\S]*?<\/article>/i)?.[0] || "";
 if (!programSlide) fail("programme showcase slide is missing");
@@ -281,6 +283,10 @@ if (homepage.includes("Live sources")) fail("Mitra launcher must not claim live 
 else pass("Mitra launcher does not promise unavailable live sources");
 if (!homepage.includes("ECAT · Puinan (Babnan More)")) fail("Puinan coaching point name should include both Puinan and Babnan More");
 else pass("Puinan centre is named consistently with its Babnan More landmark");
+const centresPolicy = homepage + "\n" + read("coaching-danrpur-hooghly.html") + "\n" + read("about-ecat.html") + "\n" + read("assets/ecat-core.js");
+if (!centresPolicy.includes("currently used only for urgent cases") || !centresPolicy.includes("very limited capacity") || !centresPolicy.includes("online classes")) {
+  fail("Puinan must be urgent-cases-only with very limited capacity, while Danrpur/online options are recommended");
+} else pass("Danrpur/online priority and urgent-cases-only Babnan policy are published");
 if (!homepage.includes('id="vw" type="button" aria-label="Switch between mobile and desktop layout preview"') ||
     !mitraCore.includes("setAttribute('aria-label',mode==='mobile'?")) {
   fail("Mobile/desktop preview toggle must have a screen-reader label that updates with its state");
@@ -413,6 +419,8 @@ if (!fs.existsSync(advertisementAsset) || fs.statSync(advertisementAsset).size <
 if (/data:image\/webp;base64,/i.test(performanceHomepage)) {
   fail("homepage must not duplicate the large advertisement as embedded base64 data");
 } else pass("homepage uses a cacheable image file instead of repeated embedded base64");
+if (/images\.openai\.com\/static-rsc/i.test(performanceHomepage)) fail("old unlabelled Google-photo archive previews must be removed");
+else pass("old unreliable Google-photo archive previews have been removed");
 if ((performanceHomepage.match(/assets\/ecat-advertisement\.webp/g) || []).length < 5) {
   fail("homepage advertisement and social previews must reference the shared image asset");
 } else pass("homepage references the shared advertisement asset for slide and social previews");
