@@ -1,0 +1,122 @@
+:root{color-scheme:light;--subha-ink:#13234a;--subha-muted:#5a6781;--subha-navy:#091633;--subha-blue:#294d9a;--subha-cyan:#56d9e8;--subha-gold:#f4d37d;--subha-line:#dce5f3;--subha-surface:#f5f7fc;box-sizing:border-box}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--subha-surface);color:var(--subha-ink);font:400 17px/1.6 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans Bengali",sans-serif}
+a{color:inherit}
+button{font:inherit}
+.skip-link{position:absolute;left:12px;top:-60px;z-index:20;padding:10px 14px;border-radius:10px;background:#fff;color:#14234a;font-weight:800}
+.skip-link:focus{top:12px}
+.subha-topbar{position:relative;z-index:5;background:#0b1735;color:#fff;box-shadow:0 8px 28px #07132b24}
+.subha-topbar-inner{width:min(1200px,100% - 40px);min-height:82px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:22px}
+.subha-brand{display:flex;align-items:center;gap:12px;min-width:190px;color:#fff;text-decoration:none}
+.subha-brand img{display:block;width:62px;height:42px;object-fit:contain;padding:3px;border-radius:8px;background:#fff}
+.subha-brand span{display:flex;flex-direction:column;line-height:1.1}
+.subha-brand strong{font-size:1.18rem;font-weight:900;letter-spacing:.08em}
+.subha-brand small{margin-top:5px;color:#f4d37d;font-size:.63rem;font-weight:900;letter-spacing:.16em}
+.subha-nav{display:flex;align-items:center;justify-content:center;gap:clamp(10px,1.8vw,24px);flex-wrap:wrap}
+.subha-nav a{color:#e5ecff;text-decoration:none;font-size:.88rem;font-weight:750;transition:color .18s ease}
+.subha-nav a:hover,.subha-nav a:focus-visible{color:#ffe18c}
+.subha-language{display:flex;align-items:center;gap:4px;padding:4px;border:1px solid #ffffff35;border-radius:999px;background:#ffffff0b}
+.subha-language button{padding:7px 10px;border:0;border-radius:999px;background:transparent;color:#e8efff;font-size:.72rem;font-weight:800;white-space:nowrap;cursor:pointer}
+.subha-language button[aria-pressed="true"]{background:#f4d37d;color:#14234a}
+.subha-hero{position:relative;overflow:hidden;padding:clamp(56px,7vw,92px) 22px;background:radial-gradient(circle at 82% 18%,#6757c766 0,transparent 34%),radial-gradient(circle at 12% 90%,#20c5d633 0,transparent 36%),linear-gradient(125deg,#081630,#16376e 60%,#382666);color:#fff}
+.subha-hero:before,.subha-hero:after{position:absolute;content:"";border:1px solid #ffffff20;border-radius:50%;pointer-events:none}
+.subha-hero:before{width:500px;height:500px;right:-170px;top:-270px;box-shadow:0 0 0 34px #ffffff09,0 0 0 76px #ffffff06}
+.subha-hero:after{width:240px;height:240px;left:-150px;bottom:-175px;box-shadow:0 0 0 30px #ffffff08}
+.subha-hero-inner{position:relative;z-index:1;width:min(1160px,100%);margin:auto;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(250px,.75fr);align-items:center;gap:clamp(28px,5vw,72px)}
+.subha-hero-copy{max-width:760px}
+.subha-eyebrow,.subha-kicker{display:block;color:#f5d77f;font-size:.74rem;font-weight:950;letter-spacing:.17em;text-transform:uppercase}
+.subha-hero h1{max-width:850px;margin:16px 0;font-size:clamp(2.7rem,6vw,5.4rem);line-height:1.03;letter-spacing:-.045em}
+.subha-hero h1 em{display:block;color:#8be5ec;font-style:normal}
+.subha-hero-copy>p{max-width:700px;margin:0;color:#e0eaff;font-size:clamp(1.02rem,1.7vw,1.2rem);line-height:1.75}
+.subha-hero-tags{display:flex;flex-wrap:wrap;gap:9px;margin-top:26px}
+.subha-hero-tags span{padding:8px 14px;border:1px solid #ffffff42;border-radius:999px;background:#ffffff0e;color:#f6f8ff;font-size:.83rem;font-weight:800}
+.subha-hero-panel{position:relative;overflow:hidden;display:flex;min-height:290px;flex-direction:column;justify-content:center;padding:clamp(24px,3vw,38px);border:1px solid #ffffff40;border-radius:28px;background:linear-gradient(145deg,#ffffff18,#ffffff09);box-shadow:0 24px 58px #030a1d55;backdrop-filter:blur(10px)}
+.subha-panel-icon{position:absolute;right:22px;top:16px;color:#ffdc83;font-size:2.7rem}
+.subha-panel-label{color:#ffdf8a;font-size:.68rem;font-weight:950;letter-spacing:.16em}
+.subha-hero-panel>strong{font-size:clamp(1.5rem,2.4vw,2.05rem);line-height:1.15}
+.subha-hero-panel>strong:nth-of-type(2){color:#8be5ec}
+.subha-hero-panel p{margin:14px 0;color:#dce7ff;line-height:1.6}
+.subha-panel-rule{display:flex;gap:6px;margin:6px 0 13px}
+.subha-panel-rule span{height:4px;flex:1;border-radius:99px;background:linear-gradient(90deg,#f6d47c,#64dce7)}
+.subha-hero-panel small{color:#d3def6;font-size:.75rem}
+.subha-main{width:min(1160px,100%);margin:auto;padding:clamp(42px,6vw,76px) 22px 78px}
+.subha-section-heading{max-width:790px;margin-bottom:28px}
+.subha-section-heading .subha-kicker,.subha-round-header .subha-kicker,.subha-existing-callout .subha-kicker{color:#5e69bd}
+.subha-section-heading h2,.subha-existing-callout h2{margin:9px 0 10px;color:#132752;font-size:clamp(1.9rem,4vw,2.85rem);line-height:1.1;letter-spacing:-.025em}
+.subha-section-heading p,.subha-existing-callout p{margin:0;color:var(--subha-muted);line-height:1.75}
+.subha-game-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.subha-game-card{position:relative;display:flex;min-width:0;min-height:255px;flex-direction:column;align-items:flex-start;gap:12px;padding:clamp(19px,2vw,26px);overflow:hidden;border:1px solid #dce4f2;border-radius:23px;background:#fff;color:var(--subha-ink);text-align:left;box-shadow:0 13px 34px #14264c0d;cursor:pointer;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.subha-game-card:before{position:absolute;right:-40px;top:-55px;width:150px;height:150px;border-radius:50%;background:#6076d30a;content:"";pointer-events:none}
+.subha-game-card:hover{transform:translateY(-5px);border-color:#9eafe0;box-shadow:0 20px 42px #10234f18}
+.subha-game-card[aria-pressed="true"]{border-color:#3154aa;box-shadow:0 0 0 3px #3154aa20,0 18px 38px #10234f12}
+.subha-game-icon{display:grid;width:62px;height:62px;place-items:center;border-radius:19px;background:linear-gradient(135deg,#edf2ff,#e7f9fb);color:#3154aa;font-size:2rem;font-weight:950}
+.words-game .subha-game-icon{background:linear-gradient(135deg,#f0eaff,#fcefff);color:#7250b8}
+.science-game .subha-game-icon{background:linear-gradient(135deg,#e2f8f0,#e8f8ff);color:#168574}
+.knowledge-game .subha-game-icon{background:linear-gradient(135deg,#fff2d9,#fff0ee);color:#b16c24}
+.subha-game-kicker{color:#6a75b6;font-size:.65rem;font-weight:950;letter-spacing:.12em}
+.subha-game-card strong{font-size:clamp(1.2rem,1.55vw,1.48rem);line-height:1.2}
+.subha-game-card small{color:#5f6d86;font-size:.9rem;line-height:1.55}
+.subha-game-start{display:flex;align-items:center;gap:9px;margin-top:auto;color:#294d9a;font-size:.86rem;font-weight:900}
+.subha-game-start b{display:grid;width:25px;height:25px;place-items:center;border-radius:50%;background:#edf2ff;font-size:1rem}
+.subha-round-panel{margin-top:32px;padding:clamp(20px,3.2vw,38px);border:1px solid #d9e3f4;border-radius:28px;background:linear-gradient(135deg,#fff,#f4f7ff 62%,#f1f0ff);box-shadow:0 22px 52px #0f235018}
+.subha-round-header{display:flex;align-items:flex-start;justify-content:space-between;gap:18px}
+.subha-round-header h2{margin:7px 0;color:#12254e;font-size:clamp(1.6rem,3vw,2.3rem)}
+.subha-text-button{padding:9px 13px;border:1px solid #d4dcef;border-radius:12px;background:#fff;color:#2c4a91;font-weight:800;cursor:pointer}
+.subha-round-meta{display:flex;justify-content:space-between;gap:12px;margin:18px 0 10px;color:#52617d;font-size:.9rem;font-weight:800}
+.subha-progress{height:9px;overflow:hidden;border-radius:99px;background:#dce5f4}
+.subha-progress span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#3358b5,#42c9d8);transition:width .25s ease}
+.subha-question-card{margin-top:23px;padding:clamp(19px,3vw,30px);border:1px solid #e0e7f4;border-radius:22px;background:#fff}
+.subha-question-label{color:#6371b9;font-size:.68rem;font-weight:950;letter-spacing:.16em}
+.subha-question-bn,.subha-question-en{margin:13px 0 0;color:#1a2c54;font-size:clamp(1.12rem,2vw,1.42rem);font-weight:800;line-height:1.55;white-space:pre-line}
+.subha-question-en{color:#4e5f7a;font-size:1rem;font-weight:600}
+.subha-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:22px}
+.subha-option{display:flex;min-width:0;align-items:flex-start;gap:12px;padding:15px 16px;border:1px solid #dbe3f0;border-radius:15px;background:#fbfcff;color:#21345b;text-align:left;cursor:pointer;transition:border-color .16s ease,background .16s ease}
+.subha-option:hover:not(:disabled){border-color:#91a6d8;background:#f1f5ff}
+.subha-option:disabled{cursor:default}
+.subha-option .option-mark{display:grid;flex:0 0 27px;width:27px;height:27px;place-items:center;border-radius:9px;background:#e7edfb;color:#294b96;font-size:.8rem;font-weight:950}
+.subha-option .option-copy{display:flex;min-width:0;flex-direction:column;gap:3px;font-weight:750;line-height:1.45}
+.subha-option .option-copy small{color:#687691;font-size:.82rem;font-weight:550}
+.subha-option.is-correct{border-color:#29966f;background:#edfaf4}
+.subha-option.is-correct .option-mark{background:#24956e;color:#fff}
+.subha-option.is-wrong{border-color:#d36b68;background:#fff2f1}
+.subha-option.is-wrong .option-mark{background:#bd5754;color:#fff}
+.subha-feedback{margin-top:16px;padding:17px 19px;border-left:4px solid #3154aa;border-radius:12px;background:#eef3ff;color:#1c315e}
+.subha-feedback strong{font-size:1.02rem}
+.subha-feedback p{margin:6px 0 0;line-height:1.65}
+.subha-explanation-bn{color:#1c315e}
+.subha-explanation-en{color:#596984}
+.subha-round-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.subha-primary-button,.subha-secondary-button,.subha-existing-button{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:11px 18px;border:1px solid transparent;border-radius:13px;font-weight:900;text-decoration:none;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease}
+.subha-primary-button{background:linear-gradient(110deg,#294d9a,#5644a5);color:#fff;box-shadow:0 10px 22px #314d9925}
+.subha-primary-button:disabled{opacity:.48;cursor:not-allowed;box-shadow:none}
+.subha-secondary-button{border-color:#d5dfef;background:#fff;color:#29477f}
+.subha-primary-button:hover:not(:disabled),.subha-secondary-button:hover,.subha-existing-button:hover{transform:translateY(-2px)}
+.subha-result{margin-top:24px;padding:clamp(22px,3vw,34px);border:1px solid #e7d69d;border-radius:21px;background:radial-gradient(circle at 88% 10%,#ffe7a744,transparent 36%),linear-gradient(135deg,#fffdf4,#f5f7ff);text-align:center}
+.subha-result-spark{display:block;color:#d29a28;font-size:2.5rem}
+.subha-result h3{margin:9px 0;color:#172d61;font-size:clamp(1.7rem,3vw,2.3rem)}
+.subha-result p{color:#596982}
+.subha-result-score{display:block;margin:8px 0 18px;color:#294d9a;font-size:clamp(2.5rem,5vw,4rem);font-weight:950;letter-spacing:-.04em}
+.subha-note{display:flex;gap:15px;align-items:flex-start;margin-top:32px;padding:18px 20px;border:1px solid #dfe7f4;border-radius:18px;background:#fff}
+.subha-note>span{color:#c28a24;font-size:1.5rem}
+.subha-note strong{color:#1b315e}
+.subha-note p{margin:4px 0 0;color:#66728a;font-size:.9rem;line-height:1.6}
+.subha-existing-callout{display:flex;align-items:center;justify-content:space-between;gap:26px;margin-top:42px;padding:clamp(22px,3.5vw,34px);border:1px solid #dce3f2;border-radius:24px;background:linear-gradient(120deg,#eaf3ff,#f4f0ff 58%,#ecfbfb)}
+.subha-existing-callout>div{max-width:690px}
+.subha-existing-callout h2{font-size:clamp(1.35rem,2.7vw,2rem)}
+.subha-existing-button{flex:0 0 auto;background:#203f89;color:#fff}
+.subha-footer{padding:30px 20px;background:#0b1735;color:#d9e4ff;text-align:center}
+.subha-footer-inner{width:min(1120px,100%);margin:auto}
+.subha-footer-brand{color:#fff;font-weight:950;letter-spacing:.1em;text-decoration:none}
+.subha-footer p{margin:6px 0;color:#c6d2ed;font-size:.88rem}
+.subha-footer-inner>div{display:flex;justify-content:center;flex-wrap:wrap;gap:18px;margin:15px 0}
+.subha-footer-inner>div a{color:#f4d37d;font-size:.85rem;font-weight:750;text-decoration:none}
+.subha-footer small{color:#aab9d9;font-size:.76rem}
+.subha-games-page [hidden]{display:none!important}
+.subha-games-page[data-language="bn"] .subha-question-en,.subha-games-page[data-language="bn"] .subha-option .option-copy small,.subha-games-page[data-language="bn"] .subha-explanation-en{display:none}
+.subha-games-page[data-language="en"] .subha-question-bn,.subha-games-page[data-language="en"] .subha-option .option-copy>span,.subha-games-page[data-language="en"] .subha-explanation-bn{display:none}
+:focus-visible{outline:3px solid #efbd4e;outline-offset:3px}
+@media(max-width:1050px){.subha-topbar-inner{flex-wrap:wrap;padding:13px 0}.subha-nav{order:3;flex:1 0 100%;justify-content:flex-start}.subha-hero-inner{grid-template-columns:minmax(0,1.2fr) minmax(220px,.8fr)}.subha-game-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){.subha-topbar-inner{width:calc(100% - 28px);gap:12px}.subha-language{margin-left:auto}.subha-nav{overflow-x:auto;flex-wrap:nowrap;padding:2px 0 5px}.subha-nav a{white-space:nowrap}.subha-hero{padding:48px 18px}.subha-hero-inner{grid-template-columns:1fr}.subha-hero-panel{min-height:0}.subha-main{padding:38px 16px 60px}.subha-game-grid{grid-template-columns:1fr}.subha-game-card{min-height:215px}.subha-options{grid-template-columns:1fr}.subha-existing-callout{align-items:flex-start;flex-direction:column}}
+@media(max-width:430px){.subha-topbar-inner{justify-content:flex-start}.subha-brand{min-width:0}.subha-brand img{width:50px;height:38px}.subha-brand span strong{font-size:1rem}.subha-brand span small{font-size:.56rem}.subha-language{gap:2px}.subha-language button{padding:7px 8px;font-size:.65rem}.subha-hero h1{font-size:clamp(2.3rem,11vw,3.3rem)}.subha-round-header{flex-direction:column}.subha-round-meta{font-size:.8rem}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.subha-game-card,.subha-primary-button,.subha-secondary-button,.subha-existing-button,.subha-option,.subha-progress span{transition:none}.subha-game-card:hover,.subha-primary-button:hover,.subha-secondary-button:hover,.subha-existing-button:hover{transform:none}}
