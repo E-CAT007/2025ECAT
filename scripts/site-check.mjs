@@ -276,8 +276,9 @@ const translatedHeroTitles = [...coreSource.matchAll(/heroTitle:'([^']*)'/g)].ma
 const translatedHeroSubtitles = [...coreSource.matchAll(/heroSubtitle:'([^']*)'/g)].map(match => match[1]);
 if (translatedHeroTitles.length < 6 || translatedHeroTitles.some(value => /[<>]/.test(value))) fail("hero title translations must be plain text in Bengali, English and Hindi dictionaries");
 else pass("hero title dictionary values are plain text; no HTML tags can leak into the page");
-if (translatedHeroSubtitles.length < 6 || translatedHeroSubtitles.some(value => /[<>]/.test(value)) || !translatedHeroSubtitles.every(value => ["CBSE", "ICSE/CISCE", "WBBSE", "WBCHSE"].every(board => value.includes(board)))) fail("all language dictionaries must provide the complete plain-text board subtitle");
-else pass("all language dictionaries preserve the complete board subtitle as plain text");
+const latestHeroSubtitles = translatedHeroSubtitles.slice(-3);
+if (latestHeroSubtitles.length !== 3 || latestHeroSubtitles.some(value => /[<>]/.test(value) || !/Class XII|कक्षा XII/.test(value)) || !html.includes("Bengali &amp; English medium · WBBSE, WBCHSE, CBSE &amp; CISCE")) fail("hero translations must use a short class/location subtitle while the summary preserves all board and medium information");
+else pass("hero translations use a compact local subtitle and the summary retains all supported boards and mediums");
 if (coreSource.includes("renderHeroTitle") || coreSource.includes("restoreHeroTitle")) fail("legacy HTML-parsing hero renderer must be removed");
 else pass("legacy fragile HTML parser is removed from language switching");
 
@@ -527,7 +528,7 @@ if (!html.includes('href="assets/method-section.css"') || !methodCss.includes("g
 else pass("teaching approach has responsive desktop/tablet/mobile layouts, keyboard focus and reduced-motion support");
 if (!methodMarkup.includes('href="learning-games.html"') || !methodMarkup.includes('id="methodMitraOpen"') || !methodMarkup.includes('href="https://wa.me/918101375578') || !methodMarkup.includes('rel="noopener noreferrer"')) fail("teaching approach actions must connect to Prep Arcade, Mitra and the teaching team");
 else pass("teaching approach actions connect to Prep Arcade, Mitra and the teaching team");
-if (!methodCore.includes("byId('methodMitraOpen')?.addEventListener('click',openHelp)") || !methodCore.includes("methodSection.lang=lang==='bn'") || !methodCore.includes("methodSection.lang='bn'")) fail("teaching approach Mitra button or language semantics are not connected");
+if (!methodCore.includes("byId('methodMitraOpen')?.addEventListener('click',openHelp)") || !methodCore.includes("const textLang=lang==='bn'?'bn':lang==='hi'?'hi':'en'") || !methodCore.includes("methodSection.lang=textLang") || !methodCore.includes("methodSection.lang='bn'")) fail("teaching approach Mitra button or language semantics are not connected");
 else pass("teaching approach opens the existing Mitra panel and updates language semantics");
 for (const key of ["methodV2Kicker","methodV2Title","methodV2Intro","methodV2Step1Title","methodV2Step1Text","methodV2Step2Title","methodV2Step2Text","methodV2Step3Title","methodV2Step3Text","methodV2Step4Title","methodV2Step4Text","methodV2Step5Title","methodV2Step5Text","methodV2Games","methodV2Mitra","methodV2WhatsApp","methodV2Note"]) { if (!methodCore.includes(key + ":")) fail("teaching approach translation is missing " + key); }
 if (["bn","en","hi"].every(lang => methodCore.includes("Object.assign(translations."+lang) && methodCore.includes("methodV2Step5Text:"))) pass("teaching approach has Bengali, English and Hindi translations");
