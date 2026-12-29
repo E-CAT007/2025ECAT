@@ -289,3 +289,7 @@
 @media(max-width:850px){.learning-gallery-shell{grid-template-columns:1fr;gap:22px}.gallery-heading{max-width:680px}.learning-gallery .programme-slideshow .program-visuals{height:clamp(290px,58vw,400px)}}
 @media(max-width:520px){.learning-gallery{padding:42px 14px}.learning-gallery-shell{gap:18px}.program-stage-panel{grid-template-columns:1fr;min-height:0}.program-stage-panel .btn{grid-column:1}}
 @media(prefers-reduced-motion:reduce){.learning-gallery:before{display:none}}
+
+.programme-auto-label{display:inline-flex;align-items:center;min-height:38px;padding:0 11px;border:1px solid #dbe4f4;border-radius:999px;background:#fff;color:#566584;font-size:.72rem;font-weight:900;letter-spacing:.08em}
+@media(max-width:600px){.programme-auto-label{min-height:34px;font-size:.67rem}}
+@media(prefers-reduced-motion:reduce){.programme-auto-label{transition:none}}

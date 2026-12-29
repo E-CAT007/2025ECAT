@@ -27,10 +27,35 @@ jobs:
       - name: Build and verify the public-only Pages directory
         run: node scripts/prepare-pages.mjs
 
+      - name: Install Playwright browser test dependency
+        run: npm install --no-save --package-lock=false playwright
+
+      - name: Install Chromium for rendered browser checks
+        run: npx playwright install --with-deps chromium
+
+      - name: Start local preview server
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/ecat-preview.log 2>&1 &
+          echo $! > /tmp/ecat-preview.pid
+          for attempt in $(seq 1 20); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+
+      - name: Test rendered desktop, mobile and quiz journeys
+        run: node scripts/browser-check.mjs
+
+      - name: Upload browser screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ecat-browser-review-${{ github.sha }}
+          path: browser-artifacts/
+          if-no-files-found: ignore
+
       - name: Check JavaScript syntax
         run: |
           node --check assets/ecat-core.js
           node --check assets/ecat-premium.js
           node --check assets/mitra-ai.js
           node --check assets/programme-slideshow.js
+          node --check assets/page-motion.js
+          node --check scripts/browser-check.mjs
           node --check assets/learning-games.js

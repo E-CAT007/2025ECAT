@@ -12,6 +12,7 @@
 <link rel="icon" href="assets/ecat-icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/landing-pages.css">
 <link rel="stylesheet" href="assets/learning-games.css">
+<link rel="stylesheet" href="assets/page-motion.css">
 <meta property="og:type" content="website">
 <meta property="og:title" content="ECAT Prep Arcade — Easy Revision Games · ECAT">
 <meta property="og:description" content="Play easy revision games in Mathematics, English, Science and General Knowledge. Try subject or mixed rounds in Bengali, English or bilingual mode.">
@@ -148,6 +149,16 @@
       <p id="resultSummary"></p>
       <div class="result-score" id="resultScore">0 / 5</div>
       <p id="resultEncouragement"></p>
+      <div class="quiz-result-share" aria-labelledby="shareResultHeading">
+        <h4 id="shareResultHeading">Send your result to ECAT</h4>
+        <p>Enter your name so the teaching team can identify your quiz result. Your score is also saved on this device.</p>
+        <label for="studentResultName">Student name</label>
+        <input id="studentResultName" name="studentResultName" type="text" maxlength="60" autocomplete="name" placeholder="Enter your full name" required>
+        <label for="studentResultClass">Class (optional)</label>
+        <input id="studentResultClass" name="studentResultClass" type="text" maxlength="30" placeholder="e.g. Class VII">
+        <button type="button" class="quiz-primary-button" id="shareResultButton">Share result on WhatsApp ↗</button>
+        <p class="quiz-share-status" id="quizShareStatus" role="status" aria-live="polite">WhatsApp opens with your result. Please press Send there.</p>
+      </div>
       <button type="button" class="quiz-primary-button" id="playAgainButton">Play this subject again</button>
       <button type="button" class="quiz-secondary-button" id="chooseNewSubjectButton">Choose another subject</button>
     </div>
@@ -156,7 +167,7 @@
   <noscript><p class="games-note">Please enable JavaScript in your browser to play the interactive quizzes. You can still explore ECAT classes and learning information from the main website.</p></noscript>
   <section class="games-note" aria-label="Learning note">
     <span class="games-note-icon" aria-hidden="true">✦</span>
-    <div><strong>Small steps make strong learners.</strong><p>These short practice rounds are designed for revision and curiosity. They are not formal tests or a substitute for a student's current school syllabus.</p></div>
+    <div><strong>Small steps make strong learners.</strong><p>This is ECAT's current starter practice set: 20 unique questions across Mathematics, English, Science and General Knowledge. The mixed round reuses questions from those sets. Board-wise, class-wise and chapter-wise coverage is still being developed, so this is not yet a complete syllabus question bank or a formal school assessment.</p></div>
   </section>
 
   <section class="games-next-step">
@@ -179,9 +190,10 @@
       <span>Additional phone: <a href="tel:+919800487785">9800487785</a></span>
     </div>
     <p><a href="index.html" aria-label="Return to ECAT homepage">Return to ECAT Home</a> · <a href="about-ecat.html">About ECAT</a> · <a href="boards-and-classes.html">Boards &amp; classes</a> · <a href="coaching-danrpur-hooghly.html">Our centres</a></p>
-    <p class="games-privacy-note">Quiz answers and scores stay in this browser session. No account or student profile is required.</p>
+    <p class="games-privacy-note">Quiz scores are saved only on this device. Sending a result to ECAT is optional and requires you to press Send in WhatsApp.</p>
   </div>
 </footer>
 <script src="assets/learning-games.js" defer></script>
+<script src="assets/page-motion.js" defer></script>
 </body>
 </html>

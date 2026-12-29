@@ -102,3 +102,16 @@
 @media(max-width:600px){.mixed-category{grid-column:1/-1;width:100%}}
 @media(max-width:390px){.game-category-grid{grid-template-columns:1fr}.mixed-category{grid-column:auto;width:100%}}
 @media(prefers-reduced-motion:reduce){.game-category{animation:none!important}}
+
+
+/* Student result-sharing panel: clear, accessible and deliberately separate from quiz scoring. */
+.quiz-result-share{width:min(100%,560px);margin:24px auto 18px;padding:20px;border:1px solid #d8e2f2;border-radius:18px;background:linear-gradient(145deg,#f7faff,#fff);text-align:left}
+.quiz-result-share h4{margin:0 0 7px;color:#172d5b;font-size:1.1rem}
+.quiz-result-share>p{margin:0 0 14px;color:#596984;font-size:.9rem;line-height:1.6}
+.quiz-result-share label{display:block;margin:12px 0 5px;color:#334667;font-size:.86rem;font-weight:800}
+.quiz-result-share input{display:block;width:100%;min-height:45px;padding:10px 12px;border:1px solid #cbd6e8;border-radius:10px;background:#fff;color:#1b2c4e;font:inherit}
+.quiz-result-share input:focus-visible{outline:3px solid #e4b64c;outline-offset:2px}
+.quiz-result-share #shareResultButton{width:100%;margin-top:15px}
+.quiz-share-status{min-height:1.5em;margin:10px 0 0!important;color:#52627d;font-size:.82rem!important}
+.quiz-share-status a{color:#234a9a;font-weight:800}
+@media(prefers-reduced-motion:reduce){.quiz-result-share input{scroll-behavior:auto}}

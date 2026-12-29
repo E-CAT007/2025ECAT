@@ -1,51 +1,39 @@
-/* Small teaching-section refinements that extend the original homepage layout. */
-/* The two-column layout, section background, list counters and responsive stacking
-   remain owned by homepage.css. This file styles only new content inside #method. */
-#method .method-intro{
-  display:flex;min-width:0;flex-direction:column;align-self:center;align-items:flex-start;
-}
-#method .method-eyebrow{
-  display:inline-flex;margin:0 0 9px;color:#6250ae;font-size:.78rem;font-weight:900;letter-spacing:.09em;
-}
-#method .method-intro h2{
-  margin:0 0 12px!important;color:#10214b!important;font-size:clamp(2rem,4vw,2.8rem)!important;line-height:1.2!important;
-}
-#method .method-intro>p:not(.method-note){
-  max-width:48ch;margin:0!important;color:#40516f!important;font-size:clamp(1rem,1.35vw,1.12rem)!important;line-height:1.75!important;
-}
-#method .method-process{
-  display:inline-flex;align-items:center;margin-top:16px;padding:8px 12px;border:1px solid #dfe5f2;border-radius:12px;background:#ffffffc9;color:#34476e;font-size:.86rem;font-weight:800;
-}
-#method .method-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:19px}
-#method .method-action{
-  display:inline-flex;min-height:43px;align-items:center;justify-content:center;padding:9px 13px;border:1px solid transparent;border-radius:11px;
-  font:800 .86rem 'Hind Siliguri','Noto Sans Bengali',sans-serif;line-height:1.4;text-align:center;text-decoration:none;cursor:pointer;
-  transition:background .18s ease,border-color .18s ease,transform .18s ease,box-shadow .18s ease;
-}
-#method .method-action-primary{background:#203f89;color:#fff;box-shadow:0 7px 18px #203f8920}
-#method .method-action-primary:hover{background:#182f6c;box-shadow:0 10px 22px #203f8930}
-#method .method-action-secondary{border-color:#d6deed;background:#fff;color:#25375f}
-#method .method-action-secondary:hover{border-color:#8d9fd0;background:#f4f6ff}
-#method .method-action:hover{transform:translateY(-2px)}
-#method .method-action:focus-visible,#method .method-contact-link:focus-visible{outline:3px solid #e3ae32;outline-offset:3px}
-#method .method-contact-link{
-  display:inline-flex;margin-top:13px;color:#176b50;font-size:.91rem;font-weight:800;text-decoration:underline;text-decoration-color:#80b7a4;text-underline-offset:4px;
-}
-#method .method-note{max-width:48ch;margin:12px 0 0!important;color:#68758d!important;font-size:.82rem!important;line-height:1.55!important}
-#method .method-step-copy{min-width:0}
-#method .method-step-copy h3{margin:0 0 3px;color:#172a52;font:800 1.02rem/1.4 'Hind Siliguri','Noto Sans Bengali',sans-serif}
-#method .method-step-copy p{max-width:none!important;margin:0!important;color:#5b6a84!important;font:400 .9rem/1.58 'Hind Siliguri','Noto Sans Bengali',sans-serif!important}
-#method ol li{transition:transform .18s ease,box-shadow .18s ease!important}
-#method ol li:hover{transform:translateX(3px)!important;box-shadow:0 10px 23px #1c2a5018!important}
-@media(max-width:760px){
-  #method .method-intro{align-self:auto}
-  #method .method-intro h2{font-size:clamp(1.9rem,7vw,2.35rem)!important}
-  #method .method-actions{gap:8px}
-  #method .method-action{min-height:44px}
-  #method .method-step-copy h3{font-size:.99rem}
-  #method .method-step-copy p{font-size:.88rem!important}
-}
-@media(prefers-reduced-motion:reduce){
-  #method .method-action,#method ol li{transition:none!important}
-  #method .method-action:hover,#method ol li:hover{transform:none!important}
-}
+/* ECAT teaching approach: clear reading order, generous space and distinct next actions. */
+#method.method-platform{display:block!important;grid-template-columns:none!important;gap:0!important;padding:clamp(54px,7vw,86px) clamp(16px,3.5vw,36px)!important;color:#14213d!important;color-scheme:light!important;overflow:hidden!important;isolation:isolate;background:radial-gradient(circle at 8% 8%,#d9f1ff 0,transparent 27%),radial-gradient(circle at 94% 82%,#f4e8ff 0,transparent 28%),linear-gradient(135deg,#f5f8ff 0%,#fff 55%,#fffaf0 100%)!important}
+#method.method-platform:before{content:"";position:absolute;z-index:-1;right:-100px;top:80px;width:300px;height:300px;border:1px solid #6872c51c;border-radius:50%;box-shadow:0 0 0 28px #6872c50a,0 0 0 58px #6872c506;pointer-events:none}
+#method.method-platform .method-platform-shell{width:min(1180px,100%);margin:0 auto;display:grid;gap:clamp(24px,3vw,34px)}
+#method.method-platform .method-platform-heading{width:min(860px,100%);margin:0 auto;text-align:center}
+#method.method-platform .method-eyebrow{display:inline-flex;align-items:center;margin:0 0 12px;padding:7px 13px;border:1px solid #dce4f5;border-radius:999px;background:#fff;color:#4658a7;font-size:.78rem;font-weight:900;letter-spacing:.04em}
+#method.method-platform .method-platform-heading h2{max-width:none;margin:0 0 13px!important;color:#122452!important;font-size:clamp(2rem,4.6vw,3.25rem)!important;line-height:1.15!important;letter-spacing:-.035em;text-wrap:balance}
+#method.method-platform .method-platform-heading>p{max-width:70ch;margin:0 auto!important;color:#52617b!important;font-size:clamp(1rem,1.45vw,1.12rem)!important;line-height:1.8!important}
+#method.method-platform .method-flow{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:10px;margin:20px auto 0}
+#method.method-platform .method-flow span{display:inline-flex;align-items:center;min-height:38px;padding:7px 13px;border:1px solid #d8e1f2;border-radius:999px;background:#fff;color:#2d416f;font-size:.86rem;font-weight:850;box-shadow:0 5px 14px #1a2b5210}
+#method.method-platform .method-flow i{color:#9aa7c1;font-style:normal;font-weight:900}
+#method.method-platform .method-steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:15px;margin:0!important;padding:0!important;list-style:none!important;counter-reset:none!important}
+#method.method-platform .method-step{grid-column:span 2;display:flex!important;align-items:flex-start!important;gap:14px!important;min-width:0;min-height:190px;margin:0!important;padding:21px 19px!important;border:1px solid #dce4f1!important;border-radius:19px!important;background:#ffffffed!important;color:#172847!important;box-shadow:0 12px 30px #15234d0c!important;white-space:normal!important;overflow:visible!important;text-align:left;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease!important}
+#method.method-platform .method-step:nth-child(4){grid-column:2/span 2}
+#method.method-platform .method-step:nth-child(5){grid-column:4/span 2}
+#method.method-platform .method-step:before{content:none!important;display:none!important}
+#method.method-platform .method-step:hover{transform:translateY(-4px)!important;border-color:#b7c8e8!important;box-shadow:0 19px 36px #18294f16!important}
+#method.method-platform .method-step-index{display:grid;place-items:center;flex:0 0 46px;width:46px;height:46px;border:1px solid #d8e3f7;border-radius:14px;background:linear-gradient(145deg,#edf4ff,#e8eaff);color:#27489d;font:900 1rem/1 'Baloo Da 2','Noto Sans Bengali',sans-serif;box-shadow:inset 0 1px 0 #fff}
+#method.method-platform .method-step>div{min-width:0}
+#method.method-platform .method-step h3{margin:1px 0 8px;color:#172b56;font:850 1.06rem/1.42 'Hind Siliguri','Noto Sans Bengali',sans-serif}
+#method.method-platform .method-step p{max-width:none;margin:0!important;color:#596982!important;font:400 .94rem/1.7 'Hind Siliguri','Noto Sans Bengali',sans-serif!important}
+#method.method-platform .method-next-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,.95fr);align-items:center;gap:24px;padding:clamp(22px,3vw,34px);border:1px solid #354b83;border-radius:24px;background:linear-gradient(120deg,#0b1b42 0%,#18366f 58%,#49347b 100%);box-shadow:0 20px 48px #10234f22;color:#fff}
+#method.method-platform .method-next-kicker{display:inline-block;margin:0 0 7px;color:#ffdf8a;font-size:.76rem;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
+#method.method-platform .method-next-copy h3{max-width:23ch;margin:0 0 9px;color:#fff;font:850 clamp(1.45rem,2.7vw,2rem)/1.2 'Hind Siliguri','Noto Sans Bengali',sans-serif;text-wrap:balance}
+#method.method-platform .method-next-copy p{max-width:60ch;margin:0!important;color:#e0e8fb!important;font:400 .96rem/1.7 'Hind Siliguri','Noto Sans Bengali',sans-serif!important}
+#method.method-platform .method-next-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#method.method-platform .method-next-button{display:flex;align-items:center;justify-content:center;min-height:48px;padding:11px 14px;border:1px solid transparent;border-radius:12px;font:800 .88rem/1.42 'Hind Siliguri','Noto Sans Bengali',sans-serif;text-align:center;text-decoration:none;cursor:pointer;transition:transform .18s ease,background .18s ease,border-color .18s ease,box-shadow .18s ease}
+#method.method-platform .method-next-button:hover{transform:translateY(-2px)}
+#method.method-platform .method-next-primary{background:#ffdc79;color:#172343;box-shadow:0 8px 19px #040d241c}
+#method.method-platform .method-next-primary:hover{background:#ffe7a5}
+#method.method-platform .method-next-secondary{border-color:#ffffff55;background:#ffffff12;color:#fff}
+#method.method-platform .method-next-secondary:hover{background:#ffffff20}
+#method.method-platform .method-next-whatsapp{grid-column:1/-1;border-color:#9ed8c1;background:#e9fff3;color:#125b41}
+#method.method-platform .method-next-whatsapp:hover{background:#d5f9e6}
+#method.method-platform .method-next-button:focus-visible{outline:3px solid #ffe18a;outline-offset:3px}
+#method.method-platform .method-platform-note{width:min(760px,100%);margin:0 auto!important;color:#68758d!important;font:400 .86rem/1.65 'Hind Siliguri','Noto Sans Bengali',sans-serif!important;text-align:center}
+@media(max-width:900px){#method.method-platform .method-steps{grid-template-columns:repeat(2,minmax(0,1fr))}#method.method-platform .method-step,#method.method-platform .method-step:nth-child(4),#method.method-platform .method-step:nth-child(5){grid-column:auto}#method.method-platform .method-step:nth-child(5){grid-column:1/-1;width:calc(50% - 8px);justify-self:center}#method.method-platform .method-next-panel{grid-template-columns:1fr}#method.method-platform .method-next-copy h3{max-width:none}}
+@media(max-width:620px){#method.method-platform{padding:44px 16px 50px!important}#method.method-platform .method-platform-heading{text-align:left}#method.method-platform .method-flow{justify-content:flex-start;gap:7px;margin-top:17px}#method.method-platform .method-flow span{font-size:.8rem;padding:6px 10px}#method.method-platform .method-flow i{display:none}#method.method-platform .method-steps{grid-template-columns:1fr;gap:11px}#method.method-platform .method-step,#method.method-platform .method-step:nth-child(5){grid-column:auto;width:100%;min-height:0;padding:17px 15px!important}#method.method-platform .method-step-index{flex-basis:40px;width:40px;height:40px;border-radius:12px}#method.method-platform .method-next-panel{padding:21px 17px;border-radius:19px}#method.method-platform .method-next-actions{grid-template-columns:1fr}#method.method-platform .method-next-whatsapp{grid-column:auto}}
+@media(prefers-reduced-motion:reduce){#method.method-platform .method-step,#method.method-platform .method-next-button{transition:none!important}#method.method-platform .method-step:hover,#method.method-platform .method-next-button:hover{transform:none!important}#method.method-platform:before{display:none}}

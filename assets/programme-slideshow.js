@@ -13,7 +13,7 @@
 
   if (!viewport || slides.length < 2 || !dotsRoot) return;
 
-  const intervalMs = 2600;
+  const intervalMs = 5000;
   const motionQuery = window.matchMedia
     ? window.matchMedia("(prefers-reduced-motion: reduce)")
     : { matches: false };

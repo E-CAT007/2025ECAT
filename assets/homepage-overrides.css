@@ -34,3 +34,79 @@
 @media(max-width:850px){.ecat-vector-art-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ecat-vector-card:last-child{grid-column:1/-1;justify-self:center;width:min(100%,620px)}.ecat-vector-frame img{height:clamp(230px,32vw,290px)}}
 @media(max-width:620px){.ecat-vector-art-grid{grid-template-columns:1fr;gap:16px}.ecat-vector-card:last-child{grid-column:auto;width:100%}.ecat-vector-frame{padding:10px}.ecat-vector-frame img{height:clamp(220px,62vw,320px)}.ecat-vector-card figcaption{min-height:0;padding:16px 18px 18px}}
 @media(prefers-reduced-motion:reduce){.ecat-vector-frame img{transition:none}.ecat-vector-card:hover .ecat-vector-frame img{transform:none}}
+
+
+/* Learning gallery: explain the route and give each illustration one useful next action. */
+.gallery-how-to{margin:14px 0 0;padding:12px 14px;border-left:3px solid #5268c6;border-radius:0 10px 10px 0;background:#edf2ff;color:#35476c;font-size:.9rem;line-height:1.65}
+.ecat-vector-card figcaption{gap:9px}
+.gallery-card-action{display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;min-height:40px;margin-top:5px;padding:9px 13px;border:1px solid #cbd7ef;border-radius:10px;background:#f4f7ff;color:#23458e;font-size:.82rem;font-weight:850;line-height:1.4;text-decoration:none;transition:background .18s ease,border-color .18s ease,transform .18s ease}
+.gallery-card-action:hover{transform:translateY(-2px);border-color:#9aadd8;background:#eaf0ff}
+.gallery-card-action:focus-visible{outline:3px solid #d6a637;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.gallery-card-action{transition:none}.gallery-card-action:hover{transform:none}}
+
+/* First-screen and mobile usability refinements from rendered screenshot review. */
+.hero h1{max-width:680px;font-size:clamp(2.35rem,4.4vw,3.9rem);line-height:1.07;letter-spacing:-.035em}
+.hero h1 .hero-sub{font-size:clamp(1rem,1.8vw,1.42rem);line-height:1.32;margin-top:9px}
+#method.method-platform{scroll-margin-top:calc(58px + env(safe-area-inset-top,0px) + 14px)}
+@media(max-width:760px){
+  [data-view=mobile] nav.top.desk{display:flex!important;flex-wrap:nowrap!important;align-items:center;justify-content:flex-start!important;gap:8px!important;overflow-x:auto!important;overflow-y:hidden!important;white-space:nowrap!important;padding:8px 12px!important;color:#fff!important;scrollbar-width:none}
+  [data-view=mobile] nav.top.desk::-webkit-scrollbar{display:none}
+  [data-view=mobile] nav.top.desk a{flex:0 0 auto;color:#f5f7ff!important;font-size:.78rem;padding:6px 9px}
+  .tools{width:100%;margin-left:0;justify-content:flex-start;align-items:center;flex-wrap:wrap;gap:8px}
+  .tools button{width:auto!important;min-width:0!important;min-height:44px!important;height:auto!important;aspect-ratio:auto!important;padding:7px 11px!important;border-radius:999px!important;white-space:nowrap}
+  .mitra-launch{right:10px;bottom:calc(86px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 24px);gap:7px;padding:6px 11px 6px 6px}
+  .mitra-bot-icon{width:40px;height:40px;flex:0 0 40px}
+  .mitra-launch-copy{display:none}
+  .mitra-launch:after{content:"Mitra · Ask ECAT";color:#fff;font:800 .78rem 'Hind Siliguri','Noto Sans Bengali',sans-serif;white-space:nowrap}
+  .mitra-launch>i{margin-left:2px}
+  #method.method-platform{scroll-margin-top:calc(50px + env(safe-area-inset-top,0px) + 14px)}
+  [data-view=mobile] body{padding-bottom:78px}
+}
+@media(max-width:430px){
+  .hero h1{font-size:2.3rem}
+  .brand img{width:58px;height:58px}
+}
+@media(prefers-reduced-motion:reduce){
+  .mitra-launch:after{transition:none}
+}
+
+/* Keep the Mitra launcher visible without covering lesson copy on narrow screens. */
+@media(max-width:760px){
+  .mitra-launch:after{order:2}
+  .mitra-launch>i{order:3}
+  :target{scroll-margin-top:calc(62px + env(safe-area-inset-top,0px))}
+}
+
+/* Keep Mitra available without obscuring lesson text or admissions information. */
+.mitra-launch{display:grid!important;place-items:center!important;width:56px!important;height:56px!important;min-width:56px!important;max-width:56px!important;padding:5px!important;gap:0!important;border-radius:50%!important;right:16px!important;bottom:18px!important}
+.mitra-launch-copy{display:none!important}
+.mitra-launch:after{content:none!important}
+.mitra-launch>i{display:none!important}
+.mitra-bot-icon{width:44px!important;height:44px!important;flex:0 0 44px!important}
+@media(max-width:760px){
+  .mitra-launch{right:10px!important;bottom:calc(86px + env(safe-area-inset-bottom,0px))!important}
+}
+
+/* Mobile quick-access bar includes Mitra; hide its separate floating launcher to avoid text overlap. */
+.bar .mitra-bar-button{border:0;background:linear-gradient(115deg,#5653c8,#273f91);color:#fff;font:800 .9rem 'Hind Siliguri','Noto Sans Bengali',sans-serif;cursor:pointer;box-shadow:0 5px 16px #101f4b30}
+.bar .mitra-bar-button:focus-visible{outline:3px solid #ffe18a;outline-offset:2px}
+@media(max-width:760px){
+  .mitra-launch{display:none!important}
+  .bar{gap:6px;padding-left:8px;padding-right:8px}
+  .bar .btn{min-width:0;white-space:nowrap;font-size:.82rem}
+}
+
+
+/* Accessible modern browser features, with safe fallbacks for older browsers. */
+h1,h2,h3{text-wrap:balance}
+a:focus-visible,button:focus-visible{outline:3px solid #f4b400;outline-offset:3px}
+button,a[role="button"],.button,.btn,.gallery-card-action,.programme-control,.carousel-control{min-height:44px}
+@media(prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+  @supports(animation-timeline:view()){
+    section h2{animation:ecm-reveal linear both;animation-timeline:view();animation-range:entry}
+    body::after{content:"";position:fixed;top:0;left:0;width:100%;height:4px;z-index:9999;pointer-events:none;background:#f4b400;transform-origin:left;animation:ecm-progress linear both;animation-timeline:scroll(root)}
+  }
+}
+@keyframes ecm-reveal{from{opacity:0;translate:0 24px}}
+@keyframes ecm-progress{from{transform:scaleX(0)}}

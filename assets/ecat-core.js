@@ -117,7 +117,7 @@
     const slides=[...carousel.querySelectorAll('.ad-slide')];
     const dotsRoot=byId('carouselDots'),count=byId('slideCount'),pauseButton=byId('slidePause'),progress=byId('slideProgress'),autoLabel=byId('showcaseAutoLabel');
     let current=0,interval=null,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,touchStartX=0;
-    const delay=6500;
+    const delay=5000;
     if(dotsRoot){
       dotsRoot.replaceChildren();
       slides.forEach((_,index)=>{
@@ -141,7 +141,7 @@
     function updatePause(){
       carousel.classList.toggle('is-paused',paused);
       if(pauseButton){pauseButton.textContent=paused?'▶ Play':'Ⅱ Pause';pauseButton.setAttribute('aria-pressed',String(paused));}
-      if(autoLabel){autoLabel.textContent=paused?'PAUSED · PRESS PLAY':'AUTO · 6.5 SEC';autoLabel.classList.toggle('is-paused',paused);}
+      if(autoLabel){autoLabel.textContent=paused?'PAUSED · PRESS PLAY':'AUTO · 5 SEC';autoLabel.classList.toggle('is-paused',paused);}
       if(paused)stop();else{showSlide(current);start();}
     }
     byId('slidePrev')?.addEventListener('click',()=>{showSlide(current-1);restart();});
@@ -264,7 +264,7 @@
     gamesScience:'বিজ্ঞান অন্বেষণ',gamesScienceCopy:'দৈনন্দিন বিজ্ঞানের ধারণা জানুন',
     gamesGeneral:'সাধারণ জ্ঞানের অভিযান',gamesGeneralCopy:'সাধারণ জ্ঞান ও চারপাশের পৃথিবী',
     gamesAll:'Prep Arcade-এর সব Games দেখুন ↗',
-    gamesPrivacy:'কোনও account দরকার নেই। Quiz-এর উত্তর ও score শুধু এই browser session-এ থাকে।',
+    gamesPrivacy:'কোনও account দরকার নেই। সম্পন্ন Quiz-এর ফল এই device-এ সংরক্ষিত থাকে; ECAT-এ পাঠানো ঐচ্ছিক।',
     methodTitle:'আমাদের শিক্ষাদান পদ্ধতি',
     methodIntro:'আমাদের লক্ষ্য শুধু ভালো ফল নয়; প্রতিটি বিষয়ে আগ্রহ, আত্মবিশ্বাস ও শেখার আনন্দ গড়ে তোলা।',
     routeTitle:'ECAT-এ পৌঁছনোর রাস্তা খুঁজুন',
@@ -291,7 +291,7 @@
     gamesScience:'Science explorer',gamesScienceCopy:'Explore everyday science',
     gamesGeneral:'Knowledge trail',gamesGeneralCopy:'General knowledge and the world around us',
     gamesAll:'Explore the Prep Arcade ↗',
-    gamesPrivacy:'No account is needed. Quiz answers and scores stay in this browser session.',
+    gamesPrivacy:'No account is needed. Completed quiz results are saved on this device; sending a result to ECAT is optional.',
     methodTitle:'How we teach',
     methodIntro:'Our aim is not only strong results, but also curiosity, confidence and the enjoyment of learning.',
     routeTitle:'Find your way to ECAT',
@@ -318,7 +318,7 @@
     gamesScience:'विज्ञान अन्वेषण',gamesScienceCopy:'रोज़मर्रा के विज्ञान को जानें',
     gamesGeneral:'ज्ञान यात्रा',gamesGeneralCopy:'सामान्य ज्ञान और आसपास की दुनिया',
     gamesAll:'Prep Arcade के सभी Games देखें ↗',
-    gamesPrivacy:'Account की ज़रूरत नहीं। Quiz के उत्तर और score इसी browser session में रहते हैं।',
+    gamesPrivacy:'Account की ज़रूरत नहीं। पूरे किए गए Quiz के परिणाम इसी device पर सेव रहते हैं; ECAT को भेजना वैकल्पिक है।',
     methodTitle:'हमारा पढ़ाने का तरीका',
     methodIntro:'लक्ष्य केवल अच्छे परिणाम नहीं, बल्कि जिज्ञासा, आत्मविश्वास और सीखने का आनंद भी है।',
     routeTitle:'ECAT तक पहुँचने का रास्ता देखें',
@@ -527,10 +527,81 @@
     methodStep5Desc:'जहाँ अतिरिक्त सहायता चाहिए, वहाँ विद्यार्थी की आवश्यकता के अनुसार अभ्यास तय किया जाता है।'
   });
 
+
+  // Current, collision-free copy for the teaching approach and learning-gallery guidance.
+  Object.assign(translations.bn,{
+    galleryHowTo:'এই অংশটি কীভাবে দেখবেন? একটি learning card বেছে নিয়ে সংক্ষিপ্ত বিবরণ পড়ুন, তারপর ক্লাস, অনুশীলন বা পরামর্শের সংশ্লিষ্ট লিংকে যান।',
+    galleryCardClasses:'ক্লাস ও বোর্ডের বিস্তারিত দেখুন ↗',galleryCardGuidance:'ব্যক্তিগত পরামর্শ নিন ↗',galleryCardScience:'বিজ্ঞানের কুইজ খেলুন ↗',
+    methodV2Kicker:'ECAT-এ আমরা যেভাবে পড়াই',methodV2Title:'বুঝে শেখা থেকে নিজের উন্নতি',
+    methodV2Intro:'প্রতিটি পাঠে শিক্ষার্থী যেন বিষয়টি বুঝতে পারে, নিজে অনুশীলন করতে পারে এবং কোথায় আরও উন্নতি দরকার তা জানতে পারে—সেই লক্ষ্যেই আমাদের পড়ানোর ধাপগুলো সাজানো।',
+    methodV2Flow1:'বুঝি',methodV2Flow2:'অনুশীলন করি',methodV2Flow3:'যাচাই করি',methodV2Flow4:'উন্নতি করি',
+    methodV2Step1Title:'বিষয়টি স্পষ্টভাবে বোঝা',methodV2Step1Text:'কঠিন ধারণা সহজ ভাষায়, ছোট ছোট ধাপে এবং পরিচিত উদাহরণ দিয়ে বোঝানো হয়—যাতে শুধু মুখস্থ নয়, বিষয়টি সত্যিই বোঝা যায়।',
+    methodV2Step2Title:'শিক্ষকের সহায়তায় অনুশীলন',methodV2Step2Text:'ক্লাসের প্রশ্নোত্তর, উদাহরণ ও লিখিত কাজের মাধ্যমে নতুন শেখা বিষয় প্রয়োগ করার সুযোগ দেওয়া হয়।',
+    methodV2Step3Title:'শেখা যাচাই ও পুনরালোচনা',methodV2Step3Text:'পড়ানো অংশ থেকে প্রশ্ন, ছোট মূল্যায়ন ও রিভিশনের মাধ্যমে কোন বিষয় ভালোভাবে হয়েছে আর কোথায় আরও চর্চা দরকার তা দেখা হয়।',
+    methodV2Step4Title:'খাতা দেখে নির্দিষ্ট মতামত',methodV2Step4Text:'উত্তরের নির্ভুলতা, ধাপ, উপস্থাপনা ও লেখার ধরন দেখে ভুলগুলো চিহ্নিত করা হয় এবং সংশোধনের পরামর্শ দেওয়া হয়।',
+    methodV2Step5Title:'প্রয়োজন অনুযায়ী ব্যক্তিগত দিকনির্দেশনা',methodV2Step5Text:'যে বিষয়ে শিক্ষার্থীর বাড়তি সাহায্য দরকার, তার ভিত্তিতে পরবর্তী অনুশীলন ও উন্নতির জন্য পরামর্শ দেওয়া হয়।',
+    methodV2NextKicker:'শেখার পরের ধাপ',methodV2NextTitle:'শিখুন, অনুশীলন করুন, প্রয়োজনে কথা বলুন',
+    methodV2NextText:'ছোট কুইজে নিজের প্রস্তুতি যাচাই করুন, Mitra-র কাছে ECAT সম্পর্কে জানুন, অথবা পড়াশোনার সহায়তার জন্য শিক্ষক দলের সঙ্গে কথা বলুন।',
+    methodV2Games:'Prep Arcade-এ অনুশীলন করুন ↗',methodV2Mitra:'Mitra-কে ECAT সম্পর্কে জিজ্ঞাসা করুন',
+    methodV2WhatsApp:'শিক্ষক দলের সঙ্গে WhatsApp-এ কথা বলুন ↗',methodV2Note:'Mitra-র কাছে ECAT, ক্লাস, ভর্তি ও কেন্দ্র সম্পর্কে সাধারণ তথ্য পাওয়া যাবে। নির্দিষ্ট বিষয়ের পড়াশোনায় সাহায্যের জন্য শিক্ষক দলের সঙ্গে যোগাযোগ করুন।',
+    mitraNote:'Mitra-তে ECAT-এর ক্লাস, ভর্তি, ব্যাচ, কেন্দ্র ও যোগাযোগ সম্পর্কে সাধারণ তথ্য পাবেন। স্কুলের বিষয় বোঝা বা প্রশ্নের সমাধানের জন্য শিক্ষক দলের সঙ্গে যোগাযোগ করুন। ব্যক্তিগত তথ্য শেয়ার করবেন না।'
+  });
+  Object.assign(translations.en,{
+    galleryHowTo:'How to explore: Choose a learning card, read its short guide, then open the relevant class, practice or guidance link.',
+    galleryCardClasses:'Explore classes and boards ↗',galleryCardGuidance:'Ask for personal guidance ↗',galleryCardScience:'Try a Science quiz ↗',
+    methodV2Kicker:'ECAT’S TEACHING APPROACH',methodV2Title:'Understand first. Improve with every step.',
+    methodV2Intro:'Each lesson is planned so that students understand the topic, practise independently and know where they can improve next.',
+    methodV2Flow1:'Understand',methodV2Flow2:'Practise',methodV2Flow3:'Review',methodV2Flow4:'Improve',
+    methodV2Step1Title:'Understand the concept clearly',methodV2Step1Text:'Difficult ideas are explained in simple language, in small steps and with familiar examples—so students learn to understand, not only memorise.',
+    methodV2Step2Title:'Practise with teacher support',methodV2Step2Text:'Classroom questions, examples and written exercises help students apply what they have just learned.',
+    methodV2Step3Title:'Check learning and revise',methodV2Step3Text:'Questions, short assessments and revision show what is clear and which topics need more practice.',
+    methodV2Step4Title:'Receive specific notebook feedback',methodV2Step4Text:'We review accuracy, steps, presentation and written work, identify mistakes and suggest how to correct them.',
+    methodV2Step5Title:'Get guidance for individual needs',methodV2Step5Text:'Further practice and next steps are suggested according to the areas where each learner needs extra support.',
+    methodV2NextKicker:'YOUR NEXT STEP',methodV2NextTitle:'Learn, practise and ask when you need help',
+    methodV2NextText:'Check your preparation with a short quiz, ask Mitra for general information about ECAT, or speak with the teaching team about academic support.',
+    methodV2Games:'Practise in Prep Arcade ↗',methodV2Mitra:'Ask Mitra about ECAT',
+    methodV2WhatsApp:'Talk to the teaching team on WhatsApp ↗',methodV2Note:'Mitra provides general information about ECAT, classes, admission and centres. For help with school subjects, contact the teaching team.',
+    mitraNote:'Mitra provides general information about ECAT classes, admission, batches, centres and contacts. For school subject explanations or question solutions, contact the teaching team. Do not share private personal information.'
+  });
+  Object.assign(translations.hi,{
+    galleryHowTo:'इस भाग को कैसे देखें: कोई learning card चुनें, उसका छोटा विवरण पढ़ें और फिर कक्षा, अभ्यास या मार्गदर्शन का संबंधित लिंक खोलें।',
+    galleryCardClasses:'कक्षाएँ और बोर्ड देखें ↗',galleryCardGuidance:'व्यक्तिगत मार्गदर्शन पूछें ↗',galleryCardScience:'विज्ञान की Quiz आज़माएँ ↗',
+    methodV2Kicker:'ECAT में पढ़ाने का हमारा तरीका',methodV2Title:'समझकर सीखें और हर कदम पर बेहतर बनें',
+    methodV2Intro:'हर पाठ इस तरह बनाया जाता है कि विद्यार्थी विषय समझें, स्वयं अभ्यास करें और जानें कि आगे कहाँ सुधार करना है।',
+    methodV2Flow1:'समझें',methodV2Flow2:'अभ्यास करें',methodV2Flow3:'जाँचें',methodV2Flow4:'सुधारें',
+    methodV2Step1Title:'विषय को स्पष्ट रूप से समझें',methodV2Step1Text:'कठिन विचारों को सरल भाषा, छोटे चरणों और परिचित उदाहरणों से समझाया जाता है—ताकि विद्यार्थी केवल रटें नहीं, वास्तव में समझें।',
+    methodV2Step2Title:'शिक्षक की सहायता से अभ्यास',methodV2Step2Text:'कक्षा के प्रश्न, उदाहरण और लिखित अभ्यास विद्यार्थियों को नई सीखी बातों का उपयोग करना सिखाते हैं।',
+    methodV2Step3Title:'सीख की जाँच और दोहराव',methodV2Step3Text:'प्रश्न, छोटे मूल्यांकन और पुनरावृत्ति से पता चलता है कि क्या स्पष्ट है और कहाँ अधिक अभ्यास चाहिए।',
+    methodV2Step4Title:'कॉपी पर स्पष्ट प्रतिक्रिया',methodV2Step4Text:'उत्तर की शुद्धता, चरण, प्रस्तुति और लिखावट देखकर गलतियाँ बताई जाती हैं और सुधार के सुझाव दिए जाते हैं।',
+    methodV2Step5Title:'ज़रूरत के अनुसार व्यक्तिगत मार्गदर्शन',methodV2Step5Text:'जहाँ विद्यार्थी को अतिरिक्त सहायता चाहिए, उसी के अनुसार आगे का अभ्यास और सुधार के सुझाव दिए जाते हैं।',
+    methodV2NextKicker:'सीखने का अगला कदम',methodV2NextTitle:'सीखें, अभ्यास करें और ज़रूरत पर बात करें',
+    methodV2NextText:'छोटी Quiz से अपनी तैयारी जाँचें, ECAT की सामान्य जानकारी के लिए Mitra से पूछें या पढ़ाई में सहायता के लिए शिक्षण टीम से बात करें।',
+    methodV2Games:'Prep Arcade में अभ्यास करें ↗',methodV2Mitra:'ECAT के बारे में Mitra से पूछें',
+    methodV2WhatsApp:'शिक्षण टीम से WhatsApp पर बात करें ↗',methodV2Note:'Mitra, ECAT, कक्षाओं, प्रवेश और केंद्रों की सामान्य जानकारी देता है। स्कूल के विषयों में सहायता के लिए शिक्षण टीम से संपर्क करें।',
+    mitraNote:'Mitra ECAT की कक्षाओं, प्रवेश, बैच, केंद्रों और संपर्क के बारे में सामान्य जानकारी देता है। स्कूल के विषयों की व्याख्या या प्रश्न हल कराने के लिए शिक्षण टीम से संपर्क करें। निजी जानकारी साझा न करें।'
+  });
+
+  Object.assign(translations.bn,{
+    heroTitle:'ECAT Coaching Centre',
+    heroSubtitle:'দানরপুর, হুগলি · Play Group – Class XII'
+  });
+  Object.assign(translations.en,{
+    heroTitle:'ECAT Coaching Centre',
+    heroSubtitle:'Danrpur, Hooghly · Play Group – Class XII'
+  });
+  Object.assign(translations.hi,{
+    heroTitle:'ECAT Coaching Centre',
+    heroSubtitle:'दानरपुर, हुगली · Play Group – कक्षा XII'
+  });
+
   function setWebsiteLanguage(lang){
     const dict=translations[lang];
     document.documentElement.lang=lang==='bn'?'bn':lang==='hi'?'hi':'en';
-    const methodSection=byId('method');if(methodSection)methodSection.lang=lang==='bn'?'bn':lang==='hi'?'hi':'en';
+    const textLang=lang==='bn'?'bn':lang==='hi'?'hi':'en';
+    const methodSection=byId('method');if(methodSection)methodSection.lang=textLang;
+    const heroTitleText=byId('heroTitleText'),heroSubtitleText=byId('heroSubtitleText');
+    if(heroTitleText)heroTitleText.lang='en';
+    if(heroSubtitleText)heroSubtitleText.lang=textLang;
     document.querySelectorAll('[data-i18n]').forEach(el=>{
       const key=el.dataset.i18n;if(dict&&dict[key])el.textContent=dict[key];
     });
@@ -542,7 +613,7 @@
   }
   if(languageSelect){
     try{const saved=localStorage.getItem('ecat-language');if(saved&&['bi','bn','en','hi'].includes(saved))languageSelect.value=saved;}catch(error){}
-    languageSelect.addEventListener('change',()=>{if(languageSelect.value==='bi'){document.querySelectorAll('[data-i18n]').forEach(el=>{const original=el.dataset.defaultText;if(original)el.textContent=original;});const routeSelect=byId('sc'),routeResult=byId('r');if(routeSelect&&routeSelect.options.length)routeSelect.options[0].textContent='Choose a school or landmark…';if(routeSelect&&routeResult&&routeSelect.value==='')routeResult.textContent='Choose one of the 13 schools or landmarks above to see its saved approximate route information.';document.documentElement.lang='en';const methodSection=byId('method');if(methodSection)methodSection.lang='bn';try{localStorage.setItem('ecat-language','bi');}catch(error){}}
+    languageSelect.addEventListener('change',()=>{if(languageSelect.value==='bi'){document.querySelectorAll('[data-i18n]').forEach(el=>{const original=el.dataset.defaultText;if(original)el.textContent=original;});const routeSelect=byId('sc'),routeResult=byId('r');if(routeSelect&&routeSelect.options.length)routeSelect.options[0].textContent='Choose a school or landmark…';if(routeSelect&&routeResult&&routeSelect.value==='')routeResult.textContent='Choose one of the 13 schools or landmarks above to see its saved approximate route information.';document.documentElement.lang='en';const methodSection=byId('method');if(methodSection)methodSection.lang='bn';const heroTitleText=byId('heroTitleText'),heroSubtitleText=byId('heroSubtitleText');if(heroTitleText)heroTitleText.lang='en';if(heroSubtitleText)heroSubtitleText.lang='en';try{localStorage.setItem('ecat-language','bi');}catch(error){}}
       else setWebsiteLanguage(languageSelect.value);
     });
     document.querySelectorAll('[data-i18n]').forEach(el=>{el.dataset.defaultText=el.textContent;});
@@ -665,9 +736,10 @@
       button.addEventListener('click',()=>askMitra(label));holder.append(button);
     });
   }
-  function openHelp(){if(!helpPanel)return;helpPanel.hidden=false;helpButton?.setAttribute('aria-expanded','true');if(!helpLog.children.length)addMessage(answers[helpLanguage()].welcome);buildQuickQuestions();helpInput?.focus();}
-  function closeHelp(){if(!helpPanel)return;helpPanel.hidden=true;helpButton?.setAttribute('aria-expanded','false');if(recognition){try{recognition.stop();}catch(error){}recognition=null;}if('speechSynthesis'in window)speechSynthesis.cancel();}
+  function openHelp(){if(!helpPanel)return;helpPanel.hidden=false;helpButton?.setAttribute('aria-expanded','true');byId('barMitraOpen')?.setAttribute('aria-expanded','true');if(!helpLog.children.length)addMessage(answers[helpLanguage()].welcome);buildQuickQuestions();helpInput?.focus();}
+  function closeHelp(){if(!helpPanel)return;helpPanel.hidden=true;helpButton?.setAttribute('aria-expanded','false');byId('barMitraOpen')?.setAttribute('aria-expanded','false');if(recognition){try{recognition.stop();}catch(error){}recognition=null;}if('speechSynthesis'in window)speechSynthesis.cancel();}
   helpButton?.addEventListener('click',()=>{if(helpPanel.hidden)openHelp();else closeHelp();});
+  byId('barMitraOpen')?.addEventListener('click',openHelp);
   byId('methodMitraOpen')?.addEventListener('click',openHelp);
   byId('helpClose')?.addEventListener('click',closeHelp);
   helpLang?.addEventListener('change',()=>{buildQuickQuestions();if(helpStatus)helpStatus.textContent='Language changed.';});
