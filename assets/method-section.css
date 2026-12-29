@@ -1,284 +1,77 @@
-/* ECAT teaching approach — focused layout, restrained motion and accessible actions. */
+/* ECAT teaching approach — calm, clear and consistent with the homepage. */
 #method.method-section{
-  position:relative;
-  display:block;
-  isolation:isolate;
-  overflow:hidden;
-  padding:clamp(58px,7vw,92px) max(5vw,calc(50% - 590px));
-  color:#f7f9ff;
-  background:linear-gradient(125deg,#07142f 0%,#12285a 48%,#241a50 100%);
-  background-size:180% 180%;
-  animation:methodGradientDrift 26s ease-in-out infinite alternate;
+  position:relative;isolation:isolate;overflow:hidden;
+  padding:clamp(54px,6.2vw,84px) max(5vw,calc(50% - 590px));
+  color:#142248;
+  background:radial-gradient(circle at 94% 8%,#e8e5ff 0,transparent 25%),radial-gradient(circle at 4% 92%,#e2f6fb 0,transparent 24%),linear-gradient(135deg,#f7f9ff 0%,#fff 56%,#fffaf0 100%);
+  border-top:1px solid #e7eaf4;border-bottom:1px solid #e7eaf4;
 }
-#method.method-section::before,
-#method.method-section::after{
-  content:"";
-  position:absolute;
-  z-index:-1;
-  pointer-events:none;
-}
-#method.method-section::before{
-  width:min(66vw,760px);
-  aspect-ratio:1;
-  top:-46%;
-  right:-18%;
-  border:1px solid #ffffff20;
-  border-radius:50%;
-  background:radial-gradient(circle at 50% 50%,#62dff01b 0 18%,transparent 63%);
-  box-shadow:0 0 0 34px #ffffff08,0 0 0 72px #ffffff05,0 0 110px #5a77ff18;
-  animation:methodOrbit 42s linear infinite;
-}
-#method.method-section::after{
-  width:min(42vw,460px);
-  aspect-ratio:1;
-  left:-14%;
-  bottom:-55%;
-  border-radius:50%;
-  background:radial-gradient(circle,#5f82f044 0,transparent 70%);
-  filter:blur(12px);
-  animation:methodGlow 14s ease-in-out infinite alternate;
-}
-.method-shell{
-  position:relative;
-  z-index:1;
-  display:grid;
-  grid-template-columns:minmax(250px,.82fr) minmax(0,1.18fr);
-  align-items:center;
-  gap:clamp(28px,5vw,72px);
-  width:min(1180px,100%);
-  margin:0 auto;
-}
-.method-intro{min-width:0}
-.method-eyebrow{
-  display:inline-flex;
-  align-items:center;
-  gap:8px;
-  margin-bottom:14px;
-  padding:7px 12px;
-  border:1px solid #f4d58177;
-  border-radius:999px;
-  background:#ffffff0d;
-  color:#ffe29a;
-  font-size:.76rem;
-  font-weight:900;
-  letter-spacing:.055em;
-}
-#method .method-intro h2{
-  max-width:560px;
-  margin:0 0 16px;
-  color:#fff;
-  font-size:clamp(2rem,4.4vw,3.35rem);
-  line-height:1.12;
-  letter-spacing:-.025em;
-}
-#method .method-intro>p{
-  max-width:560px;
-  margin:0;
-  color:#e1eaff;
-  font-size:clamp(1rem,1.45vw,1.12rem);
-  line-height:1.8;
-}
-.method-principle{
-  display:inline-flex;
-  align-items:center;
-  margin-top:20px;
-  padding:10px 14px;
-  border:1px solid #8ddbe866;
-  border-radius:13px;
-  background:linear-gradient(110deg,#56d9e51a,#8a75ed22);
-  color:#c8f5fb;
-  font-size:.88rem;
-  font-weight:900;
-  letter-spacing:.02em;
-}
-.method-actions{
-  display:flex;
-  flex-wrap:wrap;
-  gap:10px;
-  margin-top:22px;
-}
-.method-action{
-  display:inline-flex;
-  min-height:46px;
-  align-items:center;
-  justify-content:center;
-  gap:8px;
-  padding:11px 16px;
-  border:1px solid transparent;
-  border-radius:13px;
-  font:800 .91rem 'Hind Siliguri',sans-serif;
-  text-decoration:none;
-  cursor:pointer;
-  transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease,background .2s ease;
-}
-.method-action-primary{
-  background:linear-gradient(110deg,#ffdc82,#f6ba4a);
-  color:#111b3a;
-  box-shadow:0 10px 28px #f6c85a26;
-}
-.method-action-secondary{
-  border-color:#c6d4ff70;
-  background:#ffffff12;
-  color:#fff;
-}
-.method-action:hover{transform:translateY(-3px)}
-.method-action-primary:hover{box-shadow:0 14px 32px #f6c85a42}
-.method-action-secondary:hover{border-color:#b7e9f5;background:#ffffff1e}
-.method-action:focus-visible,.method-contact-link:focus-visible{
-  outline:3px solid #ffe08c;
-  outline-offset:4px;
-}
-.method-contact-link{
-  display:inline-flex;
-  align-items:center;
-  margin-top:15px;
-  color:#bdeefa;
-  font-size:.9rem;
-  font-weight:800;
-  text-decoration:underline;
-  text-decoration-color:#76d9e9a0;
-  text-underline-offset:4px;
-}
-#method .method-intro>p.method-note{
-  margin-top:16px;
-  color:#b8c8e5;
-  font-size:.82rem;
-  line-height:1.65;
-}
-.method-step-list{
-  position:relative;
-  display:grid;
-  gap:12px;
-  margin:0;
-  padding:0;
-  list-style:none;
-  counter-reset:none;
-}
-.method-step-list::before{
-  content:"";
-  position:absolute;
-  top:34px;
-  bottom:34px;
-  left:40px;
-  width:1px;
-  background:linear-gradient(180deg,#f8d98588,#76dbe866,#8870d888);
-  pointer-events:none;
-}
-#method .method-step{
-  position:relative;
-  display:grid;
-  grid-template-columns:46px minmax(0,1fr) 14px;
-  align-items:center;
-  gap:14px;
-  min-width:0;
-  margin:0;
-  padding:16px 18px;
-  border:1px solid #ffffff20;
-  border-radius:19px;
-  background:linear-gradient(110deg,#ffffff12,#ffffff08);
-  box-shadow:inset 0 1px #ffffff10,0 12px 26px #030a1d16;
-  transition:transform .22s ease,border-color .22s ease,background .22s ease;
-  animation:methodStepEnter .7s cubic-bezier(.2,.8,.2,1) both;
-}
+.method-shell{width:min(1180px,100%);margin:0 auto}
+.method-heading{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(250px,.8fr);align-items:end;gap:28px;margin:0 0 30px}
+.method-heading-copy{min-width:0;max-width:780px}
+.method-eyebrow{display:inline-block;margin:0 0 10px;color:#6550b7;font:800 .78rem 'Hind Siliguri','Noto Sans Bengali',sans-serif;letter-spacing:.09em;text-transform:uppercase}
+#method .method-heading h2{margin:0 0 12px;color:#142248;font:800 clamp(2rem,4vw,3.1rem)/1.16 'Hind Siliguri','Noto Sans Bengali',sans-serif;letter-spacing:-.025em}
+#method .method-heading-copy>p{max-width:760px;margin:0;color:#52617d;font-size:clamp(1rem,1.4vw,1.1rem);line-height:1.8}
+.method-process{justify-self:end;align-self:center;padding:12px 16px;border:1px solid #dfe5f1;border-radius:999px;background:#ffffffd9;color:#35456c;box-shadow:0 8px 24px #1d31500a;font-size:.9rem;font-weight:800;line-height:1.5;text-align:center}
+.method-step-list{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;margin:0 0 28px;padding:0;list-style:none;counter-reset:none}
+#method .method-step{position:relative;display:block;grid-column:span 2;min-width:0;min-height:218px;margin:0;padding:22px 22px 24px;border:1px solid #e4e9f2;border-radius:20px;background:#fff;box-shadow:0 10px 28px #1728490c;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+#method .method-step:nth-child(4){grid-column:2/span 2}
+#method .method-step:nth-child(5){grid-column:4/span 2}
 #method .method-step::before{display:none;content:none}
-#method .method-step:nth-child(2){animation-delay:.07s}
-#method .method-step:nth-child(3){animation-delay:.14s}
-#method .method-step:nth-child(4){animation-delay:.21s}
-#method .method-step:nth-child(5){animation-delay:.28s}
-#method .method-step:hover,
-#method .method-step:focus-within{
-  transform:translateX(5px);
-  border-color:#a8ddeb66;
-  background:linear-gradient(110deg,#ffffff19,#ffffff0b);
-}
-.method-step-number{
-  position:relative;
-  z-index:1;
-  display:grid;
-  width:44px;
-  height:44px;
-  place-items:center;
-  border:1px solid #ffe39c99;
-  border-radius:14px;
-  background:linear-gradient(145deg,#ffdf8b,#f4b954);
-  color:#172044;
-  font:900 1rem 'Baloo Da 2',sans-serif;
-  box-shadow:0 7px 20px #f5c55a28;
-}
-.method-step-copy{min-width:0}
-#method .method-step-copy h3{
-  margin:0 0 4px;
-  color:#fff;
-  font:800 1.04rem/1.35 'Hind Siliguri',sans-serif;
-}
-#method .method-step-copy p{
-  margin:0;
-  color:#d1dcf2;
-  font-size:.9rem;
-  line-height:1.65;
-}
-.method-step-mark{
-  color:#f5d78e;
-  font-size:1rem;
-  opacity:.8;
-}
-@keyframes methodGradientDrift{
-  0%{background-position:0 15%}
-  100%{background-position:100% 85%}
-}
-@keyframes methodOrbit{to{transform:rotate(360deg)}}
-@keyframes methodGlow{
-  0%{opacity:.45;transform:translate3d(0,0,0) scale(.88)}
-  100%{opacity:.85;transform:translate3d(28px,-22px,0) scale(1.12)}
-}
-@keyframes methodStepEnter{
-  from{opacity:0;transform:translateY(14px)}
-  to{opacity:1;transform:translateY(0)}
-}
-@media(max-width:900px){
-  .method-shell{grid-template-columns:1fr;gap:30px}
-  .method-intro{max-width:780px}
-  .method-step-list{width:min(100%,820px)}
+.method-step-number{display:grid;width:48px;height:48px;place-items:center;border:1px solid #f0d28b;border-radius:15px;background:linear-gradient(145deg,#fff0c5,#ffdc86);color:#25335a;font:900 1rem 'Hind Siliguri',sans-serif;box-shadow:0 6px 16px #d3a94a1c}
+.method-step-copy{min-width:0;margin-top:17px}
+#method .method-step-copy h3{margin:0 0 7px;color:#17274f;font:800 1.08rem/1.4 'Hind Siliguri','Noto Sans Bengali',sans-serif}
+#method .method-step-copy p{margin:0;color:#5d6b83;font-size:.92rem;line-height:1.72}
+#method .method-step:hover,#method .method-step:focus-within{transform:translateY(-4px);border-color:#b9dce8;box-shadow:0 16px 34px #17284914}
+.method-support{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:center;gap:26px;padding:25px 27px;border:1px solid #2d4678;border-radius:22px;background:linear-gradient(112deg,#101d43 0%,#213a70 62%,#302b68 100%);box-shadow:0 16px 36px #14254b1c}
+.method-support-copy{min-width:0}
+.method-support-kicker{display:block;margin:0 0 6px;color:#f5d88f;font-size:.78rem;font-weight:900;letter-spacing:.07em}
+#method .method-support-copy h3{margin:0 0 7px;color:#fff;font:800 clamp(1.25rem,2.2vw,1.65rem)/1.3 'Hind Siliguri','Noto Sans Bengali',sans-serif}
+#method .method-support-copy p{margin:0;color:#d9e3f6;font-size:.91rem;line-height:1.65}
+.method-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:9px;min-width:0}
+.method-action{display:inline-flex;min-height:44px;align-items:center;justify-content:center;padding:10px 14px;border:1px solid transparent;border-radius:12px;font:800 .88rem 'Hind Siliguri','Noto Sans Bengali',sans-serif;line-height:1.4;text-align:center;text-decoration:none;cursor:pointer;transition:transform .18s ease,background .18s ease,border-color .18s ease,box-shadow .18s ease}
+.method-action:hover{transform:translateY(-2px)}
+.method-action-primary{background:linear-gradient(110deg,#ffe29b,#f4c35d);color:#1d2b4e;box-shadow:0 7px 18px #060d251c}
+.method-action-primary:hover{box-shadow:0 10px 22px #060d2533}
+.method-action-secondary{border-color:#c8d6f0a8;background:#ffffff14;color:#fff}
+.method-action-secondary:hover{border-color:#fff;background:#ffffff22}
+.method-action-tertiary{border-color:#c8d6f066;background:transparent;color:#e4efff}
+.method-action-tertiary:hover{border-color:#d8edf5;background:#ffffff12}
+.method-action:focus-visible{outline:3px solid #ffe08c;outline-offset:3px}
+.method-note{max-width:980px;margin:14px auto 0;color:#65738a;font-size:.86rem;line-height:1.65;text-align:center}
+@media(max-width:960px){
+  .method-heading{grid-template-columns:1fr;gap:16px}.method-process{justify-self:start}
+  .method-step-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #method .method-step{grid-column:auto;min-height:200px}
+  #method .method-step:nth-child(4){grid-column:auto}
+  #method .method-step:nth-child(5){grid-column:1/-1;width:min(100%,calc((100% - 16px)/2));justify-self:center}
+  .method-support{grid-template-columns:1fr;gap:18px}.method-actions{justify-content:flex-start}
 }
 @media(max-width:600px){
-  #method.method-section{padding:48px 18px 54px}
-  #method.method-section::before{width:92vw;right:-45%;top:-24%}
-  #method.method-section::after{width:76vw;left:-32%;bottom:-45%}
-  .method-shell{gap:25px}
-  #method .method-intro h2{font-size:clamp(1.9rem,8vw,2.55rem)}
-  .method-actions{gap:8px}
-  .method-action{width:100%;min-height:45px}
-  .method-step-list{gap:9px}
-  .method-step-list::before{left:31px}
-  #method .method-step{
-    grid-template-columns:38px minmax(0,1fr);
-    gap:11px;
-    padding:14px 12px;
-    border-radius:16px;
-  }
-  .method-step-number{width:38px;height:38px;border-radius:12px;font-size:.92rem}
-  .method-step-mark{display:none}
-  #method .method-step-copy h3{font-size:.98rem}
-  #method .method-step-copy p{font-size:.86rem}
+  #method.method-section{padding:46px 18px 50px}
+  .method-heading{gap:14px;margin-bottom:22px}
+  #method .method-heading h2{font-size:clamp(1.85rem,8vw,2.5rem)}
+  #method .method-heading-copy>p{font-size:.98rem;line-height:1.72}
+  .method-process{justify-self:stretch;border-radius:14px;padding:10px 12px}
+  .method-step-list{grid-template-columns:1fr;gap:11px;margin-bottom:20px}
+  #method .method-step,#method .method-step:nth-child(5){grid-column:auto;width:100%;min-height:0;padding:18px;border-radius:17px}
+  .method-step-copy{margin-top:13px}
+  #method .method-step-copy h3{font-size:1.02rem}
+  #method .method-step-copy p{font-size:.9rem}
+  .method-support{padding:21px 18px;border-radius:18px;gap:16px}
+  .method-actions{display:grid;grid-template-columns:1fr;width:100%;gap:9px}
+  .method-action{width:100%;min-height:46px}
+  .method-note{font-size:.82rem;text-align:left}
 }
 @media(max-width:360px){
   #method.method-section{padding-right:14px;padding-left:14px}
-  #method .method-step{gap:9px;padding:13px 10px}
-  #method .method-step-copy h3{font-size:.92rem}
+  #method .method-step{padding:16px}#method .method-support{padding:18px 14px}
 }
 @media(prefers-reduced-motion:reduce){
-  #method.method-section,
-  #method.method-section::before,
-  #method.method-section::after,
-  #method .method-step{animation:none!important}
-  #method.method-section{background-position:50% 50%}
-  #method .method-step,
-  .method-action{transition:none!important}
-  #method .method-step:hover,
-  #method .method-step:focus-within,
-  .method-action:hover{transform:none}
+  #method .method-step,#method .method-action{transition:none!important}
+  #method .method-step:hover,#method .method-step:focus-within,#method .method-action:hover{transform:none}
 }
 @media(forced-colors:active){
-  #method .method-step,.method-action{border:1px solid CanvasText}
-  .method-step-number{border:1px solid CanvasText}
+  #method .method-step,#method .method-support,#method .method-action{border:1px solid CanvasText}
+  #method .method-step-number{border:1px solid CanvasText}
 }
