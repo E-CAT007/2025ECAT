@@ -404,16 +404,16 @@ if (!gamesCss.includes("prefers-reduced-motion:reduce") || !gamesCss.includes("@
   fail("learning games styles need reduced-motion and mobile layouts");
 } else pass("learning games styles cover mobile layouts and reduced-motion preferences");
 
-\n// Search visibility and homepage performance safeguards.\n
+// Search visibility and homepage performance safeguards.
 const performanceHomepage = read("index.html");
 const advertisementAsset = "assets/ecat-advertisement.webp";
 if (!fs.existsSync(advertisementAsset) || fs.statSync(advertisementAsset).size < 1000) {
   fail("shared ECAT advertisement image asset is missing or unexpectedly small");
 } else pass("shared ECAT advertisement image asset exists for browser caching");
-if (/data:image\\/webp;base64,/i.test(performanceHomepage)) {
+if (/data:image\/webp;base64,/i.test(performanceHomepage)) {
   fail("homepage must not duplicate the large advertisement as embedded base64 data");
 } else pass("homepage uses a cacheable image file instead of repeated embedded base64");
-if ((performanceHomepage.match(/assets\\/ecat-advertisement\\.webp/g) || []).length < 5) {
+if ((performanceHomepage.match(/assets\/ecat-advertisement\.webp/g) || []).length < 5) {
   fail("homepage advertisement and social previews must reference the shared image asset");
 } else pass("homepage references the shared advertisement asset for slide and social previews");
 
@@ -429,7 +429,7 @@ for (const [file, expected] of Object.entries(breadcrumbPages)) {
       !page.includes('<meta name="twitter:image" content="https://e-cat007.github.io/2025ECAT/assets/ecat-advertisement.webp">')) {
     fail(file + " is missing a large-image social sharing preview");
   } else pass(file + " has social sharing preview metadata");
-  const schemaText = page.match(/<script type="application\\/ld\\+json">([\\s\\S]*?)<\\/script>/i)?.[1];
+  const schemaText = page.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/i)?.[1];
   let schema;
   try { schema = schemaText ? JSON.parse(schemaText) : null; } catch {}
   const items = schema?.["@type"] === "BreadcrumbList" ? schema.itemListElement : null;
