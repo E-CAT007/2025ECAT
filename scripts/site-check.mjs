@@ -7,7 +7,7 @@ const read = (file) => fs.readFileSync(file, "utf8");
 
 for (const file of [
   "index.html","about-ecat.html","boards-and-classes.html","coaching-danrpur-hooghly.html",
-  "assets/ecat-core.js","assets/ecat-premium.js","assets/mitra-ai.js","assets/ecat-icon.svg",
+  "assets/ecat-core.js","assets/ecat-premium.js","assets/mitra-ai.js","assets/ecat-icon.svg","assets/mitra-human-teacher.jpg",
   "assets/landing-pages.css","robots.txt","sitemap.xml","SECURITY.md"
 ]) {
   if (fs.existsSync(file)) pass("required file exists: " + file);
