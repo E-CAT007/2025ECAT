@@ -82,6 +82,8 @@
   let score = 0;
   let answered = false;
   let selectedAnswer = null;
+  let roundSaved = false;
+  let savedAttemptId = "";
 
   const copy = () => ui[language] || ui.bi;
 
@@ -166,7 +168,83 @@
     updateCounters();
   }
 
+
+  function saveCompletedAttempt() {
+    if (roundSaved) return;
+    roundSaved = true;
+    savedAttemptId = "ecat-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8);
+    const attempt = {
+      id: savedAttemptId,
+      topic: activeTopic,
+      topicLabel: labels[activeTopic].en,
+      score,
+      total: questionBank[activeTopic].length,
+      completedAt: new Date().toISOString(),
+      studentName: "",
+      studentClass: ""
+    };
+    try {
+      const history = JSON.parse(localStorage.getItem("ecatQuizHistory") || "[]");
+      const safeHistory = Array.isArray(history) ? history : [];
+      safeHistory.unshift(attempt);
+      localStorage.setItem("ecatQuizHistory", JSON.stringify(safeHistory.slice(0, 100)));
+    } catch (error) {
+      // Private browsing or storage restrictions must not block the quiz result.
+    }
+  }
+
+  function shareCompletedAttempt() {
+    const nameInput = document.getElementById("studentResultName");
+    const classInput = document.getElementById("studentResultClass");
+    const status = document.getElementById("quizShareStatus");
+    const name = String(nameInput?.value || "").replace(/[\\u0000-\\u001F\\u007F]/g, " ").replace(/\\s+/g, " ").trim().slice(0, 60);
+    const studentClass = String(classInput?.value || "").replace(/[\\u0000-\\u001F\\u007F]/g, " ").replace(/\\s+/g, " ").trim().slice(0, 30);
+    if (name.length < 2) {
+      if (status) status.textContent = "Please enter the student's name before sharing the result.";
+      nameInput?.focus();
+      return;
+    }
+    try {
+      const history = JSON.parse(localStorage.getItem("ecatQuizHistory") || "[]");
+      if (Array.isArray(history)) {
+        const saved = history.find(item => item && item.id === savedAttemptId);
+        if (saved) {
+          saved.studentName = name;
+          saved.studentClass = studentClass;
+          localStorage.setItem("ecatQuizHistory", JSON.stringify(history.slice(0, 100)));
+        }
+      }
+    } catch (error) {
+      // Continue to WhatsApp even if local result history is unavailable.
+    }
+    const total = questionBank[activeTopic].length;
+    const percent = Math.round((score / total) * 100);
+    const message = [
+      "ECAT PREP ARCADE · QUIZ RESULT",
+      "Student: " + name,
+      studentClass ? "Class: " + studentClass : "",
+      "Challenge: " + labels[activeTopic].en,
+      "Score: " + score + " / " + total + " (" + percent + "%)",
+      "Date: " + new Date().toLocaleString("en-IN"),
+      "Please record my quiz result."
+    ].filter(Boolean).join("\\n");
+    const url = "https://wa.me/918101375578?text=" + encodeURIComponent(message);
+    const opened = window.open(url, "_blank", "noopener,noreferrer");
+    if (!opened && status) {
+      status.textContent = "Your browser blocked the new tab. Use this link to open WhatsApp: ";
+      const link = document.createElement("a");
+      link.href = url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "Open WhatsApp with my result ↗";
+      status.append(link);
+    } else if (status) {
+      status.textContent = "WhatsApp opened with your result. Please press Send to deliver it to ECAT.";
+    }
+  }
+
   function finishRound() {
+    saveCompletedAttempt();
     const total = questionBank[activeTopic].length;
     const t = copy();
     panel.querySelector("#questionCard").hidden = true;
@@ -193,6 +271,8 @@
     activeTopic = topic;
     questionIndex = 0;
     score = 0;
+    roundSaved = false;
+    savedAttemptId = "";
     panel.hidden = false;
     panel.querySelector("#questionCard").hidden = false;
     nextButton.hidden = false;
@@ -244,6 +324,7 @@
   });
   restartButton.addEventListener("click", restartGame);
   document.getElementById("playAgainButton").addEventListener("click", restartGame);
+  document.getElementById("shareResultButton")?.addEventListener("click", shareCompletedAttempt);
   document.getElementById("chooseNewSubjectButton").addEventListener("click", showCategories);
   document.getElementById("changeTopicButton").addEventListener("click", showCategories);
 
