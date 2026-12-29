@@ -116,7 +116,7 @@ for (const asset of vectorAssets) {
 }
 if (!gallerySection.includes("not photographs of ECAT classrooms")) fail("gallery must disclose that stock/illustration assets are not ECAT classroom photographs");
 else pass("gallery clearly distinguishes illustrative stock and vector art from actual ECAT facilities");
-if (/images\\.openai\\.com\\/static-rsc/i.test(html)) fail("homepage contains temporary OpenAI archive image URLs");
+if (/images\.openai\.com\/static-rsc/i.test(html)) fail("homepage contains temporary OpenAI archive image URLs");
 else pass("homepage does not reference temporary OpenAI image URLs");
 if (!html.includes('<script src="assets/programme-slideshow.js" defer></script>')) fail("programme slideshow controller is not loaded by the homepage");
 else pass("programme slideshow controller is loaded");
