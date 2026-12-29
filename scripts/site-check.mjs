@@ -315,7 +315,7 @@ if (/href="https:\/\/wa\.me\/918900032981[^"]*(Puinan|Babnan)/i.test(puinanPages
 
 // Mitra admission replies must give the direct WhatsApp and main call options in all four language modes.
 const ecatCore = read("assets/ecat-core.js");
-const admissionReplies = [...ecatCore.matchAll(/admission:'([\\s\\S]*?)',about:/g)].map(match => match[1]);
+const admissionReplies = [...ecatCore.matchAll(/admission:'([\s\S]*?)',about:/g)].map(match => match[1]);
 if (admissionReplies.length !== 4 || !admissionReplies.every(answer =>
   answer.includes("8101375578") && answer.includes("7003818850"))) {
   fail("Mitra admission replies must include Coaching WhatsApp 8101375578 and the main call line 7003818850 in all languages");
