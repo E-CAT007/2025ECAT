@@ -535,7 +535,7 @@ if (!gamesJs.includes("questionBank.mixed =") || !gamesJs.includes("mixed:{bn:")
 else pass("Mixed Brain Challenge is playable from its dedicated launch card");
 const mixedStart = gamesJs.indexOf("questionBank.mixed = [");
 const mixedEnd = gamesJs.indexOf("];", mixedStart);
-const mixedQuestionCount = mixedStart >= 0 && mixedEnd > mixedStart ? gamesJs.slice(mixedStart, mixedEnd).split("questionBank.").length - 1 : 0;
+const mixedQuestionCount = mixedStart >= 0 && mixedEnd > mixedStart ? gamesJs.slice(mixedStart, mixedEnd).split("questionBank.").length - 2 : 0;
 if (mixedQuestionCount !== 5) fail("Mixed Brain Challenge must contain exactly five questions drawn from the subject banks");
 else pass("Mixed Brain Challenge contains five explanation-backed subject questions");
 if (!gamesHtml.includes("ECAT Prep Arcade") || !gamesHtml.includes("Easy Revision Games")) fail("dedicated Games page must use the ECAT Prep Arcade branding");
