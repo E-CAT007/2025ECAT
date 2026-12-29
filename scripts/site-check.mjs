@@ -543,6 +543,8 @@ if (!["bi","bn","en"].every(lang => subhaHtml.includes('data-game-language="' + 
 else pass("Subha Games has bilingual, Bengali and English display modes");
 if (/\bfetch\s*\(|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|innerHTML\s*=|outerHTML\s*=|\.style\./i.test(subhaJs)) fail("Subha Games must remain local-only, avoid score storage and comply with the strict style CSP");
 else pass("Subha Games has no network score submission, persistent score storage, unsafe HTML sink or inline-style mutation");
+if (!subhaJs.includes("state.selectedAnswer=selected") || !subhaJs.includes("if(state.answered)restoreAnsweredState()") || !subhaJs.includes("if(!byId(\"roundResult\").hidden)renderResult()")) fail("Subha Games must preserve answered feedback and completed results when learners switch language");
+else pass("Subha Games preserves answer feedback, scores and completed results across language changes");
 if (!subhaJs.includes("aria-valuenow") || !subhaCss.includes("prefers-reduced-motion:reduce") || !subhaCss.includes("progress-100")) fail("Subha Games needs accessible progress and reduced-motion support");
 else pass("Subha Games has accessible progress states and reduced-motion support");
 const pagesBuild = read("scripts/prepare-pages.mjs");
