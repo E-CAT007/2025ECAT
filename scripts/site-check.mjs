@@ -342,7 +342,7 @@ if (!gamesHtml.includes('href="index.html#classes"') || !gamesHtml.includes('hre
 for (const number of ["7003818850","8101375578","8900032981","9800487785"]) {
   if (!gamesHtml.includes(number)) fail("learning games footer is missing ECAT contact " + number);
 }
-if (!gamesCss.includes("prefers-reduced-motion: reduce") || !gamesCss.includes("@media(max-width:600px)")) {
+if (!/prefers-reduced-motion\\s*:\\s*reduce/.test(gamesCss) || !/@media\\s*\\(\\s*max-width\\s*:\\s*600px\\s*\\)/.test(gamesCss)) {
   fail("learning games styles need reduced-motion and mobile layouts");
 } else pass("learning games styles cover mobile layouts and reduced-motion preferences");
 
