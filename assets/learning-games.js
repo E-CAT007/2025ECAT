@@ -197,8 +197,8 @@
     const nameInput = document.getElementById("studentResultName");
     const classInput = document.getElementById("studentResultClass");
     const status = document.getElementById("quizShareStatus");
-    const name = String(nameInput?.value || "").replace(/[\\u0000-\\u001F\\u007F]/g, " ").replace(/\\s+/g, " ").trim().slice(0, 60);
-    const studentClass = String(classInput?.value || "").replace(/[\\u0000-\\u001F\\u007F]/g, " ").replace(/\\s+/g, " ").trim().slice(0, 30);
+    const name = String(nameInput?.value || "").replace(/[\u0000-\u001F\u007F]/g, " ").replace(/\s+/g, " ").trim().slice(0, 60);
+    const studentClass = String(classInput?.value || "").replace(/[\u0000-\u001F\u007F]/g, " ").replace(/\s+/g, " ").trim().slice(0, 30);
     if (name.length < 2) {
       if (status) status.textContent = "Please enter the student's name before sharing the result.";
       nameInput?.focus();
@@ -227,7 +227,7 @@
       "Score: " + score + " / " + total + " (" + percent + "%)",
       "Date: " + new Date().toLocaleString("en-IN"),
       "Please record my quiz result."
-    ].filter(Boolean).join("\\n");
+    ].filter(Boolean).join("\n");
     const url = "https://wa.me/918101375578?text=" + encodeURIComponent(message);
     const opened = window.open(url, "_blank", "noopener,noreferrer");
     if (!opened && status) {
