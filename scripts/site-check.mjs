@@ -80,6 +80,35 @@ if (mitraNotes.length !== 3 || !mitraNotes.every(note => /classes|ক্লা�
   fail("Mitra guidance note must focus on ECAT website information in all language modes");
 } else pass("Mitra guidance note focuses on ECAT classes, admission, centres and contacts in three languages");
 
+
+const mainSitePages = ["about-ecat.html","boards-and-classes.html","coaching-danrpur-hooghly.html","learning-games.html"];
+for (const file of mainSitePages) {
+  const page = read(file);
+  const navStart = page.indexOf('<nav class="site-nav" aria-label="Main navigation">');
+  const navEnd = page.indexOf("</nav>", navStart);
+  const nav = navStart >= 0 && navEnd >= 0 ? page.slice(navStart, navEnd) : "";
+  if (!nav.includes('<a href="index.html" aria-label="Return to ECAT homepage">← ECAT Home</a>')) fail(file + ": visible return-to-home action missing from main navigation");
+  for (const target of mainSitePages) {
+    if (!nav.includes('href="' + target + '"')) fail(file + ": shared navigation is missing " + target);
+  }
+  if (!nav.includes('href="' + file + '" aria-current="page"')) fail(file + ": current page is not identified in navigation");
+  if (nav && nav.includes('href="index.html" aria-label="Return to ECAT homepage">← ECAT Home</a>') &&
+      mainSitePages.every(target => nav.includes('href="' + target + '"')) &&
+      nav.includes('href="' + file + '" aria-current="page"')) pass(file + ": shared navigation includes ECAT Home, every main page and the current page");
+}
+const privacyPage = read("privacy-policy.html");
+if (!privacyPage.includes('class="privacy-home-link" href="index.html" aria-label="Return to ECAT homepage">← ECAT Home</a>') ||
+    !read("assets/privacy-policy.css").includes(".privacy-header{position:sticky;top:0;z-index:50")) {
+  fail("privacy page needs a persistent, explicit ECAT Home return action");
+} else pass("privacy page keeps its ECAT Home return action visible while scrolling");
+const landingCss = read("assets/landing-pages.css");
+if (!landingCss.includes(".site-top{position:sticky;top:0;z-index:50")) fail("standalone page navigation must remain visible while scrolling");
+else pass("standalone page navigation remains visible while scrolling");
+const mentorNameCorpus = pageFiles.map(read).join("\n") + "\n" + read("assets/ecat-core.js") + "\n" + read("README.md") + "\n" + read("mitra-worker/src/index.js");
+if (mentorNameCorpus.includes("Hiranyamoy")) fail("incorrect mentor spelling remains in website, Mitra, Worker or README content");
+else if (!mentorNameCorpus.includes("Hiranmoy Chatterjee")) fail("correct mentor name Hiranmoy Chatterjee is missing");
+else pass("mentor name is consistently spelled Hiranmoy Chatterjee");
+
 const html = read("index.html");
 const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map((m) => m[1]);
 for (const [label, needle] of [
@@ -101,8 +130,10 @@ if (!gallerySection) fail("homepage educational stock/vector gallery is missing"
 else if (html.indexOf('id="campus-gallery"') > html.indexOf('id="showcase"')) fail("educational gallery must appear before the main showcase");
 else pass("educational gallery is prominently placed before the main showcase");
 const photoSlides = (gallerySection.match(/data-program-slide/g) || []).length;
-if (photoSlides !== 7) fail("programme slideshow must contain seven working educational stock-photo slides (found " + photoSlides + ")");
-else pass("programme slideshow contains seven educational stock-photo slides");
+if (photoSlides !== 5) fail("programme slideshow must contain five selected educational-photo slides (found " + photoSlides + ")");
+else pass("programme slideshow contains five selected educational-photo slides");
+if (/3231358|4622108|photograph-of-girls-in-a-classroom|indian-students-doing-homework-in-campus-meadow/i.test(gallerySection) || html.includes("Yogendra Singh") || html.includes("Kiran Pokuri Photography")) fail("the two specifically rejected school/study photographs or their credits remain");
+else pass("both specifically rejected photographs and their credits are removed");
 const vectorAssets = [
   "assets/ecat-vector-foundation.svg",
   "assets/ecat-vector-mentoring.svg",
@@ -120,6 +151,9 @@ for (const asset of vectorAssets) {
 }
 if (!gallerySection.includes('data-i18n="galleryIntro"') || !gallerySection.includes('data-i18n="galleryTitle"')) fail("gallery needs the professional, translatable introduction and title");
 else pass("gallery uses polished, translatable learning-pathway copy");
+const vectorCss = read("assets/homepage-overrides.css");
+if (!vectorCss.includes(".ecat-vector-art-grid{grid-column:1/-1;") || !vectorCss.includes("object-fit:contain") || !vectorCss.includes("height:clamp(230px,22vw,290px)")) fail("ECAT vector cards must span the full gallery width, stay uncropped and render at a substantial size");
+else pass("ECAT vector cards span the gallery and display as large, uncropped illustrations");
 if (/images\.openai\.com\/static-rsc/i.test(html)) fail("homepage contains temporary OpenAI archive image URLs");
 else pass("homepage does not reference temporary OpenAI image URLs");
 if (!html.includes('<script src="assets/programme-slideshow.js" defer></script>')) fail("programme slideshow controller is not loaded by the homepage");
