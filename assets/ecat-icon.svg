@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="ECAT">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#142b66"/><stop offset="1" stop-color="#5b35a7"/></linearGradient></defs>
+<rect width="128" height="128" rx="28" fill="url(#g)"/>
+<path d="M18 35h92" stroke="#f3c75f" stroke-width="4" stroke-linecap="round"/>
+<text x="64" y="82" font-family="Arial,sans-serif" font-size="34" font-weight="800" text-anchor="middle" fill="#fff">ECAT</text>
+<path d="M31 98h66" stroke="#f3c75f" stroke-width="4" stroke-linecap="round"/>
+</svg>
