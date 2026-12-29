@@ -74,7 +74,7 @@ const namingFiles = pageFiles.map(read).join("\n") + "\n" + read("assets/ecat-co
 if (/Puinan Special Coaching Point|PUINAN · SPECIAL COACHING POINT/i.test(namingFiles)) {
   fail("Old Puinan coaching-point name remains; use ECAT · Puinan (Babnan More)");
 } else pass("Puinan learning point uses the standard name across site pages and translations");
-const mitraNotes = [...read("assets/ecat-core.js").matchAll(/mitraNote:/g)];if (mitraNotes.length < 3 || !mitraNotes.every(note => /classes|ক্লাস|कक्षाओं/i.test(note) && /admission|ভর্তি|प्रवेश/i.test(note) && /centres|শিক্ষাকেন্দ্র|केंद्र/i.test(note) && /contacts|যোগাযোগ|संपर्क/i.test(note)) ||
+const mitraNotes = [...read("assets/ecat-core.js").matchAll(new RegExp(`mitraNote:'([^']*)'`, "g"))].map(match => match[1]).slice(-3);if (mitraNotes.length !== 3 || !mitraNotes.every(note => /classes|ক্লাস|कक्षाओं/i.test(note) && /admission|ভর্তি|प्रवेश/i.test(note) && /centres|শিক্ষাকেন্দ্র|केंद्र/i.test(note) && /contacts|যোগাযোগ|संपर्क/i.test(note)) ||
     mitraNotes.some(note => /any subject|exam answers|projects and homework|যেকোনো বিষয়|পরীক্ষার উত্তর|विषय.*होमवर्क/i.test(note))) {
   fail("Mitra guidance note must focus on ECAT website information in all language modes");
 } else pass("Mitra guidance note focuses on ECAT classes, admission, centres and contacts in three languages");
@@ -201,8 +201,8 @@ const programmeJs = read("assets/programme-slideshow.js");
 const programmeCss = read("assets/programme-slideshow.css");
 if (!programmeJs.includes("IntersectionObserver") || !programmeJs.includes("visibilitychange")) fail("programme slideshow must pause and resume based on visibility");
 else pass("programme slideshow observes viewport and browser-tab visibility");
-if (!programmeJs.includes("2600") || !programmeJs.includes("focusin") || !programmeJs.includes("touchend") || !programmeJs.includes("ArrowRight") || !programmeJs.includes("event.stopPropagation()")) fail("programme slideshow autoplay, keyboard/touch navigation or nested-event isolation is missing");
-else pass("programme slideshow supports 2.6-second autoplay, keyboard/touch navigation and isolated nested gestures");
+if (!programmeJs.includes("5000") || !programmeJs.includes("focusin") || !programmeJs.includes("touchend") || !programmeJs.includes("ArrowRight") || !programmeJs.includes("event.stopPropagation()")) fail("programme slideshow autoplay, keyboard/touch navigation or nested-event isolation is missing");
+else pass("programme slideshow supports five-second autoplay, keyboard/touch navigation and isolated nested gestures");
 if (!programmeCss.includes("object-fit: cover") || !programmeCss.includes("max-width: 760px") || !programmeCss.includes("prefers-reduced-motion: reduce") || !programmeCss.includes("height: clamp")) fail("programme slideshow needs responsive sizing, image cropping and reduced-motion styling");
 else pass("programme slideshow CSS supports responsive sizing and reduced-motion preferences");
 if (!html.includes('href="#campus-gallery" data-i18n="navPhotos">Gallery</a>')) fail("educational gallery navigation link is missing");
@@ -611,6 +611,7 @@ for (const [file, expected] of Object.entries(breadcrumbPages)) {
 const quizPage = read("learning-games.html");
 const quizScript = read("assets/learning-games.js");
 const quizStyles = read("assets/learning-games.css");
+const gamesHtml = quizPage;
 if (!quizPage.includes('id="studentResultName"') || !quizPage.includes('id="studentResultClass"') || !quizPage.includes('id="shareResultButton"')) fail("quiz result needs student identity fields and a WhatsApp sharing action");
 else pass("quiz result collects student name and optional class before sharing");
 if (!quizScript.includes('https://wa.me/918101375578?text=') || !quizScript.includes('localStorage.getItem("ecatQuizHistory")') || !quizScript.includes('localStorage.setItem("ecatQuizHistory"')) fail("quiz result must save local attempt history and prepare a WhatsApp result message");
