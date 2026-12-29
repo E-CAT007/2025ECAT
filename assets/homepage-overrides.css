@@ -86,3 +86,12 @@
 @media(max-width:760px){
   .mitra-launch{right:10px!important;bottom:calc(86px + env(safe-area-inset-bottom,0px))!important}
 }
+
+/* Mobile quick-access bar includes Mitra; hide its separate floating launcher to avoid text overlap. */
+.bar .mitra-bar-button{border:0;background:linear-gradient(115deg,#5653c8,#273f91);color:#fff;font:800 .9rem 'Hind Siliguri','Noto Sans Bengali',sans-serif;cursor:pointer;box-shadow:0 5px 16px #101f4b30}
+.bar .mitra-bar-button:focus-visible{outline:3px solid #ffe18a;outline-offset:2px}
+@media(max-width:760px){
+  .mitra-launch{display:none!important}
+  .bar{gap:6px;padding-left:8px;padding-right:8px}
+  .bar .btn{min-width:0;white-space:nowrap;font-size:.82rem}
+}
