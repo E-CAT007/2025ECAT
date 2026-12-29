@@ -305,7 +305,7 @@ if (contactDirectory && ["7003818850","8101375578","8900032981","9800487785"].ev
 }
 
 // Puinan batch enquiries must go to the coaching WhatsApp, not the separate counselling line.
-const centresPage = read("coaching-danrpur-hoogly.html");
+const centresPage = read("coaching-danrpur-hooghly.html");
 const puinanPages = html + "\n" + centresPage;
 if (/href="https:\/\/wa\.me\/918900032981[^"]*(Puinan|Babnan)/i.test(puinanPages) ||
     !/href="https:\/\/wa\.me\/918101375578[^"]*(Puinan|Babnan)/i.test(html) ||
