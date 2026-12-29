@@ -49,7 +49,7 @@
     const footer = document.createElement("div");
     footer.className = "mitra-brand-footer";
     const strong = document.createElement("strong");
-    strong.textContent = "ECAT · Student-first learning mission";
+    strong.textContent = "ECAT · Student-first, not-for-profit learning mission";
     const line1 = document.createElement("span");
     line1.textContent = "Our aim is to be the best local coaching and guidance destination in Danrpur and Puinan.";
     const line2 = document.createElement("span");
