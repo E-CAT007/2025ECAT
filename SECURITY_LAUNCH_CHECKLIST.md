@@ -61,9 +61,28 @@ Do not change hosting or DNS without preserving the official current address. A 
 
 Free quotas and provider terms can change. The site must handle quota exhaustion safely and must not promise unlimited free AI.
 
-## Status
+## Current verified status — 29 December 2026
 
-- This branch contains prepared code and documentation only.
-- The live `main` branch has not been merged from this work.
-- GitHub account security switches and Cloudflare secrets require the owner.
-- No AI provider secret is stored in the public repository.
+### Completed in `main`
+- GitHub Pages now stages and deploys only an explicit allowlist of public website pages and assets.
+- The Pages artifact excludes Worker source, repository setup/security notes, CI scripts, the copyright notice and other non-site files.
+- The obsolete `a.html` and `B.html` login-demo pages have been removed from the current branch. Their old contents may still exist in earlier public Git history; this change does not rewrite repository history.
+- The website language switcher now builds its translated hero title with safe DOM text nodes instead of assigning translated strings to `innerHTML`.
+- CI verifies the allowlisted Pages staging directory and JavaScript syntax.
+- CodeQL and website quality/security workflows passed on the merged commit.
+- GitHub Actions are updated to checkout v7, configure-pages v6, upload-pages-artifact v5 and deploy-pages v5.
+- Dependabot weekly updates for GitHub Actions are configured.
+
+### Still requires the repository owner's action
+- Enable account passkey or two-factor authentication and store recovery codes safely.
+- Protect `main` with a ruleset: require pull requests, require the website-quality and CodeQL checks, and block force pushes and branch deletion. As of this review, GitHub reports `main` as unprotected.
+- In Settings → Security & analysis, verify/enable Dependabot alerts, secret-scanning alerts and push protection. The Dependabot update configuration is present, but these separate security-alert settings were not accessible for verification from the connected GitHub integration.
+- Review collaborators, OAuth/GitHub Apps, SSH keys and personal access tokens.
+- Mitra's AI API is not yet live: the website's `MITRA_API_ENDPOINT` and `TURNSTILE_SITE_KEY` remain blank. Deploy/configure the Worker and Turnstile secrets before attempting live API security tests.
+- GitHub Pages does not apply this repository's `_headers` file as HTTP response headers. Use a host/CDN that supports response headers if those protections are required.
+- Complete authorised live browser/device testing and an independent penetration test before describing ECAT as fully security-audited.
+
+### Important copy-protection limitation
+The source repository remains public. GitHub Pages serves a static website, so the HTML, CSS, JavaScript and media needed by a visitor's browser can be viewed or saved. A copyright notice and an allowlisted build reduce accidental exposure and clarify ownership, but cannot technically prevent copying. Keeping the repository private may require a GitHub plan that supports private-repository Pages; even then, the public browser-delivered frontend remains inspectable. Keep genuinely sensitive business logic and provider secrets on a private server, never in browser code or the public repository.
+
+No AI provider secret was found in the reviewed current source files. This source review is not a guarantee that no secret exists in old Git history, other branches, external services or unreviewed files.
