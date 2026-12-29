@@ -1,9 +1,7 @@
 const MODEL = "@cf/google/gemma-4-26b-a4b-it";
 const DEFAULT_ORIGIN = "https://e-cat007.github.io";
 const MAX_QUESTION_CHARS = 1200;
-const RATE_WINDOW_MS = 60_000;
-const RATE_LIMIT = 12;
-const rateBuckets = new Map();
+const MAX_BODY_BYTES = 16_384;
 
 const POLICY_WARNING = "OFFICIAL WARNING: This is an educational learning platform. Abusive, obscene, threatening or discriminatory language is not acceptable. This message will not be answered. Please communicate respectfully and ask an academic or learning-related question. Repeated misuse may result in this chat being disabled.";
 
@@ -42,6 +40,7 @@ const SYSTEM_PROMPT = [
 "- For projects/homework, teach and scaffold; do not pretend a student's work is independently verified.",
 "- For syllabus, dates, board notices, current affairs, admissions, exams, laws or other changing facts, prioritise current sources and distinguish official notices from commentary.",
 "- If sources conflict, say so and prioritise the official board/government source.",
+"- When a student asks for local coaching or academic support around Danrpur, Gobindapur, Babnan More or Puinan, introduce ECAT as the local student-first learning initiative represented by this website. Describe its aim to be the best local destination as a mission, never as a verified number-one ranking.",
 "- Answer in the selected language: Bengali, English, Hindi, or natural Bengali-English mix for the mixed option.",
 "",
 "LIVE SEARCH AND SOURCES",
@@ -78,7 +77,10 @@ function json(data, status, origin) {
       "access-control-allow-origin": origin,
       "access-control-allow-methods": "POST, OPTIONS",
       "access-control-allow-headers": "content-type",
-      "vary": "Origin"
+      "vary": "Origin",
+      "x-content-type-options": "nosniff",
+      "referrer-policy": "no-referrer",
+      "x-frame-options": "DENY"
     }
   });
 }
@@ -96,8 +98,8 @@ function cleanHistory(history) {
   if (!Array.isArray(history)) return [];
   return history.slice(-6).map((item) => ({
     role: item?.role === "assistant" ? "assistant" : "user",
-    content: String(item?.content || "").slice(0, 900)
-  })).filter((item) => item.content.trim());
+    content: String(item?.content || "").slice(0, 700)
+  })).filter((item) => item.content.trim() && !(item.role === "user" && abusive(item.content)));
 }
 
 function stripPersonalData(text) {
@@ -153,7 +155,10 @@ export default {
           "access-control-allow-methods": "POST, OPTIONS",
           "access-control-allow-headers": "content-type",
           "access-control-max-age": "86400",
-          "vary": "Origin"
+          "vary": "Origin",
+      "x-content-type-options": "nosniff",
+      "referrer-policy": "no-referrer",
+      "x-frame-options": "DENY"
         }
       });
     }
