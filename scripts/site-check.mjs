@@ -66,60 +66,51 @@ for (const [label, needle] of [
   if (count !== 1) fail("homepage should contain exactly one " + label + " meta tag (found " + count + ")");
   else pass("homepage has one " + label + " meta tag");
 }
+const gallerySection = html.match(/<section[^>]*id="learning-gallery"[^>]*>[\s\S]*?<\/section>/i)?.[0] || "";
+if (!gallerySection) fail("prominent homepage learning gallery is missing");
+else if (html.indexOf('id="learning-gallery"') > html.indexOf('id="showcase"')) fail("learning gallery must appear before the 12-slide showcase");
+else pass("learning gallery is prominently placed before the main showcase");
+const galleryPhotoIds = ["8363040","3231358","4622108","6256258","8471840","35571660","5212337"];
+if (!gallerySection.includes('data-programme-slideshow')) fail("independent homepage photo slideshow is missing");
+else {
+  for (const photoId of galleryPhotoIds) {
+    const imageTag = gallerySection.match(new RegExp("<img\\b[^>]*photos/" + photoId + "/[^>]*>", "i"))?.[0];
+    if (!imageTag) fail("homepage learning photo " + photoId + " is missing");
+    else {
+      if (!/\balt="[^"]+"/i.test(imageTag)) fail("learning photo " + photoId + " is missing alt text");
+      if (!/\bloading="lazy"/i.test(imageTag)) fail("learning photo " + photoId + " should be lazy-loaded");
+      if (!/\bdecoding="async"/i.test(imageTag)) fail("learning photo " + photoId + " should decode asynchronously");
+      if (!/\bsrcset="/i.test(imageTag) || !/\bsizes="/i.test(imageTag)) fail("learning photo " + photoId + " needs responsive image candidates");
+    }
+  }
+  const slideCount = (gallerySection.match(/data-program-slide/g) || []).length;
+  if (slideCount !== galleryPhotoIds.length) fail("learning gallery should contain seven photos (found " + slideCount + ")");
+  else pass("all seven retained and new educational photos are in the homepage gallery");
+  if (["Kaboompics","MART PRODUCTION","Tuấn Nguyễn","Max Fischer"].some(name => gallerySection.includes(name))) fail("photographer names must not appear in the visible gallery");
+  else pass("photographer names are not displayed in the visible slideshow");
+}
 const programSlide = html.match(/<article[^>]*class="ad-slide program-feature"[^>]*>[\s\S]*?<\/article>/i)?.[0] || "";
 if (!programSlide) fail("programme showcase slide is missing");
-else {
-  for (const photoId of ["8363040", "3231358", "4622108"]) {
-    const imageTag = programSlide.match(new RegExp("<img\\b[^>]*photos/" + photoId + "/[^>]*>", "i"))?.[0];
-    if (!imageTag) fail("programme stock photo " + photoId + " is missing");
-    else {
-      if (!/\balt="[^"]+"/i.test(imageTag)) fail("programme photo " + photoId + " is missing descriptive alt text");
-      if (!/\bloading="lazy"/i.test(imageTag)) fail("programme photo " + photoId + " should be lazy-loaded");
-      if (!/\bdecoding="async"/i.test(imageTag)) fail("programme photo " + photoId + " should decode asynchronously");
-    }
-  }
-  if (programSlide.includes("Illustrative stock photos:") || programSlide.includes('class="program-photo-credit"')) {
-    fail("programme photo attribution should not be displayed inside the showcase slide");
-  } else pass("programme showcase has no prominent stock-photo attribution line");
-
-  const footerStart = html.indexOf("<footer>");
-  const footerEnd = html.indexOf("</footer>", footerStart);
-  const footer = footerStart >= 0 && footerEnd >= 0 ? html.slice(footerStart, footerEnd + 9) : "";
-  if (!footer.includes('class="footer-photo-credits"')) fail("collapsed educational photo credits are missing from the footer");
-  else if (["8363040", "3231358", "4622108"].some((id) => !footer.includes(id))) {
-    fail("footer photo credits must identify all three Pexels images");
-  } else pass("all three educational photo credits are available in the collapsed footer disclosure");
-
-  const programmeImages = programSlide.split("<img").slice(1).map((part) => "<img" + part.split(">")[0] + ">");
-  for (const photoId of ["8363040", "3231358", "4622108"]) {
-    const imageTag = programmeImages.find((tag) => tag.includes("/photos/" + photoId + "/")) || "";
-    if (!imageTag.includes('srcset="') || !imageTag.includes('sizes="')) {
-      fail("programme photo " + photoId + " needs responsive image candidates");
-    }
-  }
-  if (!programSlide.includes('fetchpriority="high"')) fail("first programme photo should receive high fetch priority");
-  else pass("programme slideshow uses responsive image sizing and prioritises its first image");
-  if (!programSlide.includes("auto=format,compress")) fail("programme photos should use CDN format negotiation for AVIF/WebP-capable browsers");
-  else pass("Pexels CDN may serve AVIF/WebP where supported, with its original-format fallback");
-
-  const programmeJs = read("assets/programme-slideshow.js");
-  const programmeCss = read("assets/programme-slideshow.css");
-  if (!programmeJs.includes("IntersectionObserver") || !programmeJs.includes("visibilitychange")) {
-    fail("programme slideshow must pause and resume based on visibility");
-  } else pass("programme slideshow observes viewport and browser-tab visibility");
-  if (!programmeJs.includes("2600") || !programmeJs.includes("focusin") ||
-      !programmeJs.includes("touchend") || !programmeJs.includes("ArrowRight") ||
-      !programmeJs.includes("event.stopPropagation()")) {
-    fail("programme slideshow autoplay, keyboard/touch navigation or nested-event isolation is missing");
-  } else pass("programme slideshow supports 2.6-second autoplay, keyboard/touch navigation and isolated nested gestures");
-  if (!programmeCss.includes("object-fit: cover") || !programmeCss.includes("max-width: 760px") ||
-      !programmeCss.includes("prefers-reduced-motion: reduce") || !programmeCss.includes("height: clamp")) {
-    fail("programme slideshow needs responsive sizing, image cropping and reduced-motion styling");
-  } else pass("programme slideshow CSS supports responsive sizing and reduced-motion preferences");
-}
-if (!html.includes(".program-photo-early,.program-photo-school,.program-photo-entrance{animation:none!important}")) {
-  fail("programme photo reveal animation needs a reduced-motion fallback");
-} else pass("programme photo motion respects reduced-motion preferences");
+else if (!programSlide.includes('href="#learning-gallery"')) fail("programme showcase should link to the prominent photo gallery");
+else pass("programme showcase links back to the homepage learning gallery");
+const footerStart = html.indexOf("<footer>");
+const footerEnd = html.indexOf("</footer>", footerStart);
+const footer = footerStart >= 0 && footerEnd >= 0 ? html.slice(footerStart, footerEnd + 9) : "";
+if (!footer.includes('class="footer-photo-credits"')) fail("collapsed educational photo credits are missing from the footer");
+else if (galleryPhotoIds.some(id => !footer.includes(id))) fail("footer photo credits must identify all seven educational images");
+else pass("all educational photo credits are available in the collapsed footer disclosure");
+const programmeJs = read("assets/programme-slideshow.js");
+const programmeCss = read("assets/programme-slideshow.css");
+if (!programmeJs.includes("IntersectionObserver") || !programmeJs.includes("visibilitychange")) fail("programme slideshow must pause and resume based on visibility");
+else pass("programme slideshow observes viewport and browser-tab visibility");
+if (!programmeJs.includes("2600") || !programmeJs.includes("focusin") || !programmeJs.includes("touchend") || !programmeJs.includes("ArrowRight") || !programmeJs.includes("event.stopPropagation()")) fail("programme slideshow autoplay, keyboard/touch navigation or nested-event isolation is missing");
+else pass("programme slideshow supports 2.6-second autoplay, keyboard/touch navigation and isolated nested gestures");
+if (!programmeCss.includes("object-fit: cover") || !programmeCss.includes("max-width: 760px") || !programmeCss.includes("prefers-reduced-motion: reduce") || !programmeCss.includes("height: clamp")) fail("programme slideshow needs responsive sizing, image cropping and reduced-motion styling");
+else pass("programme slideshow CSS supports responsive sizing and reduced-motion preferences");
+if (!html.includes('href="#learning-gallery">Photos</a>')) fail("quick-access Photos navigation link is missing");
+else pass("Photos is directly accessible from the main navigation");
+if (!html.includes(".program-photo-early,.program-photo-school,.program-photo-entrance{animation:none!important}")) fail("programme photo reveal animation needs a reduced-motion fallback");
+else pass("programme photo motion respects reduced-motion preferences");
 
 const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
 if (duplicates.length) fail("duplicate HTML IDs: " + [...new Set(duplicates)].join(", "));
