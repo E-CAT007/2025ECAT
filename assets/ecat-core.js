@@ -117,7 +117,7 @@
     const slides=[...carousel.querySelectorAll('.ad-slide')];
     const dotsRoot=byId('carouselDots'),count=byId('slideCount'),pauseButton=byId('slidePause'),progress=byId('slideProgress'),autoLabel=byId('showcaseAutoLabel');
     let current=0,interval=null,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,touchStartX=0;
-    const delay=6500;
+    const delay=5000;
     if(dotsRoot){
       dotsRoot.replaceChildren();
       slides.forEach((_,index)=>{
