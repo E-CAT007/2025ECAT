@@ -66,7 +66,7 @@
     if(hash==='mobile'||hash==='desktop')forcedView=hash;
     const mode=forcedView||(innerWidth>=900?'desktop':'mobile');
     root.dataset.view=mode;
-    if(viewButton)viewButton.textContent=mode==='mobile'?'🖥 Desktop view':'📱 Mobile view';
+    if(viewButton){viewButton.textContent=mode==='mobile'?'🖥 Desktop view':'📱 Mobile view';viewButton.setAttribute('aria-label',mode==='mobile'?'Switch to desktop layout preview':'Switch to mobile layout preview');}
   }
   if(viewButton){viewButton.addEventListener('click',()=>{forcedView=root.dataset.view==='mobile'?'desktop':'mobile';history.replaceState(null,'','#'+forcedView);updateView();});}
   addEventListener('hashchange',updateView); addEventListener('resize',updateView); updateView();
