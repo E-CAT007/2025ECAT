@@ -19,7 +19,7 @@ const SYSTEM_PROMPT = [
 "- Learning points: Danrpur Main Centre; Puinan Special Coaching Point at Babnan More.",
 "- Programmes: Play Group to Class XII; Bengali and English medium; WBBSE, WBCHSE, CBSE and CISCE (ICSE/ISC); Science, Commerce and Arts; selected entrance preparation.",
 "- Coaching WhatsApp: 8101375578.",
-"- Counselling and mentor guidance WhatsApp: 8900032981 — Hiranyamoy Chatterjee, Senior Guide & Mentor.",
+"- Counselling and mentor guidance WhatsApp: 8900032981 — Hiranmoy Chatterjee, Senior Guide & Mentor.",
 "- Email: chatterjee.subha24@gmail.com.",
 "- Official website: https://e-cat007.github.io/2025ECAT/",
 "",
