@@ -95,7 +95,7 @@
   });}
   document.addEventListener('visibilitychange',()=>{if(audioContext){if(document.hidden)audioContext.suspend();else if(soundOn)audioContext.resume();}});
 
-  // The 12-slide ECAT carousel: ECAT originals, original Google photo archive, programmes and teaching highlights.
+  // The nine-slide Explore ECAT showcase auto-advances unless paused, hidden, focused or reduced-motion is enabled.
   const carousel=byId('ecatCarousel');
   if(carousel){
     document.querySelectorAll('[data-source]').forEach(img=>{
@@ -115,7 +115,7 @@
       }
     }));
     const slides=[...carousel.querySelectorAll('.ad-slide')];
-    const dotsRoot=byId('carouselDots'),count=byId('slideCount'),pauseButton=byId('slidePause'),progress=byId('slideProgress');
+    const dotsRoot=byId('carouselDots'),count=byId('slideCount'),pauseButton=byId('slidePause'),progress=byId('slideProgress'),autoLabel=byId('showcaseAutoLabel');
     let current=0,interval=null,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,touchStartX=0;
     const delay=6500;
     if(dotsRoot){
@@ -141,6 +141,7 @@
     function updatePause(){
       carousel.classList.toggle('is-paused',paused);
       if(pauseButton){pauseButton.textContent=paused?'▶ Play':'Ⅱ Pause';pauseButton.setAttribute('aria-pressed',String(paused));}
+      if(autoLabel){autoLabel.textContent=paused?'PAUSED · PRESS PLAY':'AUTO · 6.5 SEC';autoLabel.classList.toggle('is-paused',paused);}
       if(paused)stop();else{showSlide(current);start();}
     }
     byId('slidePrev')?.addEventListener('click',()=>{showSlide(current-1);restart();});
@@ -152,7 +153,7 @@
     });
     carousel.addEventListener('touchstart',event=>{touchStartX=event.changedTouches[0].clientX;},{passive:true});
     carousel.addEventListener('touchend',event=>{const delta=event.changedTouches[0].clientX-touchStartX;if(Math.abs(delta)>45){showSlide(current+(delta<0?1:-1));restart();}},{passive:true});
-    carousel.addEventListener('mouseenter',stop);carousel.addEventListener('mouseleave',start);
+    // Do not suspend auto-advance on hover; the explicit Pause control is available below the carousel.
     carousel.addEventListener('focusin',stop);carousel.addEventListener('focusout',()=>{if(!paused)start();});
     document.addEventListener('visibilitychange',()=>document.hidden?stop():start());
     showSlide(0);updatePause();
@@ -254,9 +255,10 @@
     batchTitle:'বাংলা মাধ্যম · সকালের ক্লাস',
     batchCopy:'দানরপুর কেন্দ্রে বাংলা মাধ্যমের সকালের ক্লাস শুরু ২ জানুয়ারি ২০২৭ থেকে। সময়সূচি ও আসনের তথ্য জানতে যোগাযোগ করুন।',
     batchCta:'সময়সূচি ও বিস্তারিত জানতে WhatsApp করুন ↗',
-    gamesKicker:'খেলতে খেলতে শেখা',
-    gamesTitle:'অনুশীলন হোক আনন্দের সঙ্গে।',
-    gamesIntro:'গণিত, ইংরেজি, বিজ্ঞান ও সাধারণ জ্ঞানের ছোট ছোট interactive challenge চেষ্টা করুন। বাংলা বা English বেছে নিন এবং প্রতিটি উত্তরের ব্যাখ্যা থেকে শিখুন।',
+    gamesKicker:'ECAT PREP ARCADE · সহজ revision games',
+    gamesTitle:'ECAT Prep Arcade',
+    gamesIntro:'গণিত, ইংরেজি, বিজ্ঞান ও সাধারণ জ্ঞানের ছোট revision round খেলুন। একটি বিষয় বেছে নিন অথবা Mixed Challenge চেষ্টা করুন; প্রতিটি উত্তরের পরই feedback ও ব্যাখ্যা পাবেন।',
+    gamesRound:'প্রতি রাউন্ডে ৫টি প্রশ্ন',gamesModes:'বাংলা · English · দুই ভাষায়',gamesFeedback:'তাৎক্ষণিক feedback ও ব্যাখ্যা',gamesStart:'চ্যালেঞ্জ শুরু করুন ↗',gamesMixed:'মিশ্র ব্রেন চ্যালেঞ্জ',gamesMixedCopy:'এক রাউন্ডে সব বিষয়ের অনুশীলন',
     gamesMaths:'গণিতের চ্যালেঞ্জ',gamesMathsCopy:'সংখ্যা, ভগ্নাংশ ও সমস্যা সমাধান',
     gamesEnglish:'English Quest',gamesEnglishCopy:'শব্দভাণ্ডার ও Grammar অনুশীলন',
     gamesScience:'বিজ্ঞান অন্বেষণ',gamesScienceCopy:'দৈনন্দিন বিজ্ঞানের ধারণা জানুন',
@@ -280,9 +282,10 @@
     batchTitle:'Bengali-medium morning classes',
     batchCopy:'Morning classes for Bengali-medium students at the Danrpur Main Centre begin on 2 January 2027. Contact us for the daily schedule and seat availability.',
     batchCta:'Ask for timings & details on WhatsApp ↗',
-    gamesKicker:'LEARN BY PLAYING',
-    gamesTitle:'Make practice more engaging.',
-    gamesIntro:'Try short, interactive challenges in Mathematics, English, Science and General Knowledge. Choose Bengali or English and learn from the explanation after each answer.',
+    gamesKicker:'ECAT PREP ARCADE · EASY REVISION GAMES',
+    gamesTitle:'ECAT Prep Arcade',
+    gamesIntro:'Quick, friendly revision rounds in Mathematics, English, Science and General Knowledge. Choose a subject or try a mixed challenge, with instant feedback after every answer.',
+    gamesRound:'Questions in every round',gamesModes:'Bengali · English · Bilingual',gamesFeedback:'Instant feedback and explanations',gamesStart:'Start challenge ↗',gamesMixed:'Mixed brain challenge',gamesMixedCopy:'A little of every subject in one round',
     gamesMaths:'Maths challenge',gamesMathsCopy:'Numbers, fractions and problem-solving',
     gamesEnglish:'English quest',gamesEnglishCopy:'Vocabulary and grammar practice',
     gamesScience:'Science explorer',gamesScienceCopy:'Explore everyday science',
@@ -306,9 +309,10 @@
     batchTitle:'बंगाली माध्यम · सुबह की कक्षाएँ',
     batchCopy:'Danrpur Main Centre में बंगाली माध्यम की सुबह की कक्षाएँ 2 जनवरी 2027 से शुरू होंगी। समय-सारणी और सीटों की जानकारी के लिए संपर्क करें।',
     batchCta:'समय और जानकारी के लिए WhatsApp करें ↗',
-    gamesKicker:'खेल-खेल में सीखें',
-    gamesTitle:'अभ्यास को और रोचक बनाएँ।',
-    gamesIntro:'गणित, English, विज्ञान और सामान्य ज्ञान के छोटे interactive challenges आज़माएँ। Bengali या English चुनें और हर उत्तर की व्याख्या से सीखें।',
+    gamesKicker:'ECAT PREP ARCADE · आसान revision games',
+    gamesTitle:'ECAT Prep Arcade',
+    gamesIntro:'गणित, English, विज्ञान और सामान्य ज्ञान के छोटे revision rounds खेलें। कोई विषय चुनें या Mixed Challenge आज़माएँ; हर उत्तर के बाद तुरंत feedback और व्याख्या मिलेगी।',
+    gamesRound:'हर राउंड में ५ प्रश्न',gamesModes:'বাংলা · English · दो भाषाओं में',gamesFeedback:'तुरंत feedback और व्याख्या',gamesStart:'चुनौती शुरू करें ↗',gamesMixed:'Mixed Brain Challenge',gamesMixedCopy:'एक राउंड में सभी विषयों का अभ्यास',
     gamesMaths:'गणित चुनौती',gamesMathsCopy:'संख्याएँ, भिन्न और समस्या समाधान',
     gamesEnglish:'English Quest',gamesEnglishCopy:'शब्दावली और Grammar अभ्यास',
     gamesScience:'विज्ञान अन्वेषण',gamesScienceCopy:'रोज़मर्रा के विज्ञान को जानें',
