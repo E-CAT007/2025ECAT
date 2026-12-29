@@ -404,6 +404,45 @@ if (!gamesCss.includes("prefers-reduced-motion:reduce") || !gamesCss.includes("@
   fail("learning games styles need reduced-motion and mobile layouts");
 } else pass("learning games styles cover mobile layouts and reduced-motion preferences");
 
+// Search visibility and homepage performance safeguards.
+const performanceHomepage = read("index.html");
+const advertisementAsset = "assets/ecat-advertisement.webp";
+if (!fs.existsSync(advertisementAsset) || fs.statSync(advertisementAsset).size < 1000) {
+  fail("shared ECAT advertisement image asset is missing or unexpectedly small");
+} else pass("shared ECAT advertisement image asset exists for browser caching");
+if (/data:image\/webp;base64,/i.test(performanceHomepage)) {
+  fail("homepage must not duplicate the large advertisement as embedded base64 data");
+} else pass("homepage uses a cacheable image file instead of repeated embedded base64");
+if ((performanceHomepage.match(/assets\/ecat-advertisement\.webp/g) || []).length < 5) {
+  fail("homepage advertisement and social previews must reference the shared image asset");
+} else pass("homepage references the shared advertisement asset for slide and social previews");
+
+const breadcrumbPages = {
+  "about-ecat.html": {name: "About ECAT", canonical: "https://e-cat007.github.io/2025ECAT/about-ecat.html"},
+  "boards-and-classes.html": {name: "Boards & classes", canonical: "https://e-cat007.github.io/2025ECAT/boards-and-classes.html"},
+  "coaching-danrpur-hooghly.html": {name: "Our learning centres", canonical: "https://e-cat007.github.io/2025ECAT/coaching-danrpur-hooghly.html"},
+  "learning-games.html": {name: "Learning games & quizzes", canonical: "https://e-cat007.github.io/2025ECAT/learning-games.html"}
+};
+for (const [file, expected] of Object.entries(breadcrumbPages)) {
+  const page = read(file);
+  if (!page.includes('<meta name="twitter:card" content="summary_large_image">') ||
+      !page.includes('<meta name="twitter:image" content="https://e-cat007.github.io/2025ECAT/assets/ecat-advertisement.webp">')) {
+    fail(file + " is missing a large-image social sharing preview");
+  } else pass(file + " has social sharing preview metadata");
+  const schemaText = page.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/i)?.[1];
+  let schema;
+  try { schema = schemaText ? JSON.parse(schemaText) : null; } catch {}
+  const items = schema?.["@type"] === "BreadcrumbList" ? schema.itemListElement : null;
+  if (!Array.isArray(items) || items.length !== 2 ||
+      items[0]?.name !== "Home" || items[0]?.item !== "https://e-cat007.github.io/2025ECAT/" ||
+      items[1]?.name !== expected.name || items[1]?.item !== expected.canonical) {
+    fail(file + " has missing or incorrect breadcrumb structured data");
+  } else pass(file + " has valid two-step breadcrumb structured data");
+  if (!page.includes('class="breadcrumb"') || !page.includes(expected.name.replace("&", "&amp;"))) {
+    fail(file + " must show the same breadcrumb to visitors");
+  } else pass(file + " displays its breadcrumb to visitors");
+}
+
 if (failures.length) {
   console.error("\nFAILED CHECKS:");
   for (const message of failures) console.error("FAIL  " + message);
