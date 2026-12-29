@@ -33,3 +33,4 @@ jobs:
           node --check assets/ecat-premium.js
           node --check assets/mitra-ai.js
           node --check assets/programme-slideshow.js
+          node --check assets/learning-games.js
