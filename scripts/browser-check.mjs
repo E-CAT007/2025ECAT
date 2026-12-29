@@ -39,8 +39,13 @@ async function openPage(path, viewport, name) {
     const homeLink = page.locator('a[aria-label="Return to ECAT homepage"]').first();
     record(await homeLink.count() > 0 && await homeLink.isVisible().catch(() => false), name + ": visible return-to-home link");
     if (viewport.width <= 760) {
-      const navHeight = await page.locator(".site-nav").evaluate(el => el.getBoundingClientRect().height);
-      record(navHeight <= 60, name + ": standalone navigation stays on one compact horizontal row");
+      if (path === "privacy-policy.html") {
+        const privacyHeaderHeight = await page.locator(".privacy-header").evaluate(el => el.getBoundingClientRect().height);
+        record(privacyHeaderHeight <= 145, name + ": privacy header remains compact on mobile");
+      } else {
+        const navHeight = await page.locator(".site-nav").evaluate(el => el.getBoundingClientRect().height);
+        record(navHeight <= 60, name + ": standalone navigation stays on one compact horizontal row");
+      }
     }
   }
   await page.screenshot({ path: artifacts + "/" + name + ".png", animations: "disabled" });
@@ -61,7 +66,11 @@ try {
       if (path === "index.html") {
         record(await page.locator("#method .method-step").count() === 5, label + ": teaching approach has exactly five steps");
         record(await page.locator("#method .method-next-panel").isVisible(), label + ": teaching approach next-step panel is visible");
-        const headlineLines = await page.locator("#heroTitleText").evaluate(el => el.getClientRects().length);
+        const headlineLines = await page.locator("#heroTitleText").evaluate(el => {
+          const style = getComputedStyle(el);
+          const lineHeight = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.15;
+          return Math.ceil(el.getBoundingClientRect().height / lineHeight);
+        });
         record(headlineLines <= 2, label + ": homepage headline stays compact");
         if (label === "mobile") {
           const mobileNavHeight = await page.locator("nav.top.desk").evaluate(el => el.getBoundingClientRect().height);
@@ -77,13 +86,14 @@ try {
         await page.evaluate(() => {
           const section = document.querySelector("#method");
           const top = section.getBoundingClientRect().top + window.scrollY;
-          window.scrollTo(0, top - (window.innerWidth <= 760 ? 66 : 70));
+          document.documentElement.style.scrollBehavior = "auto";
+          window.scrollTo({ top: top - (window.innerWidth <= 760 ? 66 : 70), behavior: "instant" });
         });
-        await page.waitForTimeout(750);
+        await page.waitForTimeout(300);
         const methodHeadingTop = await page.locator("#method .method-platform-heading").evaluate(el => el.getBoundingClientRect().top);
         const stickyNavHeight = await page.locator("nav.top.desk").evaluate(el => el.getBoundingClientRect().height);
         const headingOpacity = await page.locator("#method .method-platform-heading").evaluate(el => Number(getComputedStyle(el).opacity));
-        record(methodHeadingTop >= stickyNavHeight + 6, label + ": teaching approach heading clears the sticky navigation");
+        record(methodHeadingTop >= stickyNavHeight + 6 && methodHeadingTop <= 220, label + ": teaching approach heading is positioned clearly below the sticky navigation");
         record(headingOpacity > 0.9, label + ": teaching approach reveal animation completes visibly");
         await page.screenshot({ path: artifacts + "/method-" + label + ".png", animations: "disabled" });
 
