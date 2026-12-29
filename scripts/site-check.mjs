@@ -170,6 +170,10 @@ const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
 if (duplicates.length) fail("duplicate HTML IDs: " + [...new Set(duplicates)].join(", "));
 else pass("no duplicate HTML IDs");
 
+const premiumSource = read("assets/ecat-premium.js");
+if (!premiumSource.includes("#campus-gallery .gallery-heading") || premiumSource.includes("#learning-gallery")) fail("premium scroll-reveal must target the restored gallery ID");
+else pass("premium scroll-reveal targets the restored gallery ID");
+
 const coreSource = read("assets/ecat-core.js");
 if (/\b(?:innerHTML|outerHTML)\s*=|insertAdjacentHTML\s*\(|document\.write\s*\(/i.test(coreSource)) {
   fail("ECAT core must not write translated content through HTML sinks");
