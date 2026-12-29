@@ -93,7 +93,8 @@
       wrap.append(note);
     }
     const google = document.createElement("a");
-    google.href = "https://www.google.com/search?q=" + encodeURIComponent(question);
+    const safeSearchText = String(question || "").replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[email]").replace(/(?:\+?\d[\d\s().-]{7,}\d)/g, "[phone number]").slice(0, 1200);
+    google.href = "https://www.google.com/search?q=" + encodeURIComponent(safeSearchText);
     google.target = "_blank";
     google.rel = "noopener noreferrer";
     google.className = "mitra-google-search";
