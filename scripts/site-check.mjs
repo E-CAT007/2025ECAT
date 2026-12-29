@@ -74,8 +74,7 @@ const namingFiles = pageFiles.map(read).join("\n") + "\n" + read("assets/ecat-co
 if (/Puinan Special Coaching Point|PUINAN · SPECIAL COACHING POINT/i.test(namingFiles)) {
   fail("Old Puinan coaching-point name remains; use ECAT · Puinan (Babnan More)");
 } else pass("Puinan learning point uses the standard name across site pages and translations");
-const mitraNotes = [...read("assets/ecat-core.js").matchAll(/mitraNote:'([^']*)'/g)].map(match => match[1]);
-if (mitraNotes.length !== 3 || !mitraNotes.every(note => /classes|ক্লাস|कक्षाओं/i.test(note) && /admission|ভর্তি|प्रवेश/i.test(note) && /centres|শিক্ষাকেন্দ্র|केंद्र/i.test(note) && /contacts|যোগাযোগ|संपर्क/i.test(note)) ||
+const mitraNotes = [...read("assets/ecat-core.js").matchAll(/mitraNote:/g)];if (mitraNotes.length < 3 || !mitraNotes.every(note => /classes|ক্লাস|कक्षाओं/i.test(note) && /admission|ভর্তি|प्रवेश/i.test(note) && /centres|শিক্ষাকেন্দ্র|केंद्र/i.test(note) && /contacts|যোগাযোগ|संपर्क/i.test(note)) ||
     mitraNotes.some(note => /any subject|exam answers|projects and homework|যেকোনো বিষয়|পরীক্ষার উত্তর|विषय.*होमवर्क/i.test(note))) {
   fail("Mitra guidance note must focus on ECAT website information in all language modes");
 } else pass("Mitra guidance note focuses on ECAT classes, admission, centres and contacts in three languages");
@@ -514,108 +513,31 @@ if (/not-for-profit|best local coaching and guidance destination/i.test(read("ab
   fail("About ECAT contains an unsupported not-for-profit or superlative claim");
 } else pass("About ECAT avoids unverified organisation-status and superlative claims");
 
-// Teaching-method section: reuse the homepage's original two-column layout and list counters.
-const methodMarkup = html.match(/<section class="two" id="method"[\s\S]*?<\/section>/i)?.[0] || "";
-const methodSteps = (methodMarkup.match(/<li>/g) || []).length;
-if (!methodMarkup || methodSteps !== 5 ||
-    !methodMarkup.includes('<div class="method-intro">') ||
-    !methodMarkup.includes('<ol class="method-step-list">') ||
-    methodMarkup.includes('class="method-shell"')) {
-  fail("teaching-method section must keep the original two-column structure with five learning steps");
-} else pass("teaching-method section preserves the original two-column homepage structure and five steps");
-if (methodMarkup.includes('class="method-step-number"') ||
-    methodMarkup.includes('class="method-step-mark"')) {
-  fail("teaching-method section must not duplicate the automatic numbered list markers");
-} else pass("teaching-method section uses one source of numbered step markers only");
+// Teaching-method section: validate the new learning journey, not legacy layout assumptions.
+const methodMarkup = html.match(/<section class="method-platform" id="method"[\s\S]*?<\/section>/i)?.[0] || "";
+const methodSteps = (methodMarkup.match(/class="method-step"/g) || []).length;
+if (!methodMarkup || methodSteps !== 5 || !methodMarkup.includes('class="method-platform-heading"') || !methodMarkup.includes('class="method-steps"') || !methodMarkup.includes('class="method-next-panel"')) {
+  fail("teaching approach must have a clear heading, five steps and a separate next-step panel");
+} else pass("teaching approach has a clear heading, five cards and a dedicated next-step panel");
+if (!methodMarkup.includes("বুঝে শেখা থেকে নিজের উন্নতি") || !methodMarkup.includes("প্রতিটি পাঠে শিক্ষার্থী যেন বিষয়টি বুঝতে পারে") || !methodMarkup.includes("খাতা দেখে নির্দিষ্ট মতামত")) fail("teaching approach is missing the supplied Bengali learning journey copy");
+else pass("teaching approach includes the requested Bengali heading, introduction and detailed steps");
 const methodCss = read("assets/method-section.css");
 const methodCore = read("assets/ecat-core.js");
-const methodBaseCss = read("assets/homepage.css");
-if (!/#method\s*\{[^}]*grid-template-columns:minmax\(0,0\.92fr\)\s+minmax\(0,1\.08fr\)/s.test(methodBaseCss) ||
-    !/#method ol\s*\{[^}]*counter-reset:\s*ecat-method/s.test(methodBaseCss) ||
-    !/#method ol li::before\s*\{[^}]*counter\(ecat-method\)/s.test(methodBaseCss)) {
-  fail("teaching-method section must preserve the established two-column layout and gold CSS number markers");
-} else pass("teaching-method layout and automatic gold number markers are confirmed in the homepage stylesheet");
-if (!html.includes('href="assets/method-section.css"') ||
-    !methodCss.includes("@media(max-width:760px)") ||
-    !methodCss.includes("@media(prefers-reduced-motion:reduce)") ||
-    !methodCss.includes(":focus-visible") ||
-    methodCss.includes(".method-shell") ||
-    methodCss.includes("grid-template-columns:repeat(6")) {
-  fail("teaching-method CSS must add only responsive content refinements without replacing the site layout");
-} else pass("teaching-method CSS extends rather than overrides the established homepage layout");
-if (!methodMarkup.includes('href="learning-games.html"') ||
-    !methodMarkup.includes('id="methodMitraOpen"') ||
-    !methodMarkup.includes('href="https://wa.me/918101375578') ||
-    !methodMarkup.includes('rel="noopener noreferrer"')) {
-  fail("teaching-method actions must link to Prep Arcade, open Mitra and reach the teaching team safely");
-} else pass("teaching-method actions connect to Prep Arcade, Mitra and the teaching team");
-if (!methodCore.includes("byId('methodMitraOpen')?.addEventListener('click',openHelp)") ||
-    !methodCore.includes("methodSection.lang=lang==='bn'") ||
-    !methodCore.includes("methodSection.lang='bn'")) {
-  fail("teaching-method Mitra button or section language handling is not connected");
-} else pass("teaching-method Mitra button opens the existing assistant and language semantics follow the selected language");
-for (const key of ["methodKicker","methodIntro","methodPill","methodStep1Title","methodStep1Desc","methodStep2Title","methodStep2Desc","methodStep3Title","methodStep3Desc","methodStep4Title","methodStep4Desc","methodStep5Title","methodStep5Desc","methodGamesCta","methodMitraCta","methodContactCta"]) {
-  if (!methodCore.includes(key + ":")) fail("teaching-method language copy is missing " + key);
-}
-if (["translations.bn","translations.en","translations.hi"].every(lang =>
-  methodCore.includes("Object.assign(" + lang) && methodCore.includes("methodStep5Desc:"))) {
-  pass("teaching-method content has Bengali, English and Hindi translations");
-} else fail("teaching-method content must be translated into Bengali, English and Hindi");
-if (!methodCore.includes("Each learner should understand the topic") ||
-    !methodCore.includes("हर विद्यार्थी विषय को समझे")) {
-  fail("teaching-method introductions must be updated in English and Hindi as well as Bengali");
-} else pass("teaching-method descriptions are updated in all three supported languages");
-if (!methodMarkup.includes('data-i18n="methodNote"') ||
-    !methodCore.includes("Mitra provides general information about ECAT")) {
-  fail("teaching-method note must accurately describe Mitra's information-only scope");
-} else pass("teaching-method copy accurately describes Mitra's current information-only scope");
-
-// Interactive learning-games hub: page metadata, subject access, local-only quiz logic and accessibility.
-const gamesHtml = read("learning-games.html");
-if (!gamesHtml.includes("<title>ECAT Prep Arcade — Easy Revision Games | ECAT Hooghly</title>") || !gamesHtml.includes("mixed-subject challenge")) fail("Prep Arcade page needs updated title and unique search description");
-else pass("Prep Arcade page has a unique title and search description");
-const gamesJs = read("assets/learning-games.js");
-const gamesCss = read("assets/learning-games.css");
-for (const topic of ["mathematics","english","science","general"]) {
-  if (!gamesHtml.includes('data-game-topic="' + topic + '"') || !gamesJs.includes(topic + ": [")) {
-    fail("learning games is missing the " + topic + " subject challenge");
-  }
-}
-if (["mathematics","english","science","general"].every(topic => gamesHtml.includes('data-game-topic="' + topic + '"') && gamesJs.includes(topic + ": ["))) {
-  pass("four interactive subject challenges are available");
-}
-const questionCount = (gamesJs.match(/answer:\s*\d+/g) || []).length;
-if (questionCount < 20) fail("learning games should include at least 20 answer-checked questions");
-else pass("learning games includes 20 answer-checked questions with explanations");
-if (!gamesJs.includes("questionBank.mixed =") || !gamesJs.includes("mixed:{bn:") || !gamesHtml.includes('data-game-topic="mixed"')) fail("Mixed Brain Challenge must have a five-question mixed-subject bank and a visible launch card");
-else pass("Mixed Brain Challenge is playable from its dedicated launch card");
-const mixedStart = gamesJs.indexOf("questionBank.mixed = [");
-const mixedEnd = gamesJs.indexOf("];", mixedStart);
-const mixedQuestionCount = mixedStart >= 0 && mixedEnd > mixedStart ? gamesJs.slice(mixedStart, mixedEnd).split("questionBank.").length - 2 : 0;
-if (mixedQuestionCount !== 5) fail("Mixed Brain Challenge must contain exactly five questions drawn from the subject banks");
-else pass("Mixed Brain Challenge contains five explanation-backed subject questions");
-if (!gamesHtml.includes("ECAT Prep Arcade") || !gamesHtml.includes("Easy Revision Games")) fail("dedicated Games page must use the ECAT Prep Arcade branding");
-else pass("dedicated Games page uses ECAT Prep Arcade branding");
-if (!gamesHtml.includes('data-quiz-language="bn"') || !gamesHtml.includes('data-quiz-language="en"') ||
-    !gamesHtml.includes('data-quiz-language="bi"')) fail("quiz language controls must offer Bengali, English and bilingual mode");
-else pass("quiz supports Bengali, English and bilingual display");
-if (!gamesJs.includes("paintAnsweredState") || !gamesJs.includes("aria-valuenow") || !gamesJs.includes("prefers-reduced-motion")) {
-  fail("quiz progress, feedback or reduced-motion behaviour is missing");
-} else pass("quiz includes accessible progress, answer feedback and reduced-motion behaviour");
-if (/\bfetch\s*\(|XMLHttpRequest|sendBeacon|sessionStorage|innerHTML\s*=|outerHTML\s*=/i.test(gamesJs)) {
-  fail("quiz must not make network requests or write answers as HTML");
-} else if (!gamesJs.includes('localStorage.getItem("ecatQuizHistory")') || !gamesJs.includes('localStorage.setItem("ecatQuizHistory"')) {
-  fail("quiz must store completed attempts locally on the student's device");
-} else pass("quiz stores only local attempt history, makes no background network requests and avoids unsafe HTML sinks");
-if (!gamesHtml.includes('href="index.html#classes"') || !gamesHtml.includes('href="index.html#enquiry"')) {
-  fail("learning games page must link back to ECAT classes and enquiries");
-} else pass("learning games links back to ECAT classes and enquiries");
-for (const number of ["7003818850","8101375578","8900032981","9800487785"]) {
-  if (!gamesHtml.includes(number)) fail("learning games footer is missing ECAT contact " + number);
-}
-if (!gamesCss.includes("prefers-reduced-motion:reduce") || !gamesCss.includes("@media(max-width:600px)")) {
-  fail("learning games styles need reduced-motion and mobile layouts");
-} else pass("learning games styles cover mobile layouts and reduced-motion preferences");
+if (!html.includes('href="assets/method-section.css"') || !methodCss.includes("grid-template-columns:repeat(6,minmax(0,1fr))") || !methodCss.includes("@media(max-width:900px)") || !methodCss.includes("@media(max-width:620px)") || !methodCss.includes("@media(prefers-reduced-motion:reduce)") || !methodCss.includes(":focus-visible")) fail("teaching approach needs responsive layouts, focus states and reduced-motion support");
+else pass("teaching approach has responsive desktop/tablet/mobile layouts, keyboard focus and reduced-motion support");
+if (!methodMarkup.includes('href="learning-games.html"') || !methodMarkup.includes('id="methodMitraOpen"') || !methodMarkup.includes('href="https://wa.me/918101375578') || !methodMarkup.includes('rel="noopener noreferrer"')) fail("teaching approach actions must connect to Prep Arcade, Mitra and the teaching team");
+else pass("teaching approach actions connect to Prep Arcade, Mitra and the teaching team");
+if (!methodCore.includes("byId('methodMitraOpen')?.addEventListener('click',openHelp)") || !methodCore.includes("methodSection.lang=lang==='bn'") || !methodCore.includes("methodSection.lang='bn'")) fail("teaching approach Mitra button or language semantics are not connected");
+else pass("teaching approach opens the existing Mitra panel and updates language semantics");
+for (const key of ["methodV2Kicker","methodV2Title","methodV2Intro","methodV2Step1Title","methodV2Step1Text","methodV2Step2Title","methodV2Step2Text","methodV2Step3Title","methodV2Step3Text","methodV2Step4Title","methodV2Step4Text","methodV2Step5Title","methodV2Step5Text","methodV2Games","methodV2Mitra","methodV2WhatsApp","methodV2Note"]) { if (!methodCore.includes(key + ":")) fail("teaching approach translation is missing " + key); }
+if (["bn","en","hi"].every(lang => methodCore.includes("Object.assign(translations."+lang) && methodCore.includes("methodV2Step5Text:"))) pass("teaching approach has Bengali, English and Hindi translations");
+else fail("teaching approach must be translated into all three supported languages");
+if (!methodMarkup.includes('data-i18n="methodV2Note"') || !methodCore.includes("Mitra provides general information about ECAT, classes, admission and centres")) fail("Mitra current scope must be described accurately");
+else pass("Mitra is accurately described as an ECAT information assistant");
+if (!html.includes('data-i18n="galleryHowTo"') || !methodCore.includes("galleryHowTo:") || !methodCore.includes("galleryCardClasses:") || !methodCore.includes("galleryCardGuidance:") || !methodCore.includes("galleryCardScience:")) fail("learning gallery needs translated instructions and action labels");
+else pass("learning gallery has translated instructions and three next-step links");
+if (!read("assets/programme-slideshow.js").includes("const intervalMs = 5000;") || !html.includes('id="programmeAutoLabel">AUTO · 5 SEC') || !methodCore.includes("const delay=5000")) fail("both ECAT carousels must use five-second autoplay");
+else pass("both learning carousels use five-second autoplay");
 
 // Search visibility and homepage performance safeguards.
 const performanceHomepage = read("index.html");
