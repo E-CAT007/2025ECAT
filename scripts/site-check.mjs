@@ -704,3 +704,9 @@ if (!quizScript.includes('https://wa.me/918101375578?text=') || !quizScript.incl
 else pass("quiz attempts are stored locally and can be shared to the ECAT coaching WhatsApp");
 if (!quizStyles.includes(".quiz-result-share") || !quizStyles.includes(":focus-visible")) fail("quiz result-sharing form needs responsive styling and visible keyboard focus");
 else pass("quiz result-sharing form has dedicated styling and keyboard focus treatment");
+
+const galleryCardsMarkup = read("index.html").slice(read("index.html").indexOf('<div class="ecat-vector-art-grid"'), read("index.html").indexOf("</div></div></section>", read("index.html").indexOf('<div class="ecat-vector-art-grid"')));
+if (!galleryCardsMarkup.includes('href="boards-and-classes.html"') || !galleryCardsMarkup.includes('href="learning-games.html?topic=science"') || !galleryCardsMarkup.includes('href="https://wa.me/918900032981')) fail("each learning illustration needs a relevant next-step action");
+else pass("each learning illustration has a relevant class, guidance or practice action");
+if (!read("assets/homepage-overrides.css").includes(".gallery-card-action:focus-visible") || !read("index.html").includes("gallery-how-to")) fail("learning gallery needs clear usage guidance and accessible action styling");
+else pass("learning gallery explains how to explore and provides keyboard-accessible action links");
