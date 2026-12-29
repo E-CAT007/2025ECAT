@@ -21,18 +21,17 @@ The connected GitHub access can read the public repository and some settings, bu
 ## Cloudflare — owner action required for Mitra
 
 1. Create a free Cloudflare account at https://dash.cloudflare.com/.
-2. Deploy `mitra-worker/src/index.js` as Worker `ecat-mitra-api`.
-3. Add Workers AI binding named `AI`.
-4. Add the Rate Limiting binding from `mitra-worker/wrangler.toml` (120 requests per IP per 60 seconds). Keep the Worker configured to fail closed if the binding is missing.
+2. Install Node.js LTS and Wrangler CLI 4.36.0 or later (`npm install --global wrangler`).
+3. Download the branch ZIP, open its `mitra-worker` folder in a terminal, run `wrangler login`, then `wrangler deploy`.
+4. The supplied `wrangler.toml` declares Worker `ecat-mitra-api`, Workers AI binding `AI`, and native Rate Limiting binding `MITRA_RATE_LIMITER` (120 requests per IP per 60 seconds). This binding is configured with Wrangler, not a simple dashboard toggle.
 5. Create a free Turnstile widget for hostname `e-cat007.github.io`, using Managed or Invisible mode and action `mitra-chat`.
-6. Store the Turnstile secret as Worker Secret `TURNSTILE_SECRET_KEY`. Never put the secret in GitHub.
+6. Store the Turnstile secret as Worker Secret `TURNSTILE_SECRET_KEY` using `wrangler secret put TURNSTILE_SECRET_KEY`. Never put the secret in GitHub.
 7. Create a Tavily account on its free Researcher plan and store the API key as Worker Secret `TAVILY_API_KEY` using `wrangler secret put TAVILY_API_KEY`. Do not commit it or paste it into chat. Keep pay-as-you-go disabled if you intend to stay on the free plan.
 8. Add the public Turnstile site key to `TURNSTILE_SITE_KEY` in `assets/mitra-ai.js`. A site key is public; the secret is not.
 9. Deploy and test `/health`, then test a normal study question, a current-news question, abusive text and a missing/invalid Turnstile token.
 10. Set the exact Worker `/chat` URL in `MITRA_API_ENDPOINT` in `assets/mitra-ai.js`. Test the branch before merging.
 
 Cloudflare's native per-IP limiter is approximate and per Cloudflare location. Students on one shared Wi-Fi connection share an allowance; the configured limit is 120 per minute to reduce accidental blocking. See Cloudflare's Rate Limiting documentation.
-
 ## HTTP security headers
 
 GitHub Pages supports HTTPS but ignores a repository `_headers` file. The prepared `_headers` file becomes active only if the site is served through a platform such as Cloudflare Pages that supports custom response headers. The homepage meta CSP is browser-level protection for the current GitHub Pages host; meta CSP cannot provide every HTTP-only header (for example, frame-ancestors).
