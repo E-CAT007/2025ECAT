@@ -179,6 +179,18 @@ if (/\.(?:innerHTML|outerHTML)\s*=|insertAdjacentHTML\s*\(|document\.write\s*\(/
   fail("Mitra safe text rendering pattern changed; requires manual security review");
 }
 
+const homepage = read("index.html");
+for (const [label, selector] of [
+  ["Mitra launcher portrait", 'class="mitra-bot-icon" aria-hidden="true"><img'],
+  ["Mitra chat-header portrait", 'class="mitra-header-bot" aria-hidden="true"><img']
+]) {
+  if (!homepage.includes(selector)) fail(label + " is missing");
+  else pass(label + " is present");
+}
+if (homepage.includes('<svg viewBox="0 0 64 64" fill="none">')) {
+  fail("Old robot-face SVG remains in the Mitra launcher or chat header");
+} else pass("Old robot-face SVG removed from Mitra UI");
+
 const front = read("assets/mitra-ai.js");
 if (!front.includes("MITRA_API_ENDPOINT")) fail("Mitra endpoint configuration missing");
 else pass("Mitra endpoint setting exists in front-end");
