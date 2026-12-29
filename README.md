@@ -44,7 +44,7 @@ ECAT is a student-first, not-for-profit educational initiative serving learners 
 ## Search and security
 
 - Sitemap: https://e-cat007.github.io/2025ECAT/sitemap.xml
-- Crawler rules: https://e-cat007.github.io/2025ECAT/robots.txt
+- Auxiliary robots file: https://e-cat007.github.io/2025ECAT/robots.txt (Google requires a host-root robots.txt; see SECURITY_LAUNCH_CHECKLIST.md)
 - Security policy: SECURITY.md
 - Security contact: .well-known/security.txt
 - Free launch guide: SECURITY_LAUNCH_CHECKLIST.md
