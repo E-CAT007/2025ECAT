@@ -1,45 +1,33 @@
-# ECAT Coaching Centre
+# ECAT · Learning & Admissions Hub
 
 **Excellence Centre for Academic Transformation**  
-*Learn. Transform. Excel.*
+*One Destination. Every Academic Dream.*
 
 ## Official website
+https://e-cat007.github.io/2025ECAT/
 
-**https://e-cat007.github.io/2025ECAT/**
+The shorter ECAT project site is also prepared at https://e-cat007.github.io/ecat/; its GitHub Pages setting must be enabled before it can be published. The existing official website above remains active.
 
-The official ECAT website for parents and students. Explore academic programmes, the teaching approach, the Danrpur location, public Google profile, and admission enquiry options.
+## Learning points
+- **Main Centre:** Danrpur Tematha More, Gobindapur, Polba-Dadpur, Hooghly, West Bengal 712305 (W59X+QQX).
+- **Puinan Special Coaching Point:** Main road at Babnan More. A separate ECAT coaching point for students who cannot travel to Danrpur. A small initial batch; future intake may increase depending on availability.
 
-## Centre information
+## Programmes
+Play Group to Class XII; Bengali and English medium; WBBSE, WBCHSE, CBSE and CISCE; Science, Commerce and Arts; foundation and selected entrance preparation.
 
-- **Location:** Danrpur Tematha More, Gobindapur, Polba-Dadpur, Hooghly, West Bengal 712305
-- **Location code:** W59X+QQX
-- **Classes:** Play Group to Class XII
-- **Mediums:** Bengali and English
-- **Boards:** WBBSE, WBCHSE, CBSE and CISCE
-- **Streams:** Science, Commerce and Arts (as applicable by class)
-- **Entrance preparation:** Foundation and selected school/university entrance preparation
-- **Admission benefit:** No admission fee; free demo classes
+## Contacts
+- **Coaching enquiries (WhatsApp):** 8101375578
+- **Counselling & mentor guidance (WhatsApp Business line):** 8900032981 — Hiranyamoy Chatterjee, Senior Guide & Mentor; Doctor, Lawyer; 42+ years of teaching experience.
+- **Phone calls:** 7003818850 · 8900032981 · 8101375578 · 9800487785
+- **Email:** chatterjee.subha24@gmail.com
 
-## Contact ECAT
+## Public profiles
+- Google Business: https://g.co/kgs/y21Pkcm
+- YouTube: https://www.youtube.com/@ecatforu
+- Facebook: https://www.facebook.com/subham.chatterjee.75
+- LinkedIn: https://www.linkedin.com/in/subhachat24/
 
-| Purpose | Contact |
-|---|---|
-| Coaching enquiries on WhatsApp | **8101375578** |
-| Admission and counselling on WhatsApp | **8900032981** |
-| Phone calls | 7003818850 · 8900032981 · 8101375578 · 9800487785 |
-| Email | chatterjee.subha24@gmail.com |
+## Features
+Bengali + English default language; selectable Bengali, English or Hindi; animated photo carousel; grouped school dropdown with all 13 route entries; Danrpur and Puinan learning points; mentor/counselling profile; WhatsApp and email enquiry preparation; Mitra guided text and browser-voice helper.
 
-## Official public profiles
-
-- [Google Business Profile](https://g.co/kgs/y21Pkcm)
-- [YouTube – ECAT for U](https://www.youtube.com/@ecatforu)
-- [Facebook](https://www.facebook.com/subham.chatterjee.75)
-- [LinkedIn](https://www.linkedin.com/in/subhachat24/)
-
-## Website publishing
-
-This is a static HTML website published with GitHub Pages from the `main` branch using the `static.yml` workflow. The homepage is `index.html` in the repository root.
-
-## Photo credit
-
-The illustrative blackboard mathematics photograph is by Kaboompics via Pexels and is identified as illustrative educational photography, not an ECAT classroom photograph. The ECAT advertisement and logo are supplied ECAT brand assets.
+Mitra answers common ECAT questions with guided local responses. Fully open-ended generative AI and automatic WhatsApp Business replies require a secure server-side integration.

@@ -1,4 +1,3 @@
 User-agent: *
 Allow: /
-
 Sitemap: https://e-cat007.github.io/2025ECAT/sitemap.xml
