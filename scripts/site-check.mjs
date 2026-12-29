@@ -92,7 +92,11 @@ for (const [label, needle] of [
   if (count !== 1) fail("homepage should contain exactly one " + label + " meta tag (found " + count + ")");
   else pass("homepage has one " + label + " meta tag");
 }
-const gallerySection = html.match(/<section class="learning-gallery" id="campus-gallery"[^>]*>[\\s\\S]*?<\\/section>/i)?.[0] || "";
+const galleryStart = html.indexOf('<section class="learning-gallery" id="campus-gallery"');
+const galleryEnd = html.indexOf("</section>", galleryStart);
+const gallerySection = galleryStart >= 0 && galleryEnd >= 0
+  ? html.slice(galleryStart, galleryEnd + "</section>".length)
+  : "";
 if (!gallerySection) fail("homepage educational stock/vector gallery is missing");
 else if (html.indexOf('id="campus-gallery"') > html.indexOf('id="showcase"')) fail("educational gallery must appear before the main showcase");
 else pass("educational gallery is prominently placed before the main showcase");
