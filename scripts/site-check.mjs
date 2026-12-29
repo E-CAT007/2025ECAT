@@ -7,7 +7,7 @@ const read = (file) => fs.readFileSync(file, "utf8");
 
 for (const file of [
   "index.html","about-ecat.html","boards-and-classes.html","coaching-danrpur-hooghly.html",
-  "assets/ecat-core.js","assets/ecat-premium.js","assets/mitra-ai.js","assets/ecat-icon.svg",
+  "assets/ecat-core.js","assets/ecat-premium.js","assets/mitra-ai.js","assets/ecat-icon.svg","assets/mitra-human-teacher.webp",
   "assets/landing-pages.css","robots.txt","sitemap.xml","SECURITY.md"
 ]) {
   if (fs.existsSync(file)) pass("required file exists: " + file);
@@ -56,12 +56,48 @@ for (const file of pageFiles) {
 
 const html = read("index.html");
 const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map((m) => m[1]);
+for (const [label, needle] of [
+  ["description", 'name="description"'],
+  ["theme colour", 'name="theme-color"'],
+  ["Open Graph title", 'property="og:title"'],
+  ["Open Graph description", 'property="og:description"']
+]) {
+  const count = html.split(needle).length - 1;
+  if (count !== 1) fail("homepage should contain exactly one " + label + " meta tag (found " + count + ")");
+  else pass("homepage has one " + label + " meta tag");
+}
+const programSlide = html.match(/<article[^>]*class="ad-slide program-feature"[^>]*>[\s\S]*?<\/article>/i)?.[0] || "";
+if (!programSlide) fail("programme showcase slide is missing");
+else {
+  for (const photoId of ["8363040", "3231358", "4622108"]) {
+    const imageTag = programSlide.match(new RegExp("<img\\b[^>]*photos/" + photoId + "/[^>]*>", "i"))?.[0];
+    if (!imageTag) fail("programme stock photo " + photoId + " is missing");
+    else {
+      if (!/\balt="[^"]+"/i.test(imageTag)) fail("programme photo " + photoId + " is missing descriptive alt text");
+      if (!/\bloading="lazy"/i.test(imageTag)) fail("programme photo " + photoId + " should be lazy-loaded");
+      if (!/\bdecoding="async"/i.test(imageTag)) fail("programme photo " + photoId + " should decode asynchronously");
+    }
+  }
+  if (!programSlide.includes("Illustrative stock photos:")) fail("programme stock-photo attribution is missing");
+  else pass("programme stock-photo credits are present");
+}
+if (!html.includes(".program-photo-early,.program-photo-school,.program-photo-entrance{animation:none!important}")) {
+  fail("programme photo reveal animation needs a reduced-motion fallback");
+} else pass("programme photo motion respects reduced-motion preferences");
+
 const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
 if (duplicates.length) fail("duplicate HTML IDs: " + [...new Set(duplicates)].join(", "));
 else pass("no duplicate HTML IDs");
 
 
-if (html.includes("https://share.google/VwIIbLHQxvUFkw81a4")) fail("old shortened ECAT Google profile link remains on homepage");
+const readme = read("README.md");
+const coreJs = read("assets/ecat-core.js");
+const publicGoogleLinkSources = html + "\\n" + coreJs + " " + readme;
+if (publicGoogleLinkSources.includes("https://share.google/VwIIbLHQxvUFkw81a4")) {
+  fail("old shortened ECAT Google profile link remains in the homepage or Quick Help");
+} else pass("homepage and Quick Help do not use the old shortened Google link");
+if (!coreJs.includes("https://www.google.com/maps/search/?api=1&query=ECAT%20Danrpur%20Hooghly&query_place_id=ChIJ09U2y-SL-DkRdmEpDDVVNIk")) fail("Quick Help verified Google Place ID link missing");
+else pass("Quick Help uses the verified Google Place ID URL");
 if (!html.includes("https://www.google.com/maps/search/?api=1") || !html.includes("query_place_id=ChIJ09U2y-SL-DkRdmEpDDVVNIk")) fail("verified ECAT Google Maps Place ID link missing from homepage");
 else pass("homepage uses the verified ECAT Google Maps Place ID URL");
 
@@ -93,6 +129,11 @@ else {
     const schema = JSON.parse(ld[1]);
     if (schema["@type"] !== "EducationalOrganization") fail("JSON-LD type is not EducationalOrganization");
     if (!String(schema.url || "").startsWith("https://e-cat007.github.io/2025ECAT/")) fail("JSON-LD canonical URL incorrect");
+    const googleProfile = (Array.isArray(schema.sameAs) ? schema.sameAs : []).find((url) =>
+      typeof url === "string" && url.includes("query_place_id=ChIJ09U2y-SL-DkRdmEpDDVVNIk")
+    );
+    if (!googleProfile || googleProfile.includes("&amp;")) fail("JSON-LD Google profile URL is missing or malformed");
+    else pass("JSON-LD Google profile URL contains a valid Place ID query");
     pass("EducationalOrganization JSON-LD parses");
   } catch (error) {
     fail("JSON-LD invalid: " + error.message);
@@ -136,6 +177,73 @@ if (/\.(?:innerHTML|outerHTML)\s*=|insertAdjacentHTML\s*\(|document\.write\s*\(/
   pass("Mitra answer messages and source titles are rendered as text, not HTML");
 } else {
   fail("Mitra safe text rendering pattern changed; requires manual security review");
+}
+
+const homepage = read("index.html");
+for (const [label, selector] of [
+  ["Mitra launcher portrait", 'class="mitra-bot-icon" aria-hidden="true"><img'],
+  ["Mitra chat-header portrait", 'class="mitra-header-bot" aria-hidden="true"><img']
+]) {
+  if (!homepage.includes(selector)) fail(label + " is missing");
+  else pass(label + " is present");
+}
+if (homepage.includes('<svg viewBox="0 0 64 64" fill="none">')) {
+  fail("Old robot-face SVG remains in the Mitra launcher or chat header");
+} else pass("Old robot-face SVG removed from Mitra UI");
+
+const mitraCore = read("assets/ecat-core.js");
+if (!mitraCore.includes("const quickLabels={bi:['About ECAT','Admission / ভর্তি'") ||
+    !mitraCore.includes("en:['About ECAT','Admission'") ||
+    !mitraCore.includes("bn:['ECAT পরিচিতি','ভর্তি'") ||
+    !mitraCore.includes("hi:['ECAT परिचय','प्रवेश'")) {
+  fail("Mitra quick questions must include About ECAT and Admission in all four language modes");
+} else pass("Mitra quick questions include About ECAT and Admission in all four language modes");
+if ((mitraCore.match(/admission:'/g) || []).length < 4) fail("Mitra admission FAQ is missing one or more language answers");
+else pass("Mitra has admission FAQ answers in all four language modes");
+if (!mitraCore.includes("return 'admission'") || !mitraCore.includes("function addSectionLink(key)")) {
+  fail("Mitra admission routing or page-navigation links are missing");
+} else pass("Mitra admission questions route to the admission answer and enquiry form");
+if (!mitraCore.includes("প্রবেশ পরীক্ষা") || !mitraCore.includes("प्रवेश परीक्षा")) {
+  fail("Mitra entrance questions must recognise Bengali and Hindi exam wording");
+} else pass("Mitra recognises Bengali and Hindi entrance-exam wording");
+if (!mitraFront.includes("contextRow.hidden = !MITRA_READY")) {
+  fail("Inactive AI board/class/subject selectors must be hidden to avoid misleading students");
+} else pass("Inactive AI selectors are hidden until the secure tutor is connected");
+if (homepage.includes("Live sources")) fail("Mitra launcher must not claim live sources while the AI Worker is unconfigured");
+else pass("Mitra launcher does not promise unavailable live sources");
+if (!homepage.includes("ECAT · Puinan (Babnan More)")) fail("Puinan coaching point name should include both Puinan and Babnan More");
+else pass("Puinan centre is named consistently with its Babnan More landmark");
+if (!homepage.includes('id="vw" type="button" aria-label="Switch between mobile and desktop layout preview"') ||
+    !mitraCore.includes("setAttribute('aria-label',mode==='mobile'?")) {
+  fail("Mobile/desktop preview toggle must have a screen-reader label that updates with its state");
+} else pass("Mobile/desktop preview toggle has an accessible dynamic label");
+if (!homepage.includes('id="learning-points"') || !mitraCore.includes("'#learning-points'")) {
+  fail("Mitra centre shortcut does not point to the learning-centres section");
+} else pass("Mitra centre shortcut points to the correct learning-centres section");
+if (!homepage.includes('id="enquiry"') || !mitraCore.includes("'#enquiry'")) {
+  fail("Mitra admission and fee shortcuts do not point to the enquiry form");
+} else pass("Mitra admission and fee shortcuts point to the enquiry form");
+if (!mitraCore.includes("quickLabels={bi:['About ECAT','Admission / ভর্তি'") ||
+    !mitraCore.includes("'Study help'") ||
+    !mitraCore.includes("'পড়াশোনার সাহায্য'") ||
+    !mitraCore.includes("'पढ़ाई में मदद'")) {
+  fail("Mitra quick questions should include multilingual study-help shortcuts");
+} else pass("Mitra offers multilingual study-help quick questions");
+if ((mitraCore.match(/about:'/g) || []).length < 4 || !mitraCore.includes("return 'about'")) {
+  fail("Mitra is missing the About ECAT answer in one or more language modes");
+} else pass("Mitra has multilingual About ECAT answers");
+if (!mitraCore.includes("if(key==='unknown'||key==='contact')addHandoff();")) {
+  fail("Contact questions must show direct WhatsApp handoff links");
+} else pass("Mitra contact questions show direct coaching and counselling links");
+for (const [label, pattern] of [
+  ["admission intent", "apply|application|register|join"],
+  ["centre intent", "centre|center|danrpur|puinan|babnan"],
+  ["counselling intent", "counselling|counseling"],
+  ["study-help intent", "study help|study support|subject help"],
+  ["About ECAT intent", "about ecat"],
+]) {
+  if (!mitraCore.includes(pattern)) fail("Mitra is missing common student wording for " + label);
+  else pass("Mitra recognises common wording for " + label);
 }
 
 const front = read("assets/mitra-ai.js");
