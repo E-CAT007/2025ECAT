@@ -1,0 +1,331 @@
+
+(() => {
+  'use strict';
+
+  // ECAT's 13 saved route entries; distances and times are approximate as labelled on the page.
+  const routes = [
+    ['aM-Mart, Gobindapur','Blue','650 m','about 8 minutes on foot'],
+    ['Mohistikari BSM High School','Blue','about 6.5 km','about 14 minutes'],
+    ['Danrpur JKS High School','Green','1.1 km','about 4 minutes'],
+    ['Babnan High School','Green','2.3 km','about 7 minutes'],
+    ['DMBH Collegiate School','Orange','3.4–4.6 km','8–10 minutes'],
+    ['Puinan High School','Orange','3.7–6.4 km','10–14 minutes'],
+    ['Puinan Girls High School','Orange','5.3–7.9 km','13–17 minutes'],
+    ['Senet Blooming Academy','Purple','4.8–7.5 km','9–13 minutes'],
+    ['Boso Priyonath High School','Purple','about 6.8 km','12–15 minutes'],
+    ['Maheshwarpur High School','Red','3.6 km','about 8 minutes'],
+    ['Ati High School, Ganeshpur','Red','about 6.2 km','about 13 minutes'],
+    ['Harit High School','Red','8.4 km','17–20 minutes'],
+    ['Sarangpur High School','Red','about 9.5 km','about 18 minutes']
+  ];
+  const routeColours = {Blue:'#2563eb',Green:'#16a34a',Orange:'#ea7a1f',Purple:'#8b3fc4',Red:'#dc2626'};
+  const byId = id => document.getElementById(id);
+  const addLink = (parent, text, href, className='') => {
+    const a=document.createElement('a'); a.textContent=text; a.href=href; a.target='_blank'; a.rel='noopener noreferrer';
+    if(className)a.className=className; parent.append(a); return a;
+  };
+
+  // Route dropdown and complete collapsible route list.
+  const schoolSelect=byId('sc'), routeResult=byId('r'), routeBody=byId('tb');
+  if(schoolSelect && routeResult && routeBody){
+    schoolSelect.replaceChildren(new Option('Choose a school or landmark…',''));
+    ['Blue','Green','Orange','Purple','Red'].forEach(colour=>{
+      const group=document.createElement('optgroup'); group.label=colour+' Route';
+      routes.forEach((entry,index)=>{if(entry[1]===colour)group.append(new Option(entry[0],String(index)));});
+      if(group.children.length)schoolSelect.append(group);
+    });
+    routeBody.replaceChildren();
+    routes.forEach(([name,colour,distance,time])=>{
+      const tr=routeBody.insertRow();
+      [name,colour,distance,time].forEach(value=>tr.insertCell().textContent=value);
+      tr.cells[1].style.color=routeColours[colour]; tr.cells[1].style.fontWeight='800';
+    });
+    function showRoute(){
+      const value=schoolSelect.value;
+      routeResult.replaceChildren();
+      if(value===''){
+        routeResult.textContent='Choose one of the 13 schools or landmarks above to see its saved approximate route information.';
+        routeResult.style.setProperty('--c','#f4b82e');
+        return;
+      }
+      const [name,colour,distance,time]=routes[Number(value)];
+      routeResult.style.setProperty('--c',routeColours[colour]);
+      const title=document.createElement('strong'); title.textContent=name; routeResult.append(title);
+      const details=document.createElement('span'); details.textContent=`${distance} · ${time} · ${colour} route`; details.className='route-extra'; routeResult.append(details);
+      const origin=encodeURIComponent(name+', Hooghly, West Bengal, India');
+      const destination=encodeURIComponent('W59X+QQX, Danrpur Tematha More, Gobindapur, Hooghly, West Bengal 712305, India');
+      addLink(routeResult,'Open Google Maps directions ↗',`https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${destination}`,'route-go');
+    }
+    schoolSelect.addEventListener('change',showRoute); showRoute();
+  }
+
+  // Desktop / mobile preview switch from the supplied HTML.
+  const root=document.documentElement, viewButton=byId('vw'); let forcedView=null;
+  function updateView(){
+    const hash=location.hash.slice(1);
+    if(hash==='mobile'||hash==='desktop')forcedView=hash;
+    const mode=forcedView||(innerWidth>=900?'desktop':'mobile');
+    root.dataset.view=mode;
+    if(viewButton)viewButton.textContent=mode==='mobile'?'🖥 Desktop view':'📱 Mobile view';
+  }
+  if(viewButton){viewButton.addEventListener('click',()=>{forcedView=root.dataset.view==='mobile'?'desktop':'mobile';history.replaceState(null,'','#'+forcedView);updateView();});}
+  addEventListener('hashchange',updateView); addEventListener('resize',updateView); updateView();
+
+  // Sound logo: user initiated only, no autoplay.
+  const soundButton=byId('snd'); let audioContext=null, soundTimer=null, soundOn=false, toneIndex=0;
+  function playTone(frequency,length=.55,volume=.035){
+    if(!audioContext)return;
+    const oscillator=audioContext.createOscillator(),gain=audioContext.createGain(),now=audioContext.currentTime;
+    oscillator.type='sine'; oscillator.frequency.value=frequency;
+    gain.gain.setValueAtTime(volume,now); gain.gain.exponentialRampToValueAtTime(.001,now+length);
+    oscillator.connect(gain).connect(audioContext.destination); oscillator.start(now); oscillator.stop(now+length);
+  }
+  if(soundButton){soundButton.addEventListener('click',async()=>{
+    soundOn=!soundOn; soundButton.setAttribute('aria-pressed',String(soundOn));
+    soundButton.textContent=soundOn?'🔊 Sound off':'🔈 Sound on'; clearInterval(soundTimer);
+    if(!soundOn)return;
+    try{
+      const AudioCtx=window.AudioContext||window.webkitAudioContext;
+      if(!AudioCtx){soundButton.textContent='Sound unavailable';soundOn=false;return;}
+      audioContext=audioContext||new AudioCtx(); await audioContext.resume();
+      const melody=[523,659,784,880,784,659,587,659,523,784,1047,880];
+      soundTimer=setInterval(()=>playTone(melody[toneIndex++%melody.length]),650);
+      playTone(659,.35,.05); playTone(784,.35,.05);
+    }catch(error){soundButton.textContent='Sound unavailable';soundOn=false;soundButton.setAttribute('aria-pressed','false');}
+  });}
+  document.addEventListener('visibilitychange',()=>{if(audioContext){if(document.hidden)audioContext.suspend();else if(soundOn)audioContext.resume();}});
+
+  // The 12-slide ECAT carousel: ECAT originals, original Google photo archive, programmes and teaching highlights.
+  const carousel=byId('ecatCarousel');
+  if(carousel){
+    document.querySelectorAll('[data-source]').forEach(img=>{
+      const original=document.querySelector(img.dataset.source);
+      if(original && original.src)img.src=original.src;
+    });
+    const images=[...carousel.querySelectorAll('img')];
+    images.forEach(img=>img.addEventListener('error',()=>{
+      if(img.dataset.failed)return; img.dataset.failed='1';
+      const media=img.closest('.slide-media');
+      if(media){
+        img.hidden=true; media.classList.add('photo-unavailable');
+        const note=document.createElement('div'); note.className='photo-unavailable-note';
+        const p=document.createElement('p'); p.textContent=img.closest('.google-archive-slide')?'The original Google photo preview could not be loaded here. Open ECAT’s live Google Business photo gallery to see the original centre and visitor photographs.':'The original ECAT image could not be loaded. Open the original ECAT advertisement from the gallery.';
+        note.append(p); addLink(note,'Open ECAT’s original Google photos ↗','https://share.google/VwIIbLHQxvUFkw81a4'); addLink(note,'Open ECAT on Google Maps ↗','https://www.google.com/maps/search/?api=1&query=ECAT%20W59X%2BQQX%20Danrpur%20Gobindapur%20Hooghly&query_place_id=ChIJ09U2y-SL-DkRdmEpDDVVNIk');
+        media.append(note);
+      }
+    }));
+    const slides=[...carousel.querySelectorAll('.ad-slide')];
+    const dotsRoot=byId('carouselDots'),count=byId('slideCount'),pauseButton=byId('slidePause'),progress=byId('slideProgress');
+    let current=0,interval=null,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,touchStartX=0;
+    const delay=6500;
+    if(dotsRoot){
+      dotsRoot.replaceChildren();
+      slides.forEach((_,index)=>{
+        const dot=document.createElement('button'); dot.type='button'; dot.className='carousel-dot';
+        dot.dataset.slideTo=String(index); dot.setAttribute('aria-label',`Show slide ${index+1}`);
+        dot.addEventListener('click',()=>{showSlide(index);restart();}); dotsRoot.append(dot);
+      });
+    }
+    const dots=dotsRoot?[...dotsRoot.querySelectorAll('.carousel-dot')]:[];
+    function showSlide(index){
+      if(!slides.length)return;
+      current=(index+slides.length)%slides.length;
+      slides.forEach((slide,i)=>{const active=i===current;slide.classList.toggle('active',active);slide.setAttribute('aria-hidden',String(!active));});
+      dots.forEach((dot,i)=>{dot.setAttribute('aria-current',String(i===current));dot.setAttribute('aria-label',`Show slide ${i+1}${i===current?' (current)':''}`);});
+      if(count)count.textContent=String(current+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');
+      if(progress){progress.style.animation='none';void progress.offsetWidth;progress.style.animation=paused?'none':`ecatProgress ${delay}ms linear forwards`;}
+    }
+    function stop(){if(interval){clearInterval(interval);interval=null;}if(progress)progress.style.animationPlayState='paused';}
+    function start(){if(!paused&&!document.hidden&&!interval){interval=setInterval(()=>showSlide(current+1),delay);if(progress)progress.style.animationPlayState='running';}}
+    function restart(){stop();start();}
+    function updatePause(){
+      carousel.classList.toggle('is-paused',paused);
+      if(pauseButton){pauseButton.textContent=paused?'▶ Play':'Ⅱ Pause';pauseButton.setAttribute('aria-pressed',String(paused));}
+      if(paused)stop();else{showSlide(current);start();}
+    }
+    byId('slidePrev')?.addEventListener('click',()=>{showSlide(current-1);restart();});
+    byId('slideNext')?.addEventListener('click',()=>{showSlide(current+1);restart();});
+    pauseButton?.addEventListener('click',()=>{paused=!paused;updatePause();});
+    carousel.addEventListener('keydown',event=>{
+      if(event.key==='ArrowRight'){event.preventDefault();showSlide(current+1);restart();}
+      if(event.key==='ArrowLeft'){event.preventDefault();showSlide(current-1);restart();}
+    });
+    carousel.addEventListener('touchstart',event=>{touchStartX=event.changedTouches[0].clientX;},{passive:true});
+    carousel.addEventListener('touchend',event=>{const delta=event.changedTouches[0].clientX-touchStartX;if(Math.abs(delta)>45){showSlide(current+(delta<0?1:-1));restart();}},{passive:true});
+    carousel.addEventListener('mouseenter',stop);carousel.addEventListener('mouseleave',start);
+    carousel.addEventListener('focusin',stop);carousel.addEventListener('focusout',()=>{if(!paused)start();});
+    document.addEventListener('visibilitychange',()=>document.hidden?stop():start());
+    showSlide(0);updatePause();
+  }
+
+  // The enquiry form opens the correct WhatsApp Business line or the real email composer.
+  const form=byId('f');
+  if(form){form.addEventListener('submit',event=>{
+    event.preventDefault();
+    const val=id=>byId(id)?.value?.trim()||'';
+    const name=val('n'),course=val('c'),question=val('m'),point=val('learningPoint')||'Need guidance';
+    const action=event.submitter?.value||'wa';
+    const channel=val('contactChoice')||'coaching';
+    const recipient=channel==='counselling'?'918900032981':'918101375578';
+    const label=channel==='counselling'?'Counselling / mentor guidance for Hiranyamoy Chatterjee':'Coaching enquiry';
+    const body=[`ECAT ${label}`,`Student: ${name}`,`Class / course: ${course}`,`Preferred learning point: ${point}`,`Question: ${question||'Please contact me with admission information.'}`].join('\n');
+    const url=action==='email'
+      ?`mailto:chatterjee.subha24@gmail.com?subject=${encodeURIComponent('ECAT admission enquiry · '+course)}&body=${encodeURIComponent(body)}`
+      :`https://wa.me/${recipient}?text=${encodeURIComponent(body)}`;
+    const link=byId('s');
+    if(link){link.replaceChildren();link.classList.add('form-status-ready');const message=document.createElement('span');message.textContent=action==='email'?'Your email app should open with the enquiry details. Please press Send there.':'WhatsApp should open with the enquiry details. Please press Send in WhatsApp.';link.append(message,document.createTextNode(' '));addLink(link,action==='email'?'Open email again ↗':'Open WhatsApp again ↗',url);}
+    const anchor=document.createElement('a');anchor.href=url;anchor.target='_blank';anchor.rel='noopener noreferrer';anchor.style.position='absolute';anchor.style.left='-9999px';document.body.append(anchor);anchor.click();anchor.remove();
+  });}
+
+  // Share / copy: use the existing LIVE GitHub Pages address, not the unenabled short repository.
+  const officialUrl='https://e-cat007.github.io/2025ECAT/';
+  const copyButton=byId('copyLink'),shareStatus=byId('shareStatus');
+  async function copyWebsite(){
+    try{
+      if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(officialUrl);
+      else{const box=document.createElement('textarea');box.value=officialUrl;box.style.position='fixed';box.style.opacity='0';document.body.append(box);box.select();const ok=document.execCommand('copy');box.remove();if(!ok)throw new Error('Copy unavailable');}
+      if(shareStatus)shareStatus.textContent='ECAT website link copied. Share it with parents and students.';
+      if(copyButton){copyButton.textContent='Copied ✓';setTimeout(()=>copyButton.textContent='Copy link',2200);}
+    }catch(error){if(shareStatus)shareStatus.textContent='Copy did not work in this browser. Select the website link above and copy it.';}
+  }
+  copyButton?.addEventListener('click',copyWebsite);
+  byId('nativeShare')?.addEventListener('click',async()=>{
+    const data={title:'ECAT · Learning & Admissions Hub',text:'One Destination. Every Academic Dream. Play Group to Class XII · Bengali & English Medium · Danrpur and Puinan, Hooghly.',url:officialUrl};
+    if(navigator.share){try{await navigator.share(data);}catch(error){if(error.name!=='AbortError')copyWebsite();}}
+    else copyWebsite();
+  });
+
+  // Website language selector (the original Bengali + English display is the default).
+  const languageSelect=byId('siteLanguage');
+  const translations={
+    bn:{navClasses:'ক্লাস',navHighlights:'ECAT পরিচিতি',navMethod:'পড়ানোর পদ্ধতি',navRoute:'স্কুলের রুট',navCentres:'শিক্ষাকেন্দ্র',navGuidance:'পরামর্শ',navAdmission:'ভর্তি',navConnect:'যোগাযোগ',languageLabel:'ভাষা',showcaseKicker:'ECAT · অফিসিয়াল পরিচিতি',showcaseTitle:'ECAT-কে জানুন',showcaseIntro:'ভর্তি, Programme, পড়ানোর পদ্ধতি, Google Profile এবং ECAT-এর পুরনো Gallery—সব এক জায়গায়।',classesTitle:'আপনার সন্তানের জন্য সঠিক ক্লাস বেছে নিন',methodTitle:'আমার পড়ানোর পদ্ধতি',routeTitle:'আপনার স্কুল কত দূরে?',routeIntro:'ECAT Danrpur Main Centre পর্যন্ত আনুমানিক দূরত্ব ও সময় দেখতে স্কুল বা Landmark বেছে নিন।',routeLabel:'স্কুল বা Landmark বেছে নিন',routeDirections:'ECAT-এর Directions দেখুন',connectTitle:'ECAT-এর সঙ্গে যুক্ত থাকুন',connectIntro:'Google Profile, Photos, Reviews, Social Media অথবা সরাসরি যোগাযোগ করুন।',enquiryTitle:'ভর্তির বিষয়ে জানতে চান?',studentName:'শিক্ষার্থীর নাম',classCourse:'ক্লাস বা Course',yourQuestion:'আপনার প্রশ্ন',sendWhatsApp:'WhatsApp-এ পাঠান',sendEmail:'Email পাঠান',routesAtGlance:'সব ১৩টি স্কুলের Route এক নজরে',centresTitle:'আপনার সুবিধামতো ECAT Centre বেছে নিন।',centresIntro:'Danrpur হলো Main Centre। Danrpur-এ আসতে অসুবিধা হলে Puinan-এর Special Coaching Point রয়েছে।',mentorTitle:'অভিজ্ঞতার ভিত্তিতে সঠিক পরামর্শ',mentorIntro:'ECAT-এর Senior Guide & Mentor-এর কাছ থেকে Educational Counselling ও Guidance।',shareTitle:'ECAT-এর অফিসিয়াল Link শেয়ার করুন।',shareIntro:'অভিভাবক, শিক্ষার্থী ও পরিচিতদের সঙ্গে ECAT-এর আসল Website Link শেয়ার করুন।'},
+    en:{navClasses:'Classes',navHighlights:'Highlights',navMethod:'Teaching',navRoute:'School route',navCentres:'Centres',navGuidance:'Guidance',navAdmission:'Admission',navConnect:'Contact',languageLabel:'Language',showcaseKicker:'ECAT · OFFICIAL HIGHLIGHTS',showcaseTitle:'Explore ECAT',showcaseIntro:'Admissions, programmes, teaching approach, Google profile and ECAT’s earlier photo gallery in one place.',classesTitle:'Find the right learning stage',methodTitle:'Our teaching approach',routeTitle:'How far is your school?',routeIntro:'Choose a school or landmark to see saved approximate distance and travel time to ECAT’s Danrpur Main Centre.',routeLabel:'Choose a school or landmark',routeDirections:'Get directions to ECAT',connectTitle:'Stay connected with ECAT',connectIntro:'Visit the Google profile, see photos and reviews, follow social updates or contact the team.',enquiryTitle:'Ask about admission',studentName:'Student’s name',classCourse:'Class or course',yourQuestion:'Your question',sendWhatsApp:'Send on WhatsApp',sendEmail:'Send by email',routesAtGlance:'All 13 school routes at a glance',centresTitle:'Choose the learning point that suits your family.',centresIntro:'Danrpur is the main centre. Puinan is a separate special coaching point at Babnan More.',mentorTitle:'Guidance shaped by experience.',mentorIntro:'Educational counselling and direction from ECAT’s senior guide and mentor.',shareTitle:'Share the official ECAT link.',shareIntro:'Share the live ECAT website with parents, students and your community.'},
+    hi:{navClasses:'कक्षाएँ',navHighlights:'ECAT परिचय',navMethod:'पढ़ाने का तरीका',navRoute:'स्कूल का रास्ता',navCentres:'केंद्र',navGuidance:'मार्गदर्शन',navAdmission:'प्रवेश',navConnect:'संपर्क',languageLabel:'भाषा',showcaseKicker:'ECAT · आधिकारिक परिचय',showcaseTitle:'ECAT को जानें',showcaseIntro:'प्रवेश, कार्यक्रम, पढ़ाने का तरीका, Google Profile और ECAT की पुरानी Gallery—एक ही जगह।',classesTitle:'अपनी कक्षा चुनें',methodTitle:'हमारा पढ़ाने का तरीका',routeTitle:'आपका स्कूल कितनी दूर है?',routeIntro:'ECAT Danrpur Main Centre तक अनुमानित दूरी और समय देखने के लिए स्कूल या Landmark चुनें।',routeLabel:'स्कूल या Landmark चुनें',routeDirections:'ECAT तक रास्ता देखें',connectTitle:'ECAT से जुड़े रहें',connectIntro:'Google Profile, Photos, Reviews, Social Media देखें या सीधे संपर्क करें।',enquiryTitle:'प्रवेश के बारे में पूछें',studentName:'विद्यार्थी का नाम',classCourse:'कक्षा या Course',yourQuestion:'आपका प्रश्न',sendWhatsApp:'WhatsApp पर भेजें',sendEmail:'Email भेजें',routesAtGlance:'सभी 13 स्कूलों के Route एक साथ',centresTitle:'अपने परिवार के लिए सुविधाजनक ECAT केंद्र चुनें।',centresIntro:'Danrpur मुख्य केंद्र है। Danrpur नहीं आ सकने वाले विद्यार्थियों के लिए Babnan More पर Puinan Special Coaching Point है।',mentorTitle:'अनुभव पर आधारित मार्गदर्शन',mentorIntro:'ECAT के Senior Guide & Mentor से Educational Counselling और Guidance।',shareTitle:'ECAT की आधिकारिक Website साझा करें।',shareIntro:'ECAT की Website का लिंक अभिभावकों, विद्यार्थियों और अपने समुदाय के साथ साझा करें.'}
+  };
+
+  Object.assign(translations.bn,{
+    heroTitle:'শুধু পড়াবেন না—<span>আপনার সন্তানকে বুঝে, যত্ন নিয়ে পড়াবেন।</span>',methodIntro:'শুধু ভালো রেজাল্ট নয়, বিষয়ের প্রতি আগ্রহ, আত্মবিশ্বাস এবং ভালোবাসা তৈরি করাই লক্ষ্য।',trust1Title:'Play Group – XII',trust1Text:'প্রতিটি স্তরে পড়াশোনার সহায়তা',trust2Title:'৪টি Board',trust2Text:'WBBSE · WBCHSE · CBSE · CISCE',trust3Title:'দুটি Medium',trust3Text:'বাংলা মাধ্যম · English Medium',trust4Title:'ভর্তি ফি নেই',trust4Text:'Free Demo Class available',centresKicker:'ECAT-এর দুটি শিক্ষাকেন্দ্র',mainPointLabel:'মূল শিক্ষাকেন্দ্র',specialPointLabel:'PUINAN · বিশেষ Coaching Point',pointDirections:'রাস্তা দেখুন ↗',pointGoogle:'Google Photos ও Reviews ↗',puinanDesc:'Danrpur-এ আসতে অসুবিধা হলে Babnan More-এর Main Road-এ ECAT-এর আলাদা Coaching Point।',puinanLimit:'শুরুতে অল্প কয়েকজন Student নেওয়া হবে। Availability অনুযায়ী ভবিষ্যতে আসন বাড়তে পারে।',findBabnan:'Babnan More খুঁজুন ↗',askPuinan:'Puinan Batch সম্পর্কে জানুন ↗',mentorKicker:'অভিজ্ঞ Mentor ও Guidance',mentorRole:'ECAT · Senior Guide & Mentor',mentorCredentials:'Doctor · Lawyer · Senior Academic Guide',mentorExperience:'৪২+ বছরের Teaching Experience',mentorDetails:'চার দশকেরও বেশি পড়ানোর অভিজ্ঞতার ভিত্তিতে Educational Counselling, Student Direction ও Mentorship।',mentorWhatsApp:'Counselling · WhatsApp ↗',callLabel:'ফোনে যোগাযোগ',contactChoiceLabel:'WhatsApp যোগাযোগ বেছে নিন',learningPointLabel:'পছন্দের শিক্ষাকেন্দ্র',formNote:'আপনার তথ্যসহ WhatsApp বা Email খুলবে। Enquiry সম্পূর্ণ করতে সেখানে Send চাপুন।',copyLink:'Link Copy করুন',footerTitle:'ECAT · Learning & Admissions Hub',routePlaceholder:'School বা Landmark বেছে নিন…',routeEmpty:'স্কুল বেছে নিলে আনুমানিক দূরত্ব ও সময় এখানে দেখানো হবে।'
+  });
+  Object.assign(translations.en,{
+    heroTitle:'Do more than teach—<span>help your child learn with understanding and care.</span>',methodIntro:'Our goal is not only good results, but also curiosity, confidence and a love of learning.',trust1Title:'Play Group – Class XII',trust1Text:'Academic support across school stages',trust2Title:'4 board options',trust2Text:'WBBSE · WBCHSE · CBSE · CISCE',trust3Title:'2 mediums',trust3Text:'Bengali medium · English medium',trust4Title:'No admission fee',trust4Text:'Free demo classes available',centresKicker:'TWO ECAT LEARNING POINTS',mainPointLabel:'MAIN LEARNING CENTRE',specialPointLabel:'PUINAN · SPECIAL COACHING POINT',pointDirections:'Get directions ↗',pointGoogle:'Google photos & reviews ↗',puinanDesc:'A separate ECAT coaching point on the main road at Babnan More for students who cannot travel to Danrpur.',puinanLimit:'A small initial batch will be admitted. Further seats may open later depending on availability.',findBabnan:'Find Babnan More ↗',askPuinan:'Ask about the Puinan batch ↗',mentorKicker:'SENIOR GUIDANCE & MENTORSHIP',mentorRole:'ECAT · SENIOR GUIDE & MENTOR',mentorCredentials:'Doctor · Lawyer · Senior Academic Guide',mentorExperience:'42+ YEARS OF TEACHING EXPERIENCE',mentorDetails:'Educational counselling, student direction and mentorship backed by more than four decades of teaching experience.',mentorWhatsApp:'Counselling · WhatsApp ↗',callLabel:'Phone calls',contactChoiceLabel:'Choose the WhatsApp contact',learningPointLabel:'Preferred learning point',formNote:'WhatsApp or your email app will open with your details. Press Send there to complete your enquiry.',copyLink:'Copy link',footerTitle:'ECAT · Learning & Admissions Hub',routePlaceholder:'Choose a school or landmark…',routeEmpty:'Choose a school to see its approximate distance and travel time here.'
+  });
+  Object.assign(translations.hi,{
+    heroTitle:'सिर्फ पढ़ाएँ नहीं—<span>अपने बच्चे को समझ और देखभाल के साथ सीखने में मदद करें।</span>',methodIntro:'लक्ष्य केवल अच्छे परिणाम नहीं, बल्कि विषय के प्रति रुचि, आत्मविश्वास और सीखने का आनंद भी है।',trust1Title:'Play Group – Class XII',trust1Text:'हर स्कूल स्तर पर पढ़ाई में सहायता',trust2Title:'4 Board विकल्प',trust2Text:'WBBSE · WBCHSE · CBSE · CISCE',trust3Title:'2 माध्यम',trust3Text:'बंगाली माध्यम · English Medium',trust4Title:'कोई Admission Fee नहीं',trust4Text:'Free Demo Class उपलब्ध',centresKicker:'ECAT के दो शिक्षण केंद्र',mainPointLabel:'मुख्य शिक्षण केंद्र',specialPointLabel:'PUINAN · विशेष Coaching Point',pointDirections:'रास्ता देखें ↗',pointGoogle:'Google Photos और Reviews ↗',puinanDesc:'जो विद्यार्थी Danrpur नहीं आ सकते, उनके लिए Babnan More की Main Road पर ECAT का अलग Coaching Point।',puinanLimit:'शुरुआत में कुछ ही विद्यार्थियों को प्रवेश दिया जाएगा। उपलब्धता के अनुसार आगे सीटें बढ़ सकती हैं।',findBabnan:'Babnan More खोजें ↗',askPuinan:'Puinan Batch के बारे में पूछें ↗',mentorKicker:'वरिष्ठ मार्गदर्शन और मेंटरशिप',mentorRole:'ECAT · Senior Guide & Mentor',mentorCredentials:'Doctor · Lawyer · Senior Academic Guide',mentorExperience:'42+ वर्षों का Teaching Experience',mentorDetails:'चार दशकों से अधिक शिक्षण अनुभव के आधार पर Educational Counselling, Student Direction और Mentorship।',mentorWhatsApp:'Counselling · WhatsApp ↗',callLabel:'फोन कॉल',contactChoiceLabel:'WhatsApp संपर्क चुनें',learningPointLabel:'पसंदीदा शिक्षण केंद्र',formNote:'आपके विवरण के साथ WhatsApp या Email खुलेगा। Enquiry भेजने के लिए वहाँ Send दबाएँ।',copyLink:'Link Copy करें',footerTitle:'ECAT · Learning & Admissions Hub',routePlaceholder:'अपना School या Landmark चुनें…',routeEmpty:'स्कूल चुनने पर अनुमानित दूरी और समय यहाँ दिखेगा।'
+  });
+
+  function setWebsiteLanguage(lang){
+    const dict=translations[lang];
+    document.documentElement.lang=lang==='bn'?'bn':lang==='hi'?'hi':'en';
+    const hero=document.querySelector('[data-i18n-html="heroTitle"]');
+    if(hero){if(!hero.dataset.defaultHtml)hero.dataset.defaultHtml=hero.innerHTML;if(dict&&dict.heroTitle)hero.innerHTML=dict.heroTitle;}
+    document.querySelectorAll('[data-i18n]').forEach(el=>{
+      const key=el.dataset.i18n;if(dict&&dict[key])el.textContent=dict[key];
+    });
+    const routeSelect=byId('sc'),routeResult=byId('r');
+    if(routeSelect&&routeSelect.options.length)routeSelect.options[0].textContent=dict&&dict.routePlaceholder||'Choose a school or landmark…';
+    if(routeSelect&&routeResult&&routeSelect.value==='')routeResult.textContent=dict&&dict.routeEmpty||'Choose one of the 13 schools or landmarks above to see its saved approximate route information.';
+    if(languageSelect)languageSelect.value=lang;
+    try{localStorage.setItem('ecat-language',lang);}catch(error){}
+  }
+  if(languageSelect){
+    try{const saved=localStorage.getItem('ecat-language');if(saved&&['bi','bn','en','hi'].includes(saved))languageSelect.value=saved;}catch(error){}
+    languageSelect.addEventListener('change',()=>{if(languageSelect.value==='bi'){document.querySelectorAll('[data-i18n]').forEach(el=>{const original=el.dataset.defaultText;if(original)el.textContent=original;});const hero=document.querySelector('[data-i18n-html="heroTitle"]');if(hero&&hero.dataset.defaultHtml)hero.innerHTML=hero.dataset.defaultHtml;const routeSelect=byId('sc'),routeResult=byId('r');if(routeSelect&&routeSelect.options.length)routeSelect.options[0].textContent='Choose a school or landmark…';if(routeSelect&&routeResult&&routeSelect.value==='')routeResult.textContent='Choose one of the 13 schools or landmarks above to see its saved approximate route information.';document.documentElement.lang='en';try{localStorage.setItem('ecat-language','bi');}catch(error){}}
+      else setWebsiteLanguage(languageSelect.value);
+    });
+    document.querySelectorAll('[data-i18n]').forEach(el=>{el.dataset.defaultText=el.textContent;});
+    if(languageSelect.value!=='bi')setWebsiteLanguage(languageSelect.value);
+  }
+
+  // Mitra: guided bilingual/trilingual FAQ with optional speech input and spoken replies.
+  const helpPanel=byId('chat'),helpButton=byId('ab'),helpLog=byId('log'),helpInput=byId('ci'),helpLang=byId('helpLang'),helpStatus=byId('helpStatus');
+  let recognition=null;
+  const answers={
+    bi:{welcome:'নমস্কার! ECAT Mitra-তে স্বাগত। WBBSE, WBCHSE, CBSE ও CISCE-সহ সব বোর্ডের পড়াশোনা, বিষয়, প্রশ্ন, পরীক্ষা, প্রজেক্ট বা ভর্তি সম্পর্কে জানতে লিখুন। ECAT-এর লক্ষ্য Danrpur ও Puinan-এ ছাত্রছাত্রীদের জন্য সেরা student-first coaching ও guidance গড়ে তোলা।',fees:'Fees নিয়ে সিদ্ধান্ত counselling-এর পরেই আলোচনা করা হয়। আর্থিকভাবে অসচ্ছল বা genuine need থাকা শিক্ষার্থীরা assessment-এর পর বিনামূল্যে পড়াশোনার সহায়তা পেতে পারে। Counselling: 8900032981। Free demo সম্পর্কে জানতে 8101375578।',classes:'Play Group থেকে Class XII পর্যন্ত Bengali ও English Medium-এ পড়াশোনার সহায়তা। WBBSE, WBCHSE, CBSE ও CISCE Board। Science, Commerce ও Arts-এর পড়াশোনা এবং নির্বাচিত Entrance preparation রয়েছে।',timing:'বর্তমান batch timing ও seat availability পরিবর্তিত হতে পারে। Danrpur Coaching WhatsApp 8101375578-এ বা Counselling WhatsApp 8900032981-এ যোগাযোগ করুন।',location:'Main Centre: Danrpur Tematha More, Gobindapur, Hooghly 712305 · W59X+QQX। Puinan Special Coaching Point: Babnan More-এর Main Road-এ।',demo:'Free Demo Class-এর জন্য Coaching WhatsApp 8101375578-এ Student-এর নাম ও Class লিখে পাঠান।',mentor:'Hiranyamoy Chatterjee হলেন ECAT-এর Senior Guide & Mentor। তিনি Doctor ও Lawyer এবং তাঁর 42+ বছরের Teaching Experience রয়েছে। Counselling WhatsApp: 8900032981।',entrance:'Entrance support: IIT-JEE Foundation, WBJEE, NEET Foundation, JENPAS-UG, CLAT, CUET, CAT, MAT ও CMAT। কোন batch চালু আছে তা WhatsApp-এ নিশ্চিত করুন।',project:'School project ও homework assistance নিয়ে জানতে Coaching WhatsApp 8101375578-এ যোগাযোগ করুন।',contact:'Coaching enquiries: 8101375578। Counselling & Mentor Guidance: Hiranyamoy Chatterjee · 8900032981। Calls: 7003818850, 8900032981, 8101375578, 9800487785। Email: chatterjee.subha24@gmail.com.',googlePhotos:'ECAT-এর আসল centre photos ও visitor photos দেখতে official Google Business Profile খুলুন।',unknown:'এই প্রশ্নের জন্য ECAT Team-এর ব্যক্তিগত উত্তর দরকার। নিচের Coaching অথবা Counselling WhatsApp-এ যোগাযোগ করুন।'},
+    bn:{welcome:'নমস্কার! ECAT Mitra-তে স্বাগত। WBBSE, WBCHSE, CBSE ও CISCE-সহ সব বোর্ডের যে কোনও বিষয়, প্রশ্ন, পরীক্ষা বা প্রজেক্ট নিয়ে লিখুন। ECAT-এর লক্ষ্য Danrpur ও Puinan-এ ছাত্রছাত্রীদের জন্য সেরা student-first coaching ও guidance গড়ে তোলা।',fees:'Fees নিয়ে সিদ্ধান্ত counselling-এর পরেই আলোচনা করা হয়। আর্থিকভাবে অসচ্ছল বা genuine need থাকা শিক্ষার্থীরা assessment-এর পর বিনামূল্যে পড়াশোনার সহায়তা পেতে পারে। Counselling: 8900032981। Free demo সম্পর্কে জানতে 8101375578।',classes:'Play Group থেকে Class XII পর্যন্ত বাংলা ও English Medium-এ পড়াশোনার সহায়তা। WBBSE, WBCHSE, CBSE ও CISCE Board। Science, Commerce ও Arts-ও রয়েছে।',timing:'বর্তমান ব্যাচের সময় ও আসন খালি আছে কি না জানতে Coaching WhatsApp 8101375578 অথবা Counselling WhatsApp 8900032981-এ যোগাযোগ করুন।',location:'Main Centre: Danrpur Tematha More, Gobindapur, Hooghly 712305 · W59X+QQX। Puinan Special Coaching Point: Babnan More-এর Main Road-এ।',demo:'Free Demo Class-এর জন্য Student-এর নাম ও Class লিখে Coaching WhatsApp 8101375578-এ পাঠান।',mentor:'Hiranyamoy Chatterjee ECAT-এর Senior Guide & Mentor। তিনি Doctor ও Lawyer এবং তাঁর 42+ বছরের Teaching Experience রয়েছে। Counselling WhatsApp: 8900032981।',entrance:'Entrance support: IIT-JEE Foundation, WBJEE, NEET Foundation, JENPAS-UG, CLAT, CUET, CAT, MAT ও CMAT।',project:'School project ও homework assistance সম্পর্কে জানতে Coaching WhatsApp 8101375578-এ যোগাযোগ করুন।',contact:'Coaching: 8101375578। Counselling: 8900032981। Calls: 7003818850, 8900032981, 8101375578, 9800487785। Email: chatterjee.subha24@gmail.com।',googlePhotos:'ECAT-এর আসল centre photos ও visitor photos দেখতে official Google Business Profile খুলুন।',unknown:'এই প্রশ্নের জন্য ECAT Team-এর ব্যক্তিগত উত্তর দরকার। Coaching অথবা Counselling WhatsApp-এ যোগাযোগ করুন।'},
+    en:{welcome:'Welcome to ECAT Mitra, your student learning assistant. Ask about any subject, question, exam answer or project across WBBSE, WBCHSE, CBSE and CISCE. ECAT aims to be the best student-first coaching and guidance destination in Danrpur and Puinan.',fees:'Fees are discussed only after counselling. Students with genuine financial need, including students from poor or financially weaker backgrounds, may receive free educational support after assessment. For counselling, contact 8900032981. For a free demo, contact 8101375578.',classes:'Academic support from Play Group to Class XII in Bengali and English medium, for WBBSE, WBCHSE, CBSE and CISCE. Science, Commerce, Arts and selected entrance preparation.',timing:'Batch timings and seat availability can change. Contact Coaching WhatsApp 8101375578 or Counselling WhatsApp 8900032981 for current information.',location:'Main Centre: Danrpur Tematha More, Gobindapur, Hooghly 712305 · W59X+QQX. Puinan Special Coaching Point: Main Road at Babnan More.',demo:'To request a free demo class, send the student’s name and class to Coaching WhatsApp 8101375578.',mentor:'Hiranyamoy Chatterjee is ECAT’s Senior Guide & Mentor. He is a Doctor and Lawyer with 42+ years of teaching experience. Counselling WhatsApp: 8900032981.',entrance:'Entrance support includes IIT-JEE Foundation, WBJEE, NEET Foundation, JENPAS-UG, CLAT, CUET, CAT, MAT and CMAT. Contact ECAT to confirm current batches.',project:'For school project and homework assistance, contact Coaching WhatsApp 8101375578.',contact:'Coaching enquiries: 8101375578. Counselling & Mentor Guidance: Hiranyamoy Chatterjee · 8900032981. Calls: 7003818850, 8900032981, 8101375578, 9800487785. Email: chatterjee.subha24@gmail.com.',googlePhotos:'Open ECAT’s official Google Business Profile to see the real centre photos and visitor photos.',unknown:'This question needs a personal reply from ECAT. Please use the Coaching or Counselling WhatsApp links below.'},
+    hi:{welcome:'ECAT Mitra में आपका स्वागत है। WBBSE, WBCHSE, CBSE और CISCE सहित सभी बोर्डों के विषय, प्रश्न, परीक्षा, प्रोजेक्ट या पढ़ाई से जुड़ी मदद पूछें। ECAT का लक्ष्य Danrpur और Puinan में विद्यार्थियों के लिए सर्वोत्तम student-first coaching और guidance देना है।',fees:'फीस पर चर्चा केवल counselling के बाद होती है। वास्तविक आर्थिक आवश्यकता वाले और कमजोर आर्थिक पृष्ठभूमि के विद्यार्थियों को मूल्यांकन के बाद निःशुल्क शैक्षणिक सहायता मिल सकती है। Counselling: 8900032981। Free demo: 8101375578।',classes:'Play Group से Class XII तक Bengali और English Medium में पढ़ाई की सहायता। WBBSE, WBCHSE, CBSE और CISCE Board। Science, Commerce और Arts भी।',timing:'वर्तमान बैच का समय और सीट उपलब्धता जानने के लिए Coaching WhatsApp 8101375578 या Counselling WhatsApp 8900032981 पर संपर्क करें।',location:'Main Centre: Danrpur Tematha More, Gobindapur, Hooghly 712305 · W59X+QQX। Puinan Special Coaching Point: Babnan More की Main Road पर।',demo:'Free Demo Class के लिए विद्यार्थी का नाम और कक्षा Coaching WhatsApp 8101375578 पर भेजें।',mentor:'Hiranyamoy Chatterjee ECAT के Senior Guide & Mentor हैं। वे Doctor और Lawyer हैं तथा उन्हें 42+ वर्षों का Teaching Experience है। Counselling WhatsApp: 8900032981।',entrance:'Entrance support: IIT-JEE Foundation, WBJEE, NEET Foundation, JENPAS-UG, CLAT, CUET, CAT, MAT और CMAT।',project:'School project और homework assistance के लिए Coaching WhatsApp 8101375578 पर संपर्क करें।',contact:'Coaching: 8101375578। Counselling: 8900032981। Calls: 7003818850, 8900032981, 8101375578, 9800487785। Email: chatterjee.subha24@gmail.com।',googlePhotos:'ECAT की असली centre और visitor photos देखने के लिए official Google Business Profile खोलें।',unknown:'इस प्रश्न के लिए ECAT Team से व्यक्तिगत उत्तर चाहिए। Coaching या Counselling WhatsApp पर संपर्क करें।'}
+  };
+  const quickLabels={bi:['Explain a topic / বুঝিয়ে দাও','Solve a question','Exam answer','Project / homework','Grammar help','Maths & Science','Board syllabus','Current affairs'],bn:['বিষয় বুঝিয়ে দাও','প্রশ্ন সমাধান','পরীক্ষার উত্তর','প্রজেক্ট / হোমওয়ার্ক','ব্যাকরণ','অঙ্ক ও বিজ্ঞান','বোর্ডের সিলেবাস','সাম্প্রতিক ঘটনা'],en:['Explain a topic','Solve a question','Exam-style answer','Project / homework','Grammar help','Maths & Science','Board syllabus','Current affairs'],hi:['विषय समझाएँ','प्रश्न हल करें','परीक्षा का उत्तर','प्रोजेक्ट / होमवर्क','व्याकरण','गणित और विज्ञान','बोर्ड पाठ्यक्रम','समसामयिक घटनाएँ']};
+  function helpLanguage(){return helpLang?.value||'bi';}
+  function addMessage(text,isUser=false){
+    const p=document.createElement('p');p.textContent=text;p.className=isUser?'me':'bot-message';helpLog?.append(p);if(helpLog)helpLog.scrollTop=helpLog.scrollHeight;return p;
+  }
+  function speakReply(text){
+    if(!byId('speakReplies')?.checked||!('speechSynthesis'in window))return;
+    speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(text);
+    const lang=helpLanguage();utterance.lang=lang==='hi'?'hi-IN':lang==='en'?'en-IN':'bn-IN';utterance.rate=.95;utterance.pitch=1.02;speechSynthesis.speak(utterance);
+  }
+  function addHandoff(){
+    const box=document.createElement('div');box.className='mitra-handoff';
+    addLink(box,'Coaching · 8101375578','https://wa.me/918101375578?text='+encodeURIComponent('Hello ECAT, I need help with classes / admission details.'));
+    addLink(box,'Counselling · 8900032981','https://wa.me/918900032981?text='+encodeURIComponent('Hello ECAT, I need counselling and mentor guidance from Hiranyamoy Chatterjee.'));
+    helpLog?.append(box);if(helpLog)helpLog.scrollTop=helpLog.scrollHeight;
+  }
+  function answerKey(question){
+    const q=question.toLowerCase();
+    if(/fee|fees|cost|ফি|বেতন|টাকা|शुल्क|फीस/.test(q))return 'fees';
+    if(/admission|enrol|enrollment|ভর্তি|प्रवेश/.test(q))return 'fees';
+    if(/class|course|subject|board|ক্লাস|শ্রেণি|বিষয়|कक्षा|पढ़ाई/.test(q))return 'classes';
+    if(/time|timing|batch|morning|কখন|সময়|সকাল|ব্যাচ|समय|बैच/.test(q))return 'timing';
+    if(/demo|trial|ডেমো|डेमो/.test(q))return 'demo';
+    if(/location|address|where|route|map|কোথায়|ঠিকানা|পথ|पता|कहाँ/.test(q))return 'location';
+    if(/hiranyamoy|mentor|guide|doctor|lawyer|মেন্টর|গাইড|হিরণ্ময়|डॉक्टर|वकील/.test(q))return 'mentor';
+    if(/jee|neet|clat|cuet|entrance|wbjee|jenpas|প্রবেশিকা|प्रवेश/.test(q))return 'entrance';
+    if(/project|homework|প্রজেক্ট|হোমওয়ার্ক|परियोजना|गृहकार्य/.test(q))return 'project';
+    if(/photo|photos|google|gallery|ছবি|গুগল|फोटो|गूगल/.test(q))return 'googlePhotos';
+    if(/call|phone|number|contact|email|ফোন|যোগাযোগ|नंबर|संपर्क/.test(q))return 'contact';
+    return 'unknown';
+  }
+  let inappropriateAttempts=0;
+  function askMitra(question){
+    const q=question.trim();if(!q)return;
+    const lang=helpLanguage();
+    const abusive=/(\b(?:fuck|fucking|motherfucker|bitch|bastard|asshole|cunt|dickhead|slut|whore|nigger|faggot|madarchod|bhenchod|behenchod|chutiya|gaand|gandu|harami|randi|bhosd)\b|চোদা|চুদ|খানকি|মাগি|বোকাচোদা|হারামজাদা)/i.test(q);
+    addMessage(q,true);
+    if(abusive){
+      inappropriateAttempts++;
+      const warning=lang==='hi'
+        ?'आधिकारिक चेतावनी: यह एक शैक्षणिक मंच है। अपमानजनक, अश्लील, धमकी भरी या भेदभावपूर्ण भाषा स्वीकार्य नहीं है। इस संदेश का उत्तर नहीं दिया जाएगा। कृपया सम्मानपूर्वक बात करें और पढ़ाई से जुड़ा प्रश्न पूछें। बार-बार दुरुपयोग करने पर यह चैट बंद की जा सकती है।'
+        :lang==='en'
+          ?'OFFICIAL WARNING: This is an educational learning platform. Abusive, obscene, threatening or discriminatory language is not acceptable. This message will not be answered. Please communicate respectfully and ask an academic or learning-related question. Repeated misuse may result in this chat being disabled.'
+          :'OFFICIAL WARNING: এটি একটি শিক্ষামূলক প্ল্যাটফর্ম। অশালীন, অপমানজনক, হুমকিমূলক বা বৈষম্যমূলক ভাষা গ্রহণযোগ্য নয়। এই বার্তার উত্তর দেওয়া হবে না। অনুগ্রহ করে ভদ্রভাবে কথা বলুন এবং পড়াশোনা-সংক্রান্ত প্রশ্ন করুন। বারবার অপব্যবহার করলে এই চ্যাট বন্ধ করা হতে পারে।';
+      addMessage(warning);speakReply(warning);
+      if(inappropriateAttempts>=3){if(helpInput)helpInput.disabled=true;if(helpStatus)helpStatus.textContent='Chat disabled after repeated misuse. Please contact ECAT respectfully for academic support.';}
+      return;
+    }
+    const key=answerKey(q),answer=answers[lang][key]||answers.en.unknown;
+    addMessage(answer);
+    addMessage('ECAT works with a student-first, not-for-profit educational mission. Our aim is to be the best local coaching and guidance destination in Danrpur and Puinan. Fees are discussed only after counselling; students with genuine financial need may receive free educational support after assessment.');
+    if(key==='unknown')addHandoff();
+    if(key==='googlePhotos'){const box=document.createElement('div');box.className='mitra-handoff';addLink(box,'Open ECAT Google photos ↗','https://share.google/VwIIbLHQxvUFkw81a4');helpLog?.append(box);}
+    speakReply(answer);
+  }
+  function buildQuickQuestions(){
+    const holder=byId('q');if(!holder)return;holder.replaceChildren();
+    (quickLabels[helpLanguage()]||quickLabels.bi).forEach(label=>{
+      const button=document.createElement('button');button.type='button';button.textContent=label;
+      button.addEventListener('click',()=>askMitra(label));holder.append(button);
+    });
+  }
+  function openHelp(){if(!helpPanel)return;helpPanel.hidden=false;helpButton?.setAttribute('aria-expanded','true');if(!helpLog.children.length)addMessage(answers[helpLanguage()].welcome);buildQuickQuestions();helpInput?.focus();}
+  function closeHelp(){if(!helpPanel)return;helpPanel.hidden=true;helpButton?.setAttribute('aria-expanded','false');if(recognition){try{recognition.stop();}catch(error){}recognition=null;}if('speechSynthesis'in window)speechSynthesis.cancel();}
+  helpButton?.addEventListener('click',()=>{if(helpPanel.hidden)openHelp();else closeHelp();});
+  byId('helpClose')?.addEventListener('click',closeHelp);
+  helpLang?.addEventListener('change',()=>{buildQuickQuestions();if(helpStatus)helpStatus.textContent='Language changed.';});
+  byId('cf')?.addEventListener('submit',event=>{event.preventDefault();if(helpInput?.value.trim()){askMitra(helpInput.value);helpInput.value='';}});
+  byId('voiceStop')?.addEventListener('click',()=>{if(recognition){try{recognition.stop();}catch(error){}recognition=null;}if('speechSynthesis'in window)speechSynthesis.cancel();if(helpStatus)helpStatus.textContent='Voice stopped.';});
+  byId('voiceAsk')?.addEventListener('click',()=>{
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!SR){if(helpStatus)helpStatus.textContent='Voice input is not available in this browser. Please type your question.';return;}
+    if(recognition){try{recognition.stop();}catch(error){}}
+    recognition=new SR();recognition.lang=helpLanguage()==='hi'?'hi-IN':helpLanguage()==='en'?'en-IN':'bn-IN';recognition.interimResults=false;recognition.maxAlternatives=1;
+    if(helpStatus)helpStatus.textContent='Listening… Speak now.';
+    recognition.onresult=event=>{const heard=event.results[0][0].transcript;if(helpInput)helpInput.value=heard;askMitra(heard);if(helpInput)helpInput.value='';};
+    recognition.onerror=event=>{if(helpStatus)helpStatus.textContent='Microphone: '+event.error+'. You can type your question instead.';};
+    recognition.onend=()=>{recognition=null;if(helpStatus)helpStatus.textContent='Voice input ended. Text help is ready.';};
+    try{recognition.start();}catch(error){if(helpStatus)helpStatus.textContent='Microphone could not start. Check browser permission.';}
+  });
+  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&helpPanel&&!helpPanel.hidden)closeHelp();});
+  document.addEventListener('pointerdown',event=>{if(helpPanel&&!helpPanel.hidden&&!helpPanel.contains(event.target)&&!helpButton?.contains(event.target))closeHelp();});
+  buildQuickQuestions();
+})();
