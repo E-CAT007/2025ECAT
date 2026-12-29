@@ -36,7 +36,7 @@ ECAT is a student-first, not-for-profit educational initiative serving learners 
 
 ## Public profiles
 
-- Google Business Profile: https://share.google/VwIIbLHQxvUFkw81a4
+- Google Business Profile: https://www.google.com/maps/search/?api=1&query=ECAT%20Danrpur%20Hooghly&query_place_id=ChIJ09U2y-SL-DkRdmEpDDVVNIk
 - YouTube: https://www.youtube.com/@ecatforu
 - Facebook: https://www.facebook.com/subham.chatterjee.75
 - LinkedIn: https://www.linkedin.com/in/subhachat24/
