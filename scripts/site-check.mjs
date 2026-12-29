@@ -291,7 +291,7 @@ else pass("Mitra endpoint setting exists in front-end");
 
 // ECAT homepage: announcement, shared contacts and cross-linked learning games.
 const batchSection = html.match(/<aside[^>]*id="danrpurMorningBatch"[^>]*>[\s\S]*?<\/aside>/i)?.[0] || "";
-if (!batchSection || !batchSection.includes("২ জানুয়ারি ২০২৭") || !batchSection.includes("Bengali-medium")) {
+if (!batchSection || !batchSection.includes("২ জানুয়ারি ২০২৭") || !batchSection.includes("Bengali-medium morning batch")) {
   fail("Danrpur Bengali-medium morning batch must show the 2 January 2027 start date");
 } else pass("Danrpur Bengali-medium morning batch and 2 January 2027 start date are visible");
 if (html.includes("শীঘ্রই শুরু")) fail("outdated 'starting soon' morning-batch wording remains");
