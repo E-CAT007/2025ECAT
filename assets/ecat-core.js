@@ -267,7 +267,7 @@
   });
   Object.assign(translations.hi,{
     heroTitle:'सिर्फ पढ़ाएँ नहीं—<span>अपने बच्चे को समझ और देखभाल के साथ सीखने में मदद करें।</span>',
-    heroSupport:'समझ, आत्मविश्वास और सीखने की अच्छी आदत विकसित करना हमारा लक्ष्य है।'
+    heroSupport:'समझ, आत्मविश्वास और सीखने की अच्छी आदत विकसित करना हमारा लक्ष्य है।',
     heroSummary:'Bengali & English Medium · WBBSE, WBCHSE, CBSE & CISCE · फीस पर चर्चा counselling के बाद · Free demo classes · Small batches',
     navGames:'शैक्षिक क्विज़',
     classesTitle:'अपनी कक्षा और सीखने का सही स्तर चुनें',
