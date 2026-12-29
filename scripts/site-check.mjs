@@ -111,7 +111,7 @@ else pass("mentor name is consistently spelled Hiranmoy Chatterjee");
 
 
 const showcaseMarkup = read("index.html");
-const showcaseSlides = [...showcaseMarkup.matchAll(/<article[^>]*class="ad-slide[^"]*"[^>]*data-slide="(\\d+)"/g)].map(match => Number(match[1]));
+const showcaseSlides = [...showcaseMarkup.matchAll(/<article[^>]*class="ad-slide[^"]*"[^>]*data-slide="([0-9]+)"/g)].map(match => Number(match[1]));
 if (showcaseSlides.length !== 9 || new Set(showcaseSlides).size !== 9 || !showcaseSlides.every((value,index)=>value===index)) fail("Explore ECAT showcase must contain nine slides in sequential order");
 else pass("Explore ECAT showcase contains nine sequential slides, including the Prep Arcade");
 const showcaseController = read("assets/ecat-core.js");
@@ -516,6 +516,8 @@ if (/not-for-profit|best local coaching and guidance destination/i.test(read("ab
 
 // Interactive learning-games hub: page metadata, subject access, local-only quiz logic and accessibility.
 const gamesHtml = read("learning-games.html");
+if (!gamesHtml.includes("<title>ECAT Prep Arcade — Easy Revision Games | ECAT Hooghly</title>") || !gamesHtml.includes("mixed-subject challenge")) fail("Prep Arcade page needs updated title and unique search description");
+else pass("Prep Arcade page has a unique title and search description");
 const gamesJs = read("assets/learning-games.js");
 const gamesCss = read("assets/learning-games.css");
 for (const topic of ["mathematics","english","science","general"]) {
@@ -531,6 +533,13 @@ if (questionCount < 20) fail("learning games should include at least 20 answer-c
 else pass("learning games includes 20 answer-checked questions with explanations");
 if (!gamesJs.includes("questionBank.mixed =") || !gamesJs.includes("mixed:{bn:") || !gamesHtml.includes('data-game-topic="mixed"')) fail("Mixed Brain Challenge must have a five-question mixed-subject bank and a visible launch card");
 else pass("Mixed Brain Challenge is playable from its dedicated launch card");
+const mixedStart = gamesJs.indexOf("questionBank.mixed = [");
+const mixedEnd = gamesJs.indexOf("];", mixedStart);
+const mixedQuestionCount = mixedStart >= 0 && mixedEnd > mixedStart ? gamesJs.slice(mixedStart, mixedEnd).split("questionBank.").length - 1 : 0;
+if (mixedQuestionCount !== 5) fail("Mixed Brain Challenge must contain exactly five questions drawn from the subject banks");
+else pass("Mixed Brain Challenge contains five explanation-backed subject questions");
+if (!gamesHtml.includes("ECAT Prep Arcade") || !gamesHtml.includes("Easy Revision Games")) fail("dedicated Games page must use the ECAT Prep Arcade branding");
+else pass("dedicated Games page uses ECAT Prep Arcade branding");
 if (!gamesHtml.includes('data-quiz-language="bn"') || !gamesHtml.includes('data-quiz-language="en"') ||
     !gamesHtml.includes('data-quiz-language="bi"')) fail("quiz language controls must offer Bengali, English and bilingual mode");
 else pass("quiz supports Bengali, English and bilingual display");
