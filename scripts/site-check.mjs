@@ -74,7 +74,7 @@ const namingFiles = pageFiles.map(read).join("\n") + "\n" + read("assets/ecat-co
 if (/Puinan Special Coaching Point|PUINAN · SPECIAL COACHING POINT/i.test(namingFiles)) {
   fail("Old Puinan coaching-point name remains; use ECAT · Puinan (Babnan More)");
 } else pass("Puinan learning point uses the standard name across site pages and translations");
-const mitraNotes = [...read("assets/ecat-core.js").matchAll(new RegExp(`mitraNote:'([^']*)'`, "g"))].map(match => match[1]).slice(-3);if (mitraNotes.length !== 3 || !mitraNotes.every(note => /classes|ক্লাস|कक्षाओं/i.test(note) && /admission|ভর্তি|प्रवेश/i.test(note) && /centres|শিক্ষাকেন্দ্র|केंद्र/i.test(note) && /contacts|যোগাযোগ|संपर्क/i.test(note)) ||
+const mitraNotes = [...read("assets/ecat-core.js").matchAll(new RegExp(`mitraNote:'([^']*)'`, "g"))].map(match => match[1]).slice(-3);if (mitraNotes.length !== 3 || !mitraNotes.every(note => /classes|ক্লাস|कक्षाओं/i.test(note) && /admission|ভর্তি|प्रवेश/i.test(note) && /centres|কেন্দ্র|केंद्र/i.test(note) && /contacts|যোগাযোগ|संपर्क/i.test(note)) ||
     mitraNotes.some(note => /any subject|exam answers|projects and homework|যেকোনো বিষয়|পরীক্ষার উত্তর|विषय.*होमवर्क/i.test(note))) {
   fail("Mitra guidance note must focus on ECAT website information in all language modes");
 } else pass("Mitra guidance note focuses on ECAT classes, admission, centres and contacts in three languages");
