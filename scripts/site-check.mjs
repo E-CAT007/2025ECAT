@@ -26,7 +26,7 @@ const missing = [...new Set(fragments.filter((id) => !idSet.has(id)))];
 if (missing.length) fail("broken internal fragments: " + missing.join(", "));
 else pass("all internal fragment links resolve");
 
-const executableScripts = [...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/gi)]
+const executableScripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)]
   .filter((m) => !/\bsrc\s*=/.test(m[1]) && m[2].trim() && !/application\/ld\+json/i.test(m[1]));
 if (executableScripts.length) fail("homepage contains executable inline scripts");
 else pass("no executable inline scripts");
@@ -41,7 +41,7 @@ else {
   pass("CSP is present and disallows inline scripts and object embeds");
 }
 
-const ld = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/i);
+const ld = html.match(/<script\s+type="application\/ld\+json"\s*>([\s\S]*?)<\/script\s*>/i);
 if (!ld) fail("JSON-LD structured data missing");
 else {
   try {
