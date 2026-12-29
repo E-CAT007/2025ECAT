@@ -174,8 +174,8 @@
   async function ask(question) {
     const value = String(question || "").trim();
     if (!value || busy || disabledForMisuse) return;
-    if (value.length > 1200) {
-      addTextMessage("Please keep each question under 1,200 characters. You can send a follow-up question separately.", "bot-message");
+    if (value.length > 300) {
+      addTextMessage("Please keep each question under 300 characters. You can send a follow-up question separately.", "bot-message");
       return;
     }
 

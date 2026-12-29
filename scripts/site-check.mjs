@@ -6,10 +6,10 @@ const fail = (message) => failures.push(message);
 const read = (file) => fs.readFileSync(file, "utf8");
 
 for (const file of [
-  "index.html","about-ecat.html","boards-and-classes.html","coaching-danrpur-hooghly.html","learning-games.html",
+  "index.html","about-ecat.html","boards-and-classes.html","coaching-danrpur-hooghly.html","learning-games.html","privacy-policy.html",
   "google560e3f82636d23c8.html",
   "assets/ecat-core.js","assets/ecat-premium.js","assets/mitra-ai.js","assets/ecat-icon.svg","assets/ecat-logo-original.jpg","assets/mitra-human-teacher.webp",
-  "assets/landing-pages.css","assets/programme-slideshow.css","assets/programme-slideshow.js","assets/learning-games.css","assets/learning-games.js","robots.txt","sitemap.xml","SECURITY.md"
+  "assets/landing-pages.css","assets/programme-slideshow.css","assets/programme-slideshow.js","assets/learning-games.css","assets/learning-games.js","assets/homepage.css","assets/homepage-overrides.css","assets/privacy-policy.css","assets/ecat-gallery.js","robots.txt","sitemap.xml","SECURITY.md"
 ]) {
   if (fs.existsSync(file)) pass("required file exists: " + file);
   else fail("missing required file: " + file);
@@ -27,14 +27,16 @@ const pageFiles = [
   "about-ecat.html",
   "boards-and-classes.html",
   "coaching-danrpur-hooghly.html",
-  "learning-games.html"
+  "learning-games.html",
+  "privacy-policy.html"
 ];
 const expectedCanonicals = {
   "index.html": "https://e-cat007.github.io/2025ECAT/",
   "about-ecat.html": "https://e-cat007.github.io/2025ECAT/about-ecat.html",
   "boards-and-classes.html": "https://e-cat007.github.io/2025ECAT/boards-and-classes.html",
   "coaching-danrpur-hooghly.html": "https://e-cat007.github.io/2025ECAT/coaching-danrpur-hooghly.html",
-  "learning-games.html": "https://e-cat007.github.io/2025ECAT/learning-games.html"
+  "learning-games.html": "https://e-cat007.github.io/2025ECAT/learning-games.html",
+  "privacy-policy.html": "https://e-cat007.github.io/2025ECAT/privacy-policy.html"
 };
 for (const file of pageFiles) {
   const page = read(file);
@@ -51,9 +53,8 @@ for (const file of pageFiles) {
     fail(file + ": expected restrictive Content Security Policy meta tag missing");
   }
   if (pageCspCount !== 1) fail(file + ": exactly one Content Security Policy meta tag is required");
-  if (ogImage !== "https://e-cat007.github.io/2025ECAT/assets/ecat-advertisement.webp") {
-    fail(file + ": Open Graph image missing or incorrect");
-  }
+  const expectedOgImage = file === "index.html" ? "https://e-cat007.github.io/2025ECAT/assets/ecat-hero-classroom.png" : "https://e-cat007.github.io/2025ECAT/assets/ecat-advertisement.webp";
+  if (ogImage !== expectedOgImage) fail(file + ": Open Graph image missing or incorrect");
   const pageIds = [...page.matchAll(/\bid=["']([^"']+)["']/g)].map((m) => m[1]);
   const pageDuplicates = pageIds.filter((id, index) => pageIds.indexOf(id) !== index);
   if (pageDuplicates.length) fail(file + ": duplicate IDs: " + [...new Set(pageDuplicates)].join(", "));
@@ -91,41 +92,50 @@ for (const [label, needle] of [
   if (count !== 1) fail("homepage should contain exactly one " + label + " meta tag (found " + count + ")");
   else pass("homepage has one " + label + " meta tag");
 }
-const gallerySection = html.match(/<section[^>]*id="learning-gallery"[^>]*>[\s\S]*?<\/section>/i)?.[0] || "";
-if (!gallerySection) fail("prominent homepage learning gallery is missing");
-else if (html.indexOf('id="learning-gallery"') > html.indexOf('id="showcase"')) fail("learning gallery must appear before the 12-slide showcase");
-else pass("learning gallery is prominently placed before the main showcase");
-const galleryPhotoIds = ["8923036","12199101","8423405","5905531","5427666","10643463","10498787"];
-if (!gallerySection.includes('data-programme-slideshow')) fail("independent homepage photo slideshow is missing");
-else {
-  for (const photoId of galleryPhotoIds) {
-    const imageTag = gallerySection.match(new RegExp("<img\\b[^>]*photos/" + photoId + "/[^>]*>", "i"))?.[0];
-    if (!imageTag) fail("homepage learning photo " + photoId + " is missing");
-    else {
-      if (!/\balt="[^"]+"/i.test(imageTag)) fail("learning photo " + photoId + " is missing alt text");
-      if (!/\bloading="lazy"/i.test(imageTag)) fail("learning photo " + photoId + " should be lazy-loaded");
-      if (!/\bdecoding="async"/i.test(imageTag)) fail("learning photo " + photoId + " should decode asynchronously");
-      if (!/\bsrcset="/i.test(imageTag) || !/\bsizes="/i.test(imageTag)) fail("learning photo " + photoId + " needs responsive image candidates");
-    }
+const gallerySection = html.match(/<section[^>]*id="campus-gallery"[^>]*>[\\s\\S]*?<\\/section>/i)?.[0] || "";
+if (!gallerySection) fail("homepage educational illustration gallery is missing");
+else if (html.indexOf('id="campus-gallery"') > html.indexOf('id="showcase"')) fail("educational gallery must appear before the main showcase");
+else pass("educational gallery is prominently placed before the main showcase");
+const galleryAssets = [
+  ["assets/ecat-hero-classroom.png","1344","756"],
+  ["assets/ecat-board-mentoring.png","1152","864"],
+  ["assets/ecat-foundation-kids.png","1152","864"]
+];
+for (const [asset,width,height] of galleryAssets) {
+  if (!gallerySection.includes('src="' + asset + '"')) fail("homepage gallery is missing " + asset);
+  const imageTag = gallerySection.split("<img").find(fragment => fragment.includes('src="' + asset + '"')) || "";
+  if (imageTag && (!imageTag.includes('alt="') || !imageTag.includes('width="' + width + '"') || !imageTag.includes('height="' + height + '"') || !imageTag.includes('decoding="async"'))) {
+    fail(asset + " needs alt text, dimensions and asynchronous decoding");
   }
-  const slideCount = (gallerySection.match(/data-program-slide/g) || []).length;
-  if (slideCount !== galleryPhotoIds.length) fail("learning gallery should contain seven photos (found " + slideCount + ")");
-  else pass("all seven retained and new educational photos are in the homepage gallery");
-  if (["Mikhail Nilov","Eternal Traveler","Pavel Danilyuk","Katerina Holmes","Tima Miroshnichenko","Ron Lach","Micah Eleazar"].some(name => gallerySection.includes(name))) fail("photographer names must not appear in the visible gallery");
-  else pass("photographer names are not displayed in the visible slideshow");
-  if (!gallerySection.includes("not photographs of ECAT classrooms")) fail("stock-photo disclaimer is missing from the homepage gallery");
-  else pass("illustrative stock photos are clearly distinguished from real ECAT centre photographs");
 }
+if ((gallerySection.match(/data-local-artwork/g) || []).length !== 3) fail("campus gallery must contain three local illustration image references");
+if (!gallerySection.includes("not photographs of actual ECAT classrooms")) fail("gallery must identify illustrations as not actual ECAT photographs");
+else pass("gallery uses three local illustration assets and labels them as artwork");
+if (/pexels\\.com|images\\.openai\\.com\\/static-rsc/i.test(html)) fail("homepage contains old Pexels or Google archive photo URLs");
+else pass("homepage no longer references external Pexels or archived photo URLs");
+if (/<style\\b|\\sstyle=["']/i.test(html)) fail("homepage still contains inline styles");
+else pass("homepage CSS is externalised");
+const homepageCsp = html.match(/http-equiv="Content-Security-Policy"\\s+content="([^"]+)"/i)?.[1] || "";
+if (homepageCsp.includes("https://*.workers.dev") || /style-src\\s+[^;]*unsafe-inline/.test(homepageCsp) || !homepageCsp.includes("style-src-elem 'self'") || !homepageCsp.includes("style-src-attr 'unsafe-inline'")) {
+  fail("homepage CSP should remove wildcard Worker access and inline style elements while preserving dynamic style attributes");
+} else pass("homepage CSP is narrowed and does not permit inline stylesheet blocks");
+if ((html.match(/alt="Mitra AI student learning assistant at ECAT Danrpur and Puinan, Hooghly"/g)||[]).length !== 2) fail("both Mitra images need meaningful alternative text");
+else pass("both Mitra images have meaningful alternative text");
+if (!/id="n" type="text"[^>]*minlength="2"[^>]*maxlength="80"[^>]*pattern=/.test(html)) fail("admission name input needs safe text pattern and length bounds");
+else pass("admission name input has type, pattern and length validation");
+if (!/id="ci" name="chat-question" minlength="2" maxlength="300"/.test(html)) fail("Mitra question field needs a 2–300 character limit");
+else pass("Mitra question field has a 2–300 character limit");
+if (!html.includes('href="privacy-policy.html">Privacy Policy</a>')) fail("homepage footer is missing the privacy policy link");
+else pass("homepage footer links to the privacy policy");
 const programSlide = html.match(/<article[^>]*class="ad-slide program-feature"[^>]*>[\s\S]*?<\/article>/i)?.[0] || "";
 if (!programSlide) fail("programme showcase slide is missing");
-else if (!programSlide.includes('href="#learning-gallery"')) fail("programme showcase should link to the prominent photo gallery");
-else pass("programme showcase links back to the homepage learning gallery");
+else if (!programSlide.includes('href="#campus-gallery"')) fail("programme showcase should link to the educational gallery");
+else pass("programme showcase links back to the educational gallery");
 const footerStart = html.indexOf("<footer>");
 const footerEnd = html.indexOf("</footer>", footerStart);
 const footer = footerStart >= 0 && footerEnd >= 0 ? html.slice(footerStart, footerEnd + 9) : "";
-if (!footer.includes('class="footer-photo-credits"')) fail("collapsed educational photo credits are missing from the footer");
-else if (galleryPhotoIds.some(id => !footer.includes(id))) fail("footer photo credits must identify all seven educational images");
-else pass("all educational photo credits are available in the collapsed footer disclosure");
+if (!footer.includes('class="footer-illustration-note"') || !footer.includes("not photographs of ECAT classrooms")) fail("footer must disclose that learning images are illustrations");
+else pass("footer correctly labels learning illustrations as non-photographic");
 const programmeJs = read("assets/programme-slideshow.js");
 const programmeCss = read("assets/programme-slideshow.css");
 if (!programmeJs.includes("IntersectionObserver") || !programmeJs.includes("visibilitychange")) fail("programme slideshow must pause and resume based on visibility");
@@ -134,10 +144,10 @@ if (!programmeJs.includes("2600") || !programmeJs.includes("focusin") || !progra
 else pass("programme slideshow supports 2.6-second autoplay, keyboard/touch navigation and isolated nested gestures");
 if (!programmeCss.includes("object-fit: cover") || !programmeCss.includes("max-width: 760px") || !programmeCss.includes("prefers-reduced-motion: reduce") || !programmeCss.includes("height: clamp")) fail("programme slideshow needs responsive sizing, image cropping and reduced-motion styling");
 else pass("programme slideshow CSS supports responsive sizing and reduced-motion preferences");
-if (!html.includes('href="#learning-gallery" data-i18n="navPhotos">Photos</a>')) fail("quick-access Photos navigation link is missing");
-else pass("Photos is directly accessible from the main navigation");
-if (!html.includes(".program-photo-early,.program-photo-school,.program-photo-entrance{animation:none!important}")) fail("programme photo reveal animation needs a reduced-motion fallback");
-else pass("programme photo motion respects reduced-motion preferences");
+if (!html.includes('href="#campus-gallery" data-i18n="navPhotos">Gallery</a>')) fail("educational gallery navigation link is missing");
+else pass("educational gallery is directly accessible from the main navigation");
+if (!html.includes("#toTop{left:20px;right:auto;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:6}")) fail("scroll-to-top must not overlap Mitra");
+else pass("scroll-to-top is positioned away from the Mitra launcher");
 
 const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
 if (duplicates.length) fail("duplicate HTML IDs: " + [...new Set(duplicates)].join(", "));
@@ -425,6 +435,21 @@ if ((performanceHomepage.match(/assets\/ecat-advertisement\.webp/g) || []).lengt
   fail("homepage advertisement and social previews must reference the shared image asset");
 } else pass("homepage references the shared advertisement asset for slide and social previews");
 
+
+for (const pageFile of pageFiles) {
+  const page = read(pageFile);
+  const unsafeTarget = [...page.matchAll(/<a\\b[^>]*target=["']_blank["'][^>]*>/gi)].map(match => match[0])
+    .filter(tag => !/rel=["'][^"']*noopener[^"']*["']/i.test(tag));
+  if (unsafeTarget.length) fail(pageFile + " has target=_blank links without rel=noopener");
+}
+if (!read("assets/mitra-ai.js").includes("value.length > 300") || /value.length > 1200/.test(read("assets/mitra-ai.js"))) fail("Mitra JavaScript must enforce the 300-character message limit");
+else pass("Mitra JavaScript enforces the 300-character message limit");
+if (/innerHTML\\s*=|outerHTML\\s*=|insertAdjacentHTML\\s*\\(/i.test(read("assets/mitra-ai.js") + read("assets/ecat-core.js"))) fail("Mitra/admission scripts must not inject user text through HTML");
+else pass("Mitra and admission scripts avoid unsafe HTML sinks");
+if (!read("assets/ecat-core.js").includes(".value?.trim()") || !read("assets/ecat-core.js").includes("encodeURIComponent(body)")) fail("admission form must trim values and URL-encode WhatsApp/email content");
+else pass("admission form trims fields and URL-encodes messages");
+if (!read("privacy-policy.html").includes('rel="canonical"')) fail("privacy page canonical link missing");
+else pass("privacy page has a canonical URL");
 const breadcrumbPages = {
   "about-ecat.html": {name: "About ECAT", canonical: "https://e-cat007.github.io/2025ECAT/about-ecat.html"},
   "boards-and-classes.html": {name: "Boards & classes", canonical: "https://e-cat007.github.io/2025ECAT/boards-and-classes.html"},
