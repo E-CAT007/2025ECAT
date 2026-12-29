@@ -1,0 +1,284 @@
+/* ECAT teaching approach — focused layout, restrained motion and accessible actions. */
+#method.method-section{
+  position:relative;
+  display:block;
+  isolation:isolate;
+  overflow:hidden;
+  padding:clamp(58px,7vw,92px) max(5vw,calc(50% - 590px));
+  color:#f7f9ff;
+  background:linear-gradient(125deg,#07142f 0%,#12285a 48%,#241a50 100%);
+  background-size:180% 180%;
+  animation:methodGradientDrift 26s ease-in-out infinite alternate;
+}
+#method.method-section::before,
+#method.method-section::after{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  pointer-events:none;
+}
+#method.method-section::before{
+  width:min(66vw,760px);
+  aspect-ratio:1;
+  top:-46%;
+  right:-18%;
+  border:1px solid #ffffff20;
+  border-radius:50%;
+  background:radial-gradient(circle at 50% 50%,#62dff01b 0 18%,transparent 63%);
+  box-shadow:0 0 0 34px #ffffff08,0 0 0 72px #ffffff05,0 0 110px #5a77ff18;
+  animation:methodOrbit 42s linear infinite;
+}
+#method.method-section::after{
+  width:min(42vw,460px);
+  aspect-ratio:1;
+  left:-14%;
+  bottom:-55%;
+  border-radius:50%;
+  background:radial-gradient(circle,#5f82f044 0,transparent 70%);
+  filter:blur(12px);
+  animation:methodGlow 14s ease-in-out infinite alternate;
+}
+.method-shell{
+  position:relative;
+  z-index:1;
+  display:grid;
+  grid-template-columns:minmax(250px,.82fr) minmax(0,1.18fr);
+  align-items:center;
+  gap:clamp(28px,5vw,72px);
+  width:min(1180px,100%);
+  margin:0 auto;
+}
+.method-intro{min-width:0}
+.method-eyebrow{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  margin-bottom:14px;
+  padding:7px 12px;
+  border:1px solid #f4d58177;
+  border-radius:999px;
+  background:#ffffff0d;
+  color:#ffe29a;
+  font-size:.76rem;
+  font-weight:900;
+  letter-spacing:.055em;
+}
+#method .method-intro h2{
+  max-width:560px;
+  margin:0 0 16px;
+  color:#fff;
+  font-size:clamp(2rem,4.4vw,3.35rem);
+  line-height:1.12;
+  letter-spacing:-.025em;
+}
+#method .method-intro>p{
+  max-width:560px;
+  margin:0;
+  color:#e1eaff;
+  font-size:clamp(1rem,1.45vw,1.12rem);
+  line-height:1.8;
+}
+.method-principle{
+  display:inline-flex;
+  align-items:center;
+  margin-top:20px;
+  padding:10px 14px;
+  border:1px solid #8ddbe866;
+  border-radius:13px;
+  background:linear-gradient(110deg,#56d9e51a,#8a75ed22);
+  color:#c8f5fb;
+  font-size:.88rem;
+  font-weight:900;
+  letter-spacing:.02em;
+}
+.method-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-top:22px;
+}
+.method-action{
+  display:inline-flex;
+  min-height:46px;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  padding:11px 16px;
+  border:1px solid transparent;
+  border-radius:13px;
+  font:800 .91rem 'Hind Siliguri',sans-serif;
+  text-decoration:none;
+  cursor:pointer;
+  transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease,background .2s ease;
+}
+.method-action-primary{
+  background:linear-gradient(110deg,#ffdc82,#f6ba4a);
+  color:#111b3a;
+  box-shadow:0 10px 28px #f6c85a26;
+}
+.method-action-secondary{
+  border-color:#c6d4ff70;
+  background:#ffffff12;
+  color:#fff;
+}
+.method-action:hover{transform:translateY(-3px)}
+.method-action-primary:hover{box-shadow:0 14px 32px #f6c85a42}
+.method-action-secondary:hover{border-color:#b7e9f5;background:#ffffff1e}
+.method-action:focus-visible,.method-contact-link:focus-visible{
+  outline:3px solid #ffe08c;
+  outline-offset:4px;
+}
+.method-contact-link{
+  display:inline-flex;
+  align-items:center;
+  margin-top:15px;
+  color:#bdeefa;
+  font-size:.9rem;
+  font-weight:800;
+  text-decoration:underline;
+  text-decoration-color:#76d9e9a0;
+  text-underline-offset:4px;
+}
+#method .method-intro>p.method-note{
+  margin-top:16px;
+  color:#b8c8e5;
+  font-size:.82rem;
+  line-height:1.65;
+}
+.method-step-list{
+  position:relative;
+  display:grid;
+  gap:12px;
+  margin:0;
+  padding:0;
+  list-style:none;
+  counter-reset:none;
+}
+.method-step-list::before{
+  content:"";
+  position:absolute;
+  top:34px;
+  bottom:34px;
+  left:40px;
+  width:1px;
+  background:linear-gradient(180deg,#f8d98588,#76dbe866,#8870d888);
+  pointer-events:none;
+}
+#method .method-step{
+  position:relative;
+  display:grid;
+  grid-template-columns:46px minmax(0,1fr) 14px;
+  align-items:center;
+  gap:14px;
+  min-width:0;
+  margin:0;
+  padding:16px 18px;
+  border:1px solid #ffffff20;
+  border-radius:19px;
+  background:linear-gradient(110deg,#ffffff12,#ffffff08);
+  box-shadow:inset 0 1px #ffffff10,0 12px 26px #030a1d16;
+  transition:transform .22s ease,border-color .22s ease,background .22s ease;
+  animation:methodStepEnter .7s cubic-bezier(.2,.8,.2,1) both;
+}
+#method .method-step::before{display:none;content:none}
+#method .method-step:nth-child(2){animation-delay:.07s}
+#method .method-step:nth-child(3){animation-delay:.14s}
+#method .method-step:nth-child(4){animation-delay:.21s}
+#method .method-step:nth-child(5){animation-delay:.28s}
+#method .method-step:hover,
+#method .method-step:focus-within{
+  transform:translateX(5px);
+  border-color:#a8ddeb66;
+  background:linear-gradient(110deg,#ffffff19,#ffffff0b);
+}
+.method-step-number{
+  position:relative;
+  z-index:1;
+  display:grid;
+  width:44px;
+  height:44px;
+  place-items:center;
+  border:1px solid #ffe39c99;
+  border-radius:14px;
+  background:linear-gradient(145deg,#ffdf8b,#f4b954);
+  color:#172044;
+  font:900 1rem 'Baloo Da 2',sans-serif;
+  box-shadow:0 7px 20px #f5c55a28;
+}
+.method-step-copy{min-width:0}
+#method .method-step-copy h3{
+  margin:0 0 4px;
+  color:#fff;
+  font:800 1.04rem/1.35 'Hind Siliguri',sans-serif;
+}
+#method .method-step-copy p{
+  margin:0;
+  color:#d1dcf2;
+  font-size:.9rem;
+  line-height:1.65;
+}
+.method-step-mark{
+  color:#f5d78e;
+  font-size:1rem;
+  opacity:.8;
+}
+@keyframes methodGradientDrift{
+  0%{background-position:0 15%}
+  100%{background-position:100% 85%}
+}
+@keyframes methodOrbit{to{transform:rotate(360deg)}}
+@keyframes methodGlow{
+  0%{opacity:.45;transform:translate3d(0,0,0) scale(.88)}
+  100%{opacity:.85;transform:translate3d(28px,-22px,0) scale(1.12)}
+}
+@keyframes methodStepEnter{
+  from{opacity:0;transform:translateY(14px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@media(max-width:900px){
+  .method-shell{grid-template-columns:1fr;gap:30px}
+  .method-intro{max-width:780px}
+  .method-step-list{width:min(100%,820px)}
+}
+@media(max-width:600px){
+  #method.method-section{padding:48px 18px 54px}
+  #method.method-section::before{width:92vw;right:-45%;top:-24%}
+  #method.method-section::after{width:76vw;left:-32%;bottom:-45%}
+  .method-shell{gap:25px}
+  #method .method-intro h2{font-size:clamp(1.9rem,8vw,2.55rem)}
+  .method-actions{gap:8px}
+  .method-action{width:100%;min-height:45px}
+  .method-step-list{gap:9px}
+  .method-step-list::before{left:31px}
+  #method .method-step{
+    grid-template-columns:38px minmax(0,1fr);
+    gap:11px;
+    padding:14px 12px;
+    border-radius:16px;
+  }
+  .method-step-number{width:38px;height:38px;border-radius:12px;font-size:.92rem}
+  .method-step-mark{display:none}
+  #method .method-step-copy h3{font-size:.98rem}
+  #method .method-step-copy p{font-size:.86rem}
+}
+@media(max-width:360px){
+  #method.method-section{padding-right:14px;padding-left:14px}
+  #method .method-step{gap:9px;padding:13px 10px}
+  #method .method-step-copy h3{font-size:.92rem}
+}
+@media(prefers-reduced-motion:reduce){
+  #method.method-section,
+  #method.method-section::before,
+  #method.method-section::after,
+  #method .method-step{animation:none!important}
+  #method.method-section{background-position:50% 50%}
+  #method .method-step,
+  .method-action{transition:none!important}
+  #method .method-step:hover,
+  #method .method-step:focus-within,
+  .method-action:hover{transform:none}
+}
+@media(forced-colors:active){
+  #method .method-step,.method-action{border:1px solid CanvasText}
+  .method-step-number{border:1px solid CanvasText}
+}
