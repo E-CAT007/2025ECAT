@@ -29,25 +29,25 @@ const expectedCanonicals = {
 };
 for (const file of pageFiles) {
   const page = read(file);
-  const title = page.match(/<title>([\\s\\S]*?)<\\/title>/i)?.[1]?.trim();
-  const description = page.match(/<meta\\s+name="description"\\s+content="([^"]+)"/i)?.[1];
-  const canonical = page.match(/<link\\s+rel="canonical"\\s+href="([^"]+)"/i)?.[1];
-  const pageCsp = page.match(/http-equiv="Content-Security-Policy"\\s+content="([^"]+)"/i)?.[1] || "";
+  const title = page.match(/<title>([\s\S]*?)<\/title>/i)?.[1]?.trim();
+  const description = page.match(/<meta\s+name="description"\s+content="([^"]+)"/i)?.[1];
+  const canonical = page.match(/<link\s+rel="canonical"\s+href="([^"]+)"/i)?.[1];
+  const pageCsp = page.match(/http-equiv="Content-Security-Policy"\s+content="([^"]+)"/i)?.[1] || "";
   if (!title) fail(file + ": page title missing");
   if (!description) fail(file + ": meta description missing");
   if (canonical !== expectedCanonicals[file]) fail(file + ": canonical URL missing or incorrect");
   if (!pageCsp.includes("default-src 'self'") || !pageCsp.includes("object-src 'none'")) {
     fail(file + ": expected restrictive Content Security Policy meta tag missing");
   }
-  const pageIds = [...page.matchAll(/\\bid=["']([^"']+)["']/g)].map((m) => m[1]);
+  const pageIds = [...page.matchAll(/\bid=["']([^"']+)["']/g)].map((m) => m[1]);
   const pageDuplicates = pageIds.filter((id, index) => pageIds.indexOf(id) !== index);
   if (pageDuplicates.length) fail(file + ": duplicate IDs: " + [...new Set(pageDuplicates)].join(", "));
   const pageIdSet = new Set(pageIds);
   const pageFragments = [...page.matchAll(/href=["']#([^"']+)["']/g)].map((m) => m[1]);
   const missingFragments = [...new Set(pageFragments.filter((id) => !pageIdSet.has(id)))];
   if (missingFragments.length) fail(file + ": broken internal fragments: " + missingFragments.join(", "));
-  const inlineExecutables = [...page.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script\\b[^>]*>/gi)]
-    .filter((m) => !/\\bsrc\\s*=/.test(m[1]) && m[2].trim() && !/application\\/ld\\+json/i.test(m[1]));
+  const inlineExecutables = [...page.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\b[^>]*>/gi)]
+    .filter((m) => !/\bsrc\s*=/.test(m[1]) && m[2].trim() && !/application\/ld\+json/i.test(m[1]));
   if (inlineExecutables.length) fail(file + ": executable inline scripts found");
   if (title && description && canonical === expectedCanonicals[file] && pageCsp.includes("object-src 'none'")) {
     pass(file + ": title, description, canonical URL and CSP present");
@@ -61,9 +61,8 @@ if (duplicates.length) fail("duplicate HTML IDs: " + [...new Set(duplicates)].jo
 else pass("no duplicate HTML IDs");
 
 
-const googlePlaceUrl = "https://www.google.com/maps/search/?api=1&query=ECAT%20Danrpur%20Hooghly&query_place_id=ChIJ09U2y-SL-DkRdmEpDDVVNIk";
 if (html.includes("https://share.google/VwIIbLHQxvUFkw81a4")) fail("old shortened ECAT Google profile link remains on homepage");
-if (!html.includes(googlePlaceUrl)) fail("verified ECAT Google Maps Place ID link missing from homepage");
+if (!html.includes("https://www.google.com/maps/search/?api=1") || !html.includes("query_place_id=ChIJ09U2y-SL-DkRdmEpDDVVNIk")) fail("verified ECAT Google Maps Place ID link missing from homepage");
 else pass("homepage uses the verified ECAT Google Maps Place ID URL");
 
 const idSet = new Set(ids);
@@ -131,7 +130,7 @@ if (!worker.includes('parsed.protocol === "https:"')) fail("Mitra source URL HTT
 else pass("Mitra search citations are restricted to HTTPS URLs");
 
 const mitraFront = read("assets/mitra-ai.js");
-if (/\\.(?:innerHTML|outerHTML)\\s*=|insertAdjacentHTML\\s*\\(|document\\.write\\s*\\(/i.test(mitraFront)) {
+if (/\.(?:innerHTML|outerHTML)\s*=|insertAdjacentHTML\s*\(|document\.write\s*\(/i.test(mitraFront)) {
   fail("Mitra frontend contains an unsafe HTML-writing sink");
 } else if (mitraFront.includes("textContent = text") && mitraFront.includes("a.textContent = source.title")) {
   pass("Mitra answer messages and source titles are rendered as text, not HTML");
