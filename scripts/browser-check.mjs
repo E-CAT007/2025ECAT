@@ -98,7 +98,7 @@ try {
         const headingOpacity = await page.locator("#method .method-platform-heading").evaluate(el => Number(getComputedStyle(el).opacity));
         record(methodHeadingTop >= stickyNavHeight + 6 && methodHeadingTop <= 220, label + ": teaching approach heading is positioned clearly below the sticky navigation");
         record(headingOpacity > 0.9, label + ": teaching approach reveal animation completes visibly");
-        record(methodHeadingTop < window.innerHeight - 20, label + ": teaching approach heading remains within the visible reading area");
+        record(methodHeadingTop < viewport.height - 20, label + ": teaching approach heading remains within the visible reading area");
         await page.screenshot({ path: artifacts + "/method-" + label + ".png", animations: "disabled" });
 
         const language = page.locator("#siteLanguage");
