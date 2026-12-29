@@ -65,7 +65,8 @@ button{font:inherit}
 .subha-text-button{padding:9px 13px;border:1px solid #d4dcef;border-radius:12px;background:#fff;color:#2c4a91;font-weight:800;cursor:pointer}
 .subha-round-meta{display:flex;justify-content:space-between;gap:12px;margin:18px 0 10px;color:#52617d;font-size:.9rem;font-weight:800}
 .subha-progress{height:9px;overflow:hidden;border-radius:99px;background:#dce5f4}
-.subha-progress span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#3358b5,#42c9d8);transition:width .25s ease}
+.subha-progress .subha-progress-fill{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#3358b5,#42c9d8);transition:width .25s ease}
+.subha-progress-fill.progress-0{width:0}.subha-progress-fill.progress-20{width:20%}.subha-progress-fill.progress-40{width:40%}.subha-progress-fill.progress-60{width:60%}.subha-progress-fill.progress-80{width:80%}.subha-progress-fill.progress-100{width:100%}
 .subha-question-card{margin-top:23px;padding:clamp(19px,3vw,30px);border:1px solid #e0e7f4;border-radius:22px;background:#fff}
 .subha-question-label{color:#6371b9;font-size:.68rem;font-weight:950;letter-spacing:.16em}
 .subha-question-bn,.subha-question-en{margin:13px 0 0;color:#1a2c54;font-size:clamp(1.12rem,2vw,1.42rem);font-weight:800;line-height:1.55;white-space:pre-line}
