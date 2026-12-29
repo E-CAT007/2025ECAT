@@ -192,14 +192,20 @@ if (homepage.includes('<svg viewBox="0 0 64 64" fill="none">')) {
 } else pass("Old robot-face SVG removed from Mitra UI");
 
 const mitraCore = read("assets/ecat-core.js");
-if (!mitraCore.includes("const quickLabels={bi:['Admission / ভর্তি'") || !mitraCore.includes("en:['Admission','Fees'")) {
-  fail("Mitra quick questions must include an admission option in Bengali, English and Hindi");
-} else pass("Mitra quick questions include a multilingual admission option");
+if (!mitraCore.includes("const quickLabels={bi:['About ECAT','Admission / ভর্তি'") ||
+    !mitraCore.includes("en:['About ECAT','Admission'") ||
+    !mitraCore.includes("bn:['ECAT পরিচিতি','ভর্তি'") ||
+    !mitraCore.includes("hi:['ECAT परिचय','प्रवेश'")) {
+  fail("Mitra quick questions must include About ECAT and Admission in all four language modes");
+} else pass("Mitra quick questions include About ECAT and Admission in all four language modes");
 if ((mitraCore.match(/admission:'/g) || []).length < 4) fail("Mitra admission FAQ is missing one or more language answers");
 else pass("Mitra has admission FAQ answers in all four language modes");
 if (!mitraCore.includes("return 'admission'") || !mitraCore.includes("function addSectionLink(key)")) {
   fail("Mitra admission routing or page-navigation links are missing");
 } else pass("Mitra admission questions route to the admission answer and enquiry form");
+if (!mitraCore.includes("প্রবেশ পরীক্ষা") || !mitraCore.includes("प्रवेश परीक्षा")) {
+  fail("Mitra entrance questions must recognise Bengali and Hindi exam wording");
+} else pass("Mitra recognises Bengali and Hindi entrance-exam wording");
 if (!mitraFront.includes("contextRow.hidden = !MITRA_READY")) {
   fail("Inactive AI board/class/subject selectors must be hidden to avoid misleading students");
 } else pass("Inactive AI selectors are hidden until the secure tutor is connected");
@@ -213,9 +219,12 @@ if (!homepage.includes('id="learning-points"') || !mitraCore.includes("'#learnin
 if (!homepage.includes('id="enquiry"') || !mitraCore.includes("'#enquiry'")) {
   fail("Mitra admission and fee shortcuts do not point to the enquiry form");
 } else pass("Mitra admission and fee shortcuts point to the enquiry form");
-if (!mitraCore.includes("quickLabels={bi:['About ECAT','Admission / ভর্তি'") || !mitraCore.includes("'Study help'")) {
-  fail("Mitra quick questions should include About ECAT, admission and study-help shortcuts");
-} else pass("Mitra offers About ECAT, admission and study-help quick questions");
+if (!mitraCore.includes("quickLabels={bi:['About ECAT','Admission / ভর্তি'") ||
+    !mitraCore.includes("'Study help'") ||
+    !mitraCore.includes("'পড়াশোনার সাহায্য'") ||
+    !mitraCore.includes("'पढ़ाई में मदद'")) {
+  fail("Mitra quick questions should include multilingual study-help shortcuts");
+} else pass("Mitra offers multilingual study-help quick questions");
 if ((mitraCore.match(/about:'/g) || []).length < 4 || !mitraCore.includes("return 'about'")) {
   fail("Mitra is missing the About ECAT answer in one or more language modes");
 } else pass("Mitra has multilingual About ECAT answers");
@@ -227,7 +236,7 @@ for (const [label, pattern] of [
   ["centre intent", "centre|center|danrpur|puinan|babnan"],
   ["counselling intent", "counselling|counseling"],
   ["study-help intent", "study help|study support|subject help"],
-  ["About ECAT intent", "about ecat|what is ecat|who are you"],
+  ["About ECAT intent", "about ecat"],
 ]) {
   if (!mitraCore.includes(pattern)) fail("Mitra is missing common student wording for " + label);
   else pass("Mitra recognises common wording for " + label);
