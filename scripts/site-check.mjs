@@ -8,7 +8,7 @@ const read = (file) => fs.readFileSync(file, "utf8");
 for (const file of [
   "index.html","about-ecat.html","boards-and-classes.html","coaching-danrpur-hooghly.html","learning-games.html","privacy-policy.html",
   "google560e3f82636d23c8.html",
-  "assets/ecat-core.js","assets/ecat-premium.js","assets/mitra-ai.js","assets/ecat-icon.svg","assets/ecat-logo-original.jpg","assets/mitra-human-teacher.webp",
+  "assets/ecat-core.js","assets/ecat-security.js","assets/ecat-premium.js","assets/mitra-ai.js","assets/ecat-icon.svg","assets/ecat-logo-original.jpg","assets/mitra-human-teacher.webp",
   "assets/landing-pages.css","assets/programme-slideshow.css","assets/programme-slideshow.js","assets/learning-games.css","assets/learning-games.js","assets/homepage.css","assets/homepage-overrides.css","assets/privacy-policy.css","assets/ecat-gallery.js","robots.txt","sitemap.xml","SECURITY.md"
 ]) {
   if (fs.existsSync(file)) pass("required file exists: " + file);
@@ -116,15 +116,19 @@ else pass("homepage no longer references external Pexels or archived photo URLs"
 if (/<style\b|\sstyle=["']/i.test(html)) fail("homepage still contains inline styles");
 else pass("homepage CSS is externalised");
 const homepageCsp = html.match(/http-equiv="Content-Security-Policy"\s+content="([^"]+)"/i)?.[1] || "";
-if (homepageCsp.includes("https://*.workers.dev") || /style-src\s+[^;]*unsafe-inline/.test(homepageCsp) || !homepageCsp.includes("style-src-elem 'self'") || !homepageCsp.includes("style-src-attr 'unsafe-inline'")) {
-  fail("homepage CSP should remove wildcard Worker access and inline style elements while preserving dynamic style attributes");
-} else pass("homepage CSP is narrowed and does not permit inline stylesheet blocks");
+if (homepageCsp.includes("https://*.workers.dev") || /style-src[^;]*unsafe-inline/.test(homepageCsp) || !homepageCsp.includes("style-src-elem 'self'") || !homepageCsp.includes("style-src-attr 'none'") || !homepageCsp.includes("img-src 'self' data:") || !homepageCsp.includes("connect-src 'self' https://challenges.cloudflare.com")) {
+  fail("homepage CSP must deny inline styles, external image hosts and wildcard Worker origins while retaining the required Turnstile host");
+} else pass("homepage CSP denies inline styles, external image hosts and wildcard Worker origins");
 if ((html.match(/alt="Mitra AI student learning assistant at ECAT Danrpur and Puinan, Hooghly"/g)||[]).length !== 2) fail("both Mitra images need meaningful alternative text");
 else pass("both Mitra images have meaningful alternative text");
 if (!/id="n" type="text"[^>]*minlength="2"[^>]*maxlength="80"[^>]*pattern=/.test(html)) fail("admission name input needs safe text pattern and length bounds");
 else pass("admission name input has type, pattern and length validation");
-if (!/id="ci" name="chat-question" minlength="2" maxlength="300"/.test(html)) fail("Mitra question field needs a 2–300 character limit");
-else pass("Mitra question field has a 2–300 character limit");
+if (!/id="ci" name="chat-question" minlength="2" maxlength="300"/.test(html) || !/id="cf" class="mitra-compose" autocomplete="off"/.test(html)) fail("Mitra question field needs required 2–300 character limits and autocomplete disabled");
+else pass("Mitra question field has a 2–300 character limit and autocomplete disabled");
+if (!/id="f" autocomplete="on"/.test(html) || !/id="c" name="class_course" required/.test(html) || !/id="learningPoint" name="learning_point" required/.test(html) || !/id="contactChoice" name="contact_choice" required/.test(html) || !/id="m" name="question" rows="3" maxlength="400"/.test(html)) fail("admission form must keep named, bounded and required course/contact fields");
+else pass("admission form has named fields, required selections and a bounded question");
+if (!html.includes('<script src="assets/ecat-security.js" defer></script>')) fail("browser-side form hardening script is not loaded");
+else pass("browser-side form hardening script is loaded");
 if (!html.includes('href="privacy-policy.html">Privacy Policy</a>')) fail("homepage footer is missing the privacy policy link");
 else pass("homepage footer links to the privacy policy");
 const programSlide = html.match(/<article[^>]*class="ad-slide program-feature"[^>]*>[\s\S]*?<\/article>/i)?.[0] || "";
@@ -439,15 +443,28 @@ if ((performanceHomepage.match(/assets\/ecat-advertisement\.webp/g) || []).lengt
 for (const pageFile of pageFiles) {
   const page = read(pageFile);
   const unsafeTarget = [...page.matchAll(/<a\b[^>]*target=["']_blank["'][^>]*>/gi)].map(match => match[0])
-    .filter(tag => !/rel=["'][^"']*noopener[^"']*["']/i.test(tag));
-  if (unsafeTarget.length) fail(pageFile + " has target=_blank links without rel=noopener");
+    .filter(tag => !/rel=["'][^"']*noopener[^"']*["']/i.test(tag) || !/rel=["'][^"']*noreferrer[^"']*["']/i.test(tag));
+  if (unsafeTarget.length) fail(pageFile + " has target=_blank links without rel=noopener noreferrer");
 }
 if (!read("assets/mitra-ai.js").includes("value.length > 300") || /value.length > 1200/.test(read("assets/mitra-ai.js"))) fail("Mitra JavaScript must enforce the 300-character message limit");
 else pass("Mitra JavaScript enforces the 300-character message limit");
 if (/innerHTML\s*=|outerHTML\s*=|insertAdjacentHTML\s*\(/i.test(read("assets/mitra-ai.js") + read("assets/ecat-core.js"))) fail("Mitra/admission scripts must not inject user text through HTML");
 else pass("Mitra and admission scripts avoid unsafe HTML sinks");
-if (!read("assets/ecat-core.js").includes(".value?.trim()") || !read("assets/ecat-core.js").includes("encodeURIComponent(body)")) fail("admission form must trim values and URL-encode WhatsApp/email content");
-else pass("admission form trims fields and URL-encodes messages");
+if (!read("assets/ecat-core.js").includes("cleanFormText") || !read("assets/ecat-core.js").includes("encodeURIComponent(body)") || !read("assets/ecat-core.js").includes("form.checkValidity()")) fail("admission form must trim bounded input, validate fields and URL-encode WhatsApp/email content");
+else pass("admission form trims, bounds, validates and URL-encodes enquiry messages");
+const securityFront = read("assets/ecat-security.js");
+if (!securityFront.includes("lastChatSubmit") || !securityFront.includes("noopener noreferrer") || !securityFront.includes("maxLength = 300")) fail("browser-side chat cooldown, input bounds or link hardening is missing");
+else pass("browser-side chat cooldown, input bounds and external-link hardening are present");
+if (!read("assets/mitra-ai.js").includes("if (MITRA_READY)") || !read("assets/mitra-ai.js").includes("localHelpStatus.en")) fail("Mitra remote event handlers must only intercept when its Worker and Turnstile are configured; local fallback must remain active");
+else pass("Mitra retains its local help fallback until the remote Worker and Turnstile are configured");
+if (!read("mitra-worker/src/index.js").includes("const MAX_QUESTION_CHARS = 300") || !read("mitra-worker/src/index.js").includes("rawQuestion.length > MAX_QUESTION_CHARS")) fail("Mitra Worker must enforce the same 300-character question limit server-side");
+else pass("Mitra Worker enforces the 300-character question limit server-side");
+const publicScripts = ["assets/ecat-core.js","assets/ecat-security.js","assets/ecat-premium.js","assets/mitra-ai.js","assets/learning-games.js","assets/programme-slideshow.js","assets/ecat-gallery.js"].map(read).join("\n");
+const sourceScan = publicScripts + "\n" + read("mitra-worker/src/index.js");
+if (/sk-[A-Za-z0-9_-]{15,}|AIza[0-9A-Za-z_-]{20,}/.test(sourceScan)) fail("A common provider API-key pattern appears in public JavaScript or Worker source");
+else pass("No common provider API-key pattern is hard-coded in public JavaScript or Worker source");
+if (/innerHTML\s*=|outerHTML\s*=|insertAdjacentHTML\s*\(|document\.write\s*\(/i.test(publicScripts)) fail("A browser script contains an unsafe HTML-writing sink");
+else pass("Browser scripts use DOM text nodes rather than unsafe HTML-writing sinks");
 if (!read("privacy-policy.html").includes('rel="canonical"')) fail("privacy page canonical link missing");
 else pass("privacy page has a canonical URL");
 const breadcrumbPages = {

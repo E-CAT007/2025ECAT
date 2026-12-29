@@ -1,6 +1,6 @@
 const MODEL = "@cf/google/gemma-4-26b-a4b-it";
 const DEFAULT_ORIGIN = "https://e-cat007.github.io";
-const MAX_QUESTION_CHARS = 1200;
+const MAX_QUESTION_CHARS = 300;
 const MAX_BODY_BYTES = 16_384;
 
 const POLICY_WARNING = "OFFICIAL WARNING: This is an educational learning platform. Abusive, obscene, threatening or discriminatory language is not acceptable. This message will not be answered. Please communicate respectfully and ask an academic or learning-related question. Repeated misuse may result in this chat being disabled.";
@@ -225,8 +225,15 @@ export default {
       return json({ error: tooLarge ? "This request is too large. Please shorten your question." : "Please send a valid question." }, tooLarge ? 413 : 400, allowedOrigin);
     }
 
-    const question = String(body?.question || "").trim().slice(0, MAX_QUESTION_CHARS);
-    if (!question) return json({ error: "Please type a question first." }, 400, allowedOrigin);
+    const rawQuestion = String(body?.question || "")
+      .replace(/[\u0000-\u001F\u007F]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (!rawQuestion) return json({ error: "Please type a question first." }, 400, allowedOrigin);
+    if (rawQuestion.length > MAX_QUESTION_CHARS) {
+      return json({ error: "Please keep each question to 300 characters or fewer." }, 413, allowedOrigin);
+    }
+    const question = rawQuestion;
     if (abusive(question)) {
       return json({ answer: POLICY_WARNING, sources: [], moderated: true, searched: false }, 200, allowedOrigin);
     }
