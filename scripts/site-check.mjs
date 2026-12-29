@@ -536,7 +536,7 @@ if (!methodMarkup.includes('data-i18n="methodV2Note"') || !methodCore.includes("
 else pass("Mitra is accurately described as an ECAT information assistant");
 if (!html.includes('data-i18n="galleryHowTo"') || !methodCore.includes("galleryHowTo:") || !methodCore.includes("galleryCardClasses:") || !methodCore.includes("galleryCardGuidance:") || !methodCore.includes("galleryCardScience:")) fail("learning gallery needs translated instructions and action labels");
 else pass("learning gallery has translated instructions and three next-step links");
-if (!read("assets/programme-slideshow.js").includes("const intervalMs = 5000;") || !html.includes('id="programmeAutoLabel">AUTO · 5 SEC') || !methodCore.includes("const delay=5000")) fail("both ECAT carousels must use five-second autoplay");
+if (!read("assets/programme-slideshow.js").includes("const intervalMs = 5000;") || !html.includes('id="programmeAutoLabel">AUTO · 5 SEC') || !methodCore.includes("const delay=5000") || !methodCore.includes("AUTO · 5 SEC")) fail("both ECAT carousels must use five-second autoplay and keep the visible label in sync");
 else pass("both learning carousels use five-second autoplay");
 
 // Search visibility and homepage performance safeguards.
