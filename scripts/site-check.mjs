@@ -109,6 +109,17 @@ if (mentorNameCorpus.includes("Hiranyamoy")) fail("incorrect mentor spelling rem
 else if (!mentorNameCorpus.includes("Hiranmoy Chatterjee")) fail("correct mentor name Hiranmoy Chatterjee is missing");
 else pass("mentor name is consistently spelled Hiranmoy Chatterjee");
 
+
+const showcaseMarkup = read("index.html");
+const showcaseSlides = [...showcaseMarkup.matchAll(/<article[^>]*class="ad-slide[^"]*"[^>]*data-slide="(\\d+)"/g)].map(match => Number(match[1]));
+if (showcaseSlides.length !== 9 || new Set(showcaseSlides).size !== 9 || !showcaseSlides.every((value,index)=>value===index)) fail("Explore ECAT showcase must contain nine slides in sequential order");
+else pass("Explore ECAT showcase contains nine sequential slides, including the Prep Arcade");
+const showcaseController = read("assets/ecat-core.js");
+if (!showcaseController.includes("const delay=6500") || !showcaseController.includes("setInterval(()=>showSlide(current+1),delay)") || showcaseController.includes("carousel.addEventListener('mouseenter',stop)")) fail("Explore ECAT showcase must auto-advance every 6.5 seconds and must not freeze on pointer hover");
+else pass("Explore ECAT showcase automatically advances every 6.5 seconds without freezing on pointer hover");
+if (!showcaseMarkup.includes('href="learning-games.html?topic=mixed"') || !showcaseMarkup.includes('class="ad-slide games-feature"')) fail("Explore ECAT carousel must link to the Prep Arcade mixed challenge");
+else pass("Explore ECAT carousel includes a direct Prep Arcade feature");
+
 const html = read("index.html");
 const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map((m) => m[1]);
 for (const [label, needle] of [
@@ -507,7 +518,7 @@ if (/not-for-profit|best local coaching and guidance destination/i.test(read("ab
 const gamesHtml = read("learning-games.html");
 const gamesJs = read("assets/learning-games.js");
 const gamesCss = read("assets/learning-games.css");
-for (const topic of ["mathematics","english","science","general"]) {
+for (const topic of ["mathematics","english","science","general","mixed"]) {
   if (!gamesHtml.includes('data-game-topic="' + topic + '"') || !gamesJs.includes(topic + ": [")) {
     fail("learning games is missing the " + topic + " subject challenge");
   }
@@ -518,6 +529,8 @@ if (["mathematics","english","science","general"].every(topic => gamesHtml.inclu
 const questionCount = (gamesJs.match(/answer:\s*\d+/g) || []).length;
 if (questionCount < 20) fail("learning games should include at least 20 answer-checked questions");
 else pass("learning games includes 20 answer-checked questions with explanations");
+if (!gamesJs.includes("questionBank.mixed =") || !gamesJs.includes("mixed:{bn:") || !gamesHtml.includes('data-game-topic="mixed"')) fail("Mixed Brain Challenge must have a five-question mixed-subject bank and a visible launch card");
+else pass("Mixed Brain Challenge is playable from its dedicated launch card");
 if (!gamesHtml.includes('data-quiz-language="bn"') || !gamesHtml.includes('data-quiz-language="en"') ||
     !gamesHtml.includes('data-quiz-language="bi"')) fail("quiz language controls must offer Bengali, English and bilingual mode");
 else pass("quiz supports Bengali, English and bilingual display");
