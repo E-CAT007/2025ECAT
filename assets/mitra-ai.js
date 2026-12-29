@@ -6,6 +6,7 @@
   // After deploying mitra-worker, paste its /chat URL here.
   // Example: https://ecat-mitra-api.YOUR-SUBDOMAIN.workers.dev/chat
   const MITRA_API_ENDPOINT = "";
+  const TURNSTILE_SITE_KEY = "";
 
   const byId = (id) => document.getElementById(id);
   const form = byId("cf");
@@ -95,6 +96,45 @@
     log.scrollTop = log.scrollHeight;
   }
 
+  let turnstileLoadPromise = null;
+  let turnstileWidgetId = null;
+  async function getTurnstileToken() {
+    if (!TURNSTILE_SITE_KEY) throw new Error("Mitra security verification is not configured yet. Please contact the ECAT administrator.");
+    if (!window.turnstile) {
+      if (!turnstileLoadPromise) {
+        turnstileLoadPromise = new Promise((resolve, reject) => {
+          const script = document.createElement("script");
+          script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+          script.async = true;
+          script.defer = true;
+          script.onload = resolve;
+          script.onerror = () => reject(new Error("Security verification could not load."));
+          document.head.append(script);
+        });
+      }
+      await turnstileLoadPromise;
+    }
+    if (!window.turnstile) throw new Error("Security verification is unavailable.");
+    const container = byId("mitra-turnstile");
+    if (!container) throw new Error("Security verification container is missing.");
+    return new Promise((resolve, reject) => {
+      const timeout = setTimeout(() => reject(new Error("Security verification timed out. Please try again.")), 20000);
+      const options = {
+        sitekey: TURNSTILE_SITE_KEY,
+        action: "mitra-chat",
+        execution: "execute",
+        appearance: "interaction-only",
+        callback: (token) => { clearTimeout(timeout); resolve(token); },
+        "error-callback": () => { clearTimeout(timeout); reject(new Error("Security verification failed. Please try again.")); },
+        "expired-callback": () => { clearTimeout(timeout); reject(new Error("Security check expired. Please send your question again.")); }
+      };
+      try {
+        if (turnstileWidgetId === null) turnstileWidgetId = window.turnstile.render(container, options);
+        else window.turnstile.reset(turnstileWidgetId);
+        window.turnstile.execute(turnstileWidgetId);
+      } catch (_) { clearTimeout(timeout); reject(new Error("Security verification could not start.")); }
+    });
+  }
   function contextValue(id, fallback) {
     return byId(id)?.value || fallback;
   }
@@ -151,6 +191,7 @@
     const pending = addTextMessage("Searching reliable learning sources and preparing your answer…", "bot-message mitra-pending");
 
     try {
+      payload.turnstileToken = await getTurnstileToken();
       const response = await fetch(MITRA_API_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
