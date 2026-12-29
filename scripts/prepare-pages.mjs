@@ -1,0 +1,63 @@
+import fs from "node:fs";
+import path from "node:path";
+
+const output = "_site";
+const requiredFiles = [
+  "index.html",
+  "about-ecat.html",
+  "boards-and-classes.html",
+  "coaching-danrpur-hooghly.html",
+  "robots.txt",
+  "sitemap.xml",
+  ".nojekyll"
+];
+const publicDirectories = ["assets"];
+const forbiddenNames = [
+  "a.html", "B.html", "README.md", "MITRA_SETUP.md",
+  "SECURITY.md", "SECURITY_LAUNCH_CHECKLIST.md", "LICENSE",
+  "COPYRIGHT.md", "scripts", "mitra-worker", ".github",
+  ".gitignore", "_headers"
+];
+
+for (const file of requiredFiles) {
+  if (!fs.existsSync(file) || !fs.statSync(file).isFile()) {
+    throw new Error("Required public website file is missing: " + file);
+  }
+}
+for (const directory of publicDirectories) {
+  if (!fs.existsSync(directory) || !fs.statSync(directory).isDirectory()) {
+    throw new Error("Required public asset directory is missing: " + directory);
+  }
+}
+if (!fs.existsSync(".well-known/security.txt")) {
+  throw new Error("Missing .well-known/security.txt disclosure file");
+}
+
+fs.rmSync(output, { recursive: true, force: true });
+fs.mkdirSync(output, { recursive: true });
+for (const file of requiredFiles) {
+  fs.copyFileSync(file, path.join(output, file));
+}
+for (const directory of publicDirectories) {
+  fs.cpSync(directory, path.join(output, directory), { recursive: true });
+}
+fs.mkdirSync(path.join(output, ".well-known"), { recursive: true });
+fs.copyFileSync(".well-known/security.txt", path.join(output, ".well-known/security.txt"));
+
+for (const name of forbiddenNames) {
+  if (fs.existsSync(path.join(output, name))) {
+    throw new Error("Non-public source or project file entered Pages output: " + name);
+  }
+}
+const expectedTopLevel = new Set([
+  "index.html", "about-ecat.html", "boards-and-classes.html",
+  "coaching-danrpur-hooghly.html", "robots.txt", "sitemap.xml",
+  ".nojekyll", ".well-known", "assets"
+]);
+for (const name of fs.readdirSync(output)) {
+  if (!expectedTopLevel.has(name)) {
+    throw new Error("Unexpected top-level file in Pages output: " + name);
+  }
+}
+console.log("PASS: staged only the approved public ECAT website and assets.");
+console.log("PASS: excluded Worker source, setup notes, CI scripts and legacy login demos.");
