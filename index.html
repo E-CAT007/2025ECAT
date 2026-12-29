@@ -126,7 +126,28 @@ table{width:100%;border-collapse:collapse;background:var(--card)}td,th{padding:1
 .benefit-tile strong{font:800 clamp(1.1rem,2.2vw,1.55rem)/1.2 'Baloo Da 2',sans-serif}
 .benefit-tile span{font-size:.95rem;color:#e2eaff}
 .benefit-tile em{font-style:normal;font-size:1.6rem}
-.program-feature{grid-template-columns:1fr 1fr;background:linear-gradient(130deg,#34156d,#1c2b71 60%,#092c40)}
+.program-feature{grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);align-items:stretch;gap:0;background:radial-gradient(circle at 88% 8%,#50d7e822,transparent 32%),linear-gradient(130deg,#26135e,#172b70 58%,#092c40)}
+.program-feature .program-copy{padding:clamp(30px,4.3vw,58px);align-items:flex-start}
+.program-feature .program-copy h3{max-width:570px}
+.program-feature .program-copy p{max-width:560px;color:#e2eaff}
+.program-feature .program-pills{display:flex;flex-wrap:wrap;align-content:flex-start;gap:8px;width:100%;margin-top:14px;padding:0}
+.program-feature .program-pills span{flex:0 1 auto;padding:9px 12px;border:1px solid #ffffff36;border-radius:12px;background:linear-gradient(135deg,#ffffff1b,#ffffff0b);font-size:.84rem;line-height:1.3;color:#fff;box-shadow:inset 0 1px #ffffff12}
+.program-visual-wrap{display:flex;min-width:0;flex-direction:column;justify-content:center;padding:clamp(24px,4vw,48px) clamp(24px,4vw,52px) clamp(18px,3vw,34px) 12px}
+.program-visuals{display:grid;grid-template-columns:1.08fr .92fr;grid-template-rows:repeat(2,minmax(150px,1fr));gap:12px;min-height:365px}
+.program-photo{position:relative;display:block;min-width:0;min-height:0;overflow:hidden;border:1px solid #ffffff4a;border-radius:22px;background:#203d72;box-shadow:0 18px 38px #050b2c55;color:#fff;text-decoration:none;isolation:isolate}
+.program-photo-early{grid-row:1/span 2;animation:programPhotoReveal .65s .04s both}
+.program-photo-school{animation:programPhotoReveal .65s .12s both}
+.program-photo-entrance{animation:programPhotoReveal .65s .2s both}
+.program-photo:after{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,#07132b00 36%,#07132bd9 100%);pointer-events:none}
+.program-photo img{display:block;width:100%;height:100%;min-height:0;object-fit:cover;transition:transform .55s cubic-bezier(.2,.8,.2,1),filter .4s}
+.program-photo:hover img,.program-photo:focus-visible img{transform:scale(1.055);filter:saturate(1.08)}
+.program-photo:focus-visible{outline:3px solid #ffd66c;outline-offset:3px}
+.program-photo-caption{position:absolute;z-index:1;left:15px;right:12px;bottom:15px;display:flex;flex-direction:column;gap:3px;text-shadow:0 2px 12px #0009}
+.program-photo-caption strong{font:800 clamp(1rem,1.55vw,1.25rem)/1.2 'Baloo Da 2',sans-serif;color:#fff}
+.program-photo-caption small{font-size:.76rem;line-height:1.3;color:#f0f4ff}
+.program-photo-credit{margin:10px 1px 0;text-align:right;color:#d8e2ff;font-size:.68rem;line-height:1.5}
+.program-photo-credit a{color:#ffe08a;text-decoration:underline;text-underline-offset:2px}
+@keyframes programPhotoReveal{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
 .program-pills{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px;width:100%}
 .program-pills span{border-radius:15px;padding:13px 14px;background:#ffffff15;border:1px solid #ffffff30;font-weight:700}
 .google-feature{grid-template-columns:1.15fr .85fr;background:linear-gradient(130deg,#071a32,#123f60 56%,#175d55)}
@@ -163,6 +184,8 @@ table{width:100%;border-collapse:collapse;background:var(--card)}td,th{padding:1
  .carousel-controls{justify-content:center}.carousel-arrows{order:2}.carousel-dots{order:1}.carousel-controls .pause-control{order:3}
 }
 @media(prefers-reduced-motion:reduce){.ad-slide.active{animation:none}.carousel-progress span{animation:none!important;width:100%}.carousel-control:hover{transform:none}}
+@media(hover:none){.program-photo:hover img{transform:none;filter:none}}
+@media(prefers-reduced-motion:reduce){.program-photo-early,.program-photo-school,.program-photo-entrance{animation:none!important}.program-photo img{transition:none!important}}
 [data-view=mobile] .ad-showcase{padding:40px 16px}
 [data-view=mobile] .ad-showcase .showcase-heading{display:block}
 [data-view=mobile] .ad-showcase .showcase-count{display:inline-flex;margin-top:12px}
@@ -351,7 +374,17 @@ footer a:hover{color:#fff}
   .poster-feature .slide-copy{padding:18px 28px 30px}
   .method-art{min-height:210px;padding:18px}.method-orbit{width:185px;height:185px}
   .benefit-feature .benefit-grid{padding:0 25px 30px}
-  .program-pills{padding:0 26px 34px}
+  .program-feature .program-copy{padding:28px 26px 14px}
+  .program-feature .program-pills{gap:7px;margin-top:12px;padding:0}
+  .program-feature .program-pills span{font-size:.78rem;padding:8px 10px}
+  .program-visual-wrap{padding:12px 22px 24px}
+  .program-visuals{grid-template-columns:1.08fr .92fr;grid-template-rows:repeat(2,minmax(112px,1fr));min-height:0;height:315px;gap:9px}
+  .program-photo-early{grid-row:1/span 2}
+  .program-photo{border-radius:17px}
+  .program-photo-caption{left:11px;right:8px;bottom:10px}
+  .program-photo-caption strong{font-size:.93rem}
+  .program-photo-caption small{font-size:.68rem}
+  .program-photo-credit{text-align:left;font-size:.65rem}
   .google-feature .google-panel,.google-feature .google-side{padding:28px}
   .carousel-controls{gap:9px}
   [data-view=mobile] .bar{max-width:100%}
@@ -369,6 +402,11 @@ footer a:hover{color:#fff}
   .ad-slide{min-height:560px}
   .slide-copy{padding:25px 22px}
   .ad-slide h3{font-size:2.1rem}
+  .program-feature .program-copy{padding:24px 20px 12px}
+  .program-visual-wrap{padding:10px 16px 22px}
+  .program-visuals{height:285px;gap:8px}
+  .program-photo-caption strong{font-size:.84rem}
+  .program-photo-credit{font-size:.61rem}
   .method-list li{font-size:.92rem}
   .carousel-control{width:40px;height:40px}
   #toTop{right:12px;bottom:calc(152px + env(safe-area-inset-bottom,0px))}
@@ -954,11 +992,10 @@ nav.top a{transition:color .2s,transform .2s}nav.top a:hover{color:#ffd36b;trans
 </div>
 </article>
 <article aria-hidden="true" class="ad-slide program-feature" data-slide="4">
-<div class="slide-copy">
+<div class="slide-copy program-copy">
 <span class="small-label">PROGRAMMES &amp; PREPARATION</span>
 <h3>From early learning to higher classes and entrance preparation.</h3>
 <p>Academic support across school stages, with focused preparation for selected entrance examinations.</p>
-</div>
 <div class="program-pills">
 <span>Play Group · Nursery · LKG · UKG</span>
 <span>Classes I – VIII</span>
@@ -968,6 +1005,24 @@ nav.top a{transition:color .2s,transform .2s}nav.top a:hover{color:#ffd36b;trans
 <span>IIT-JEE Foundation · WBJEE</span>
 <span>NEET Foundation · JENPAS-UG</span>
 <span>CLAT · CUET · CAT · MAT · CMAT</span>
+</div>
+</div>
+<div class="program-visual-wrap">
+<div class="program-visuals" aria-label="Illustrative photos of early learning, school classes and entrance preparation">
+<a class="program-photo program-photo-early" href="https://www.pexels.com/photo/preschoolers-inside-a-classroom-8363040/" target="_blank" rel="noopener noreferrer" aria-label="View the early learning stock photo by RDNE Stock project on Pexels">
+<img src="https://images.pexels.com/photos/8363040/pexels-photo-8363040.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=900" alt="Preschool children learning with a teacher in a colourful classroom; illustrative stock photo." loading="lazy" decoding="async" width="6355" height="4237">
+<span class="program-photo-caption"><strong>Early learning</strong><small>Play · Explore · Grow</small></span>
+</a>
+<a class="program-photo program-photo-school" href="https://www.pexels.com/photo/photograph-of-girls-in-a-classroom-3231358/" target="_blank" rel="noopener noreferrer" aria-label="View the Indian school classroom stock photo by Yogendra Singh on Pexels">
+<img src="https://images.pexels.com/photos/3231358/pexels-photo-3231358.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=900" alt="Indian schoolgirls listening in a classroom in uniform; illustrative stock photo." loading="lazy" decoding="async" width="6000" height="4000">
+<span class="program-photo-caption"><strong>School &amp; board classes</strong><small>Build strong foundations</small></span>
+</a>
+<a class="program-photo program-photo-entrance" href="https://www.pexels.com/photo/indian-students-doing-homework-in-campus-meadow-4622108/" target="_blank" rel="noopener noreferrer" aria-label="View the Indian students study stock photo by Kiran Pokuri Photography on Pexels">
+<img src="https://images.pexels.com/photos/4622108/pexels-photo-4622108.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=900" alt="Indian students studying together with books and a laptop; illustrative stock photo for higher study and entrance preparation." loading="lazy" decoding="async" width="5184" height="3456">
+<span class="program-photo-caption"><strong>Entrance preparation</strong><small>Focused, goal-led study</small></span>
+</a>
+</div>
+<p class="program-photo-credit">Illustrative stock photos: <a href="https://www.pexels.com/photo/preschoolers-inside-a-classroom-8363040/" target="_blank" rel="noopener noreferrer">RDNE Stock project</a> · <a href="https://www.pexels.com/photo/photograph-of-girls-in-a-classroom-3231358/" target="_blank" rel="noopener noreferrer">Yogendra Singh</a> · <a href="https://www.pexels.com/photo/indian-students-doing-homework-in-campus-meadow-4622108/" target="_blank" rel="noopener noreferrer">Kiran Pokuri Photography</a> / Pexels</p>
 </div>
 </article>
 <article aria-hidden="true" class="ad-slide google-feature" data-slide="5">
