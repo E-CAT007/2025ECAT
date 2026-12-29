@@ -30,7 +30,7 @@ ECAT is a student-first, not-for-profit educational initiative serving learners 
 ## Contacts
 
 - **Coaching WhatsApp:** 8101375578
-- **Counselling & mentor guidance:** 8900032981 — Hiranyamoy Chatterjee, Senior Guide & Mentor
+- **Counselling & mentor guidance:** 8900032981 — Hiranmoy Chatterjee, Senior Guide & Mentor
 - **Other call numbers:** 7003818850 · 9800487785
 - **Email:** chatterjee.subha24@gmail.com
 
