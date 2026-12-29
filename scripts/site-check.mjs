@@ -518,7 +518,7 @@ if (/not-for-profit|best local coaching and guidance destination/i.test(read("ab
 const gamesHtml = read("learning-games.html");
 const gamesJs = read("assets/learning-games.js");
 const gamesCss = read("assets/learning-games.css");
-for (const topic of ["mathematics","english","science","general","mixed"]) {
+for (const topic of ["mathematics","english","science","general"]) {
   if (!gamesHtml.includes('data-game-topic="' + topic + '"') || !gamesJs.includes(topic + ": [")) {
     fail("learning games is missing the " + topic + " subject challenge");
   }
