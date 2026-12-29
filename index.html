@@ -1330,6 +1330,7 @@ nav.top a{transition:color .2s,transform .2s}nav.top a:hover{color:#ffd36b;trans
   function answerKey(question){
     const q=question.toLowerCase();
     if(/fee|fees|cost|ফি|বেতন|টাকা|शुल्क|फीस/.test(q))return 'fees';
+    if(/admission|enrol|enrollment|ভর্তি|प्रवेश/.test(q))return 'fees';
     if(/class|course|subject|board|ক্লাস|শ্রেণি|বিষয়|कक्षा|पढ़ाई/.test(q))return 'classes';
     if(/time|timing|batch|morning|কখন|সময়|সকাল|ব্যাচ|समय|बैच/.test(q))return 'timing';
     if(/demo|trial|ডেমো|डेमो/.test(q))return 'demo';
@@ -1341,10 +1342,29 @@ nav.top a{transition:color .2s,transform .2s}nav.top a:hover{color:#ffd36b;trans
     if(/call|phone|number|contact|email|ফোন|যোগাযোগ|नंबर|संपर्क/.test(q))return 'contact';
     return 'unknown';
   }
+  let inappropriateAttempts=0;
   function askMitra(question){
     const q=question.trim();if(!q)return;
-    addMessage(q,true);const lang=helpLanguage(),answer=answers[lang][answerKey(q)]||answers.en.unknown;
-    addMessage(answer);if(answerKey(q)==='unknown')addHandoff();if(answerKey(q)==='googlePhotos'){const box=document.createElement('div');box.className='mitra-handoff';addLink(box,'Open ECAT Google photos ↗','https://share.google/VwIIbLHQxvUFkw81a4');helpLog?.append(box);}speakReply(answer);
+    const lang=helpLanguage();
+    const abusive=/(\\b(?:fuck|fucking|motherfucker|bitch|bastard|asshole|cunt|dickhead|slut|whore|nigger|faggot|madarchod|bhenchod|behenchod|chutiya|gaand|gandu|harami|randi|bhosd)\\b|চোদা|চুদ|খানকি|মাগি|বোকাচোদা|হারামজাদা)/i.test(q);
+    addMessage(q,true);
+    if(abusive){
+      inappropriateAttempts++;
+      const warning=lang==='hi'
+        ?'आधिकारिक चेतावनी: यह एक शैक्षणिक मंच है। अपमानजनक, अश्लील, धमकी भरी या भेदभावपूर्ण भाषा स्वीकार्य नहीं है। इस संदेश का उत्तर नहीं दिया जाएगा। कृपया सम्मानपूर्वक बात करें और पढ़ाई से जुड़ा प्रश्न पूछें। बार-बार दुरुपयोग करने पर यह चैट बंद की जा सकती है।'
+        :lang==='en'
+          ?'OFFICIAL WARNING: This is an educational learning platform. Abusive, obscene, threatening or discriminatory language is not acceptable. This message will not be answered. Please communicate respectfully and ask an academic or learning-related question. Repeated misuse may result in this chat being disabled.'
+          :'OFFICIAL WARNING: এটি একটি শিক্ষামূলক প্ল্যাটফর্ম। অশালীন, অপমানজনক, হুমকিমূলক বা বৈষম্যমূলক ভাষা গ্রহণযোগ্য নয়। এই বার্তার উত্তর দেওয়া হবে না। অনুগ্রহ করে ভদ্রভাবে কথা বলুন এবং পড়াশোনা-সংক্রান্ত প্রশ্ন করুন। বারবার অপব্যবহার করলে এই চ্যাট বন্ধ করা হতে পারে।';
+      addMessage(warning);speakReply(warning);
+      if(inappropriateAttempts>=3){if(helpInput)helpInput.disabled=true;if(helpStatus)helpStatus.textContent='Chat disabled after repeated misuse. Please contact ECAT respectfully for academic support.';}
+      return;
+    }
+    const key=answerKey(q),answer=answers[lang][key]||answers.en.unknown;
+    addMessage(answer);
+    addMessage('ECAT works with a student-first, not-for-profit educational mission. Our aim is to be the best local coaching and guidance destination in Danrpur and Puinan. Fees are discussed only after counselling; students with genuine financial need may receive free educational support after assessment.');
+    if(key==='unknown')addHandoff();
+    if(key==='googlePhotos'){const box=document.createElement('div');box.className='mitra-handoff';addLink(box,'Open ECAT Google photos ↗','https://share.google/VwIIbLHQxvUFkw81a4');helpLog?.append(box);}
+    speakReply(answer);
   }
   function buildQuickQuestions(){
     const holder=byId('q');if(!holder)return;holder.replaceChildren();
