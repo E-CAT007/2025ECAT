@@ -465,9 +465,72 @@
   
 
 
+  // ECAT teaching-method copy: distinct Bengali, English and Hindi versions.
+  Object.assign(translations.bn,{
+    methodTitle:'আমাদের শিক্ষাদান পদ্ধতি',
+    methodKicker:'সহজ বোঝানো থেকে আত্মবিশ্বাসী শেখা',
+    methodIntro:'আমাদের লক্ষ্য শুধু ভালো ফল নয়; প্রতিটি বিষয়ে আগ্রহ, আত্মবিশ্বাস ও শেখার আনন্দ গড়ে তোলা। তাই বোঝানো, অনুশীলন, মূল্যায়ন ও ব্যক্তিগত পরামর্শ—প্রতিটি ধাপকে গুরুত্ব দেওয়া হয়।',
+    methodPill:'বোঝা → অনুশীলন → মূল্যায়ন → উন্নতি',
+    methodGamesCta:'Prep Arcade-এ অনুশীলন করুন ↗',
+    methodMitraCta:'Mitra-কে ECAT সম্পর্কে জিজ্ঞাসা করুন',
+    methodContactCta:'শিক্ষক দলের সঙ্গে WhatsApp-এ কথা বলুন ↗',
+    methodNote:'Mitra-র কাছে ECAT, ক্লাস, ভর্তি ও কেন্দ্র সম্পর্কে সাধারণ তথ্য জানতে পারবেন। কোনো বিষয় বুঝতে বা পড়াশোনার প্রশ্ন সমাধানের জন্য আমাদের শিক্ষক দলের সঙ্গে যোগাযোগ করুন।',
+    methodStep1Title:'অধ্যায় সহজভাবে বুঝে নেওয়া',
+    methodStep1Desc:'কঠিন ধারণা সহজ ভাষায়, ধাপে ধাপে ও প্রাসঙ্গিক উদাহরণ দিয়ে বোঝানো হয়—যাতে শিক্ষার্থী মুখস্থের বদলে বিষয়টি বুঝতে পারে।',
+    methodStep2Title:'প্রশ্নোত্তর ও লক্ষ্যভিত্তিক অনুশীলন',
+    methodStep2Desc:'প্রতিটি অধ্যায়ের শেষে গুরুত্বপূর্ণ প্রশ্ন, লিখিত কাজ ও অনুশীলনের মাধ্যমে শেখা বিষয় আরও দৃঢ় করা হয়।',
+    methodStep3Title:'নিয়মিত মূল্যায়ন ও পুনরালোচনা',
+    methodStep3Desc:'পড়ানো অংশ থেকে ছোট পরীক্ষা ও রিভিশন নেওয়া হয়, যাতে প্রস্তুতির অগ্রগতি বোঝা যায় এবং পরীক্ষার অভ্যাস তৈরি হয়।',
+    methodStep4Title:'খাতা মূল্যায়ন ও গঠনমূলক মতামত',
+    methodStep4Desc:'উত্তরের নির্ভুলতা, উপস্থাপনা ও লেখার ধরন দেখে খাতায় প্রয়োজনীয় মন্তব্য করা হয়; কোথায় কীভাবে উন্নতি করতে হবে, তা জানানো হয়।',
+    methodStep5Title:'ব্যক্তিগত দিকনির্দেশনায় উন্নতি',
+    methodStep5Desc:'যে বিষয় বা দক্ষতায় আরও সাহায্য দরকার, তা চিহ্নিত করে শিক্ষার্থীর প্রয়োজন অনুযায়ী পরবর্তী অনুশীলন ও পরামর্শ দেওয়া হয়।'
+  });
+  Object.assign(translations.en,{
+    methodTitle:'Our teaching approach',
+    methodKicker:'Clear explanations. Confident learning.',
+    methodIntro:'Our aim goes beyond marks: we help learners build curiosity, confidence and enjoyment through clear explanations, useful practice, regular review and individual feedback.',
+    methodPill:'Understand → Practise → Review → Improve',
+    methodGamesCta:'Practise with Prep Arcade ↗',
+    methodMitraCta:'Ask Mitra about ECAT',
+    methodContactCta:'Talk to our teaching team on WhatsApp ↗',
+    methodNote:'Use Mitra for general information about ECAT, classes, admission and centres. For help understanding a school subject or solving a study question, contact our teaching team.',
+    methodStep1Title:'Understand each chapter clearly',
+    methodStep1Desc:'Difficult ideas are explained in simple language, in manageable steps and with relevant examples, so learners understand rather than memorise.',
+    methodStep2Title:'Practise with useful questions',
+    methodStep2Desc:'At the end of each chapter, important questions and written exercises help learners strengthen what they have studied.',
+    methodStep3Title:'Review progress regularly',
+    methodStep3Desc:'Short tests and revision activities help students see their progress and become familiar with answering under test conditions.',
+    methodStep4Title:'Receive constructive notebook feedback',
+    methodStep4Desc:'Written work is reviewed for accuracy and presentation, with clear comments on what is working and where improvement is needed.',
+    methodStep5Title:'Get guidance for individual improvement',
+    methodStep5Desc:'Areas that need more attention are identified, followed by practice and guidance suited to each learner’s needs.'
+  });
+  Object.assign(translations.hi,{
+    methodTitle:'हमारी शिक्षण पद्धति',
+    methodKicker:'स्पष्ट समझाइश से आत्मविश्वास के साथ सीखना',
+    methodIntro:'हमारा लक्ष्य केवल अच्छे अंक नहीं, बल्कि जिज्ञासा, आत्मविश्वास और सीखने का आनंद विकसित करना है। इसके लिए स्पष्ट समझाइश, उपयोगी अभ्यास, नियमित पुनरावृत्ति और व्यक्तिगत सुझाव दिए जाते हैं।',
+    methodPill:'समझें → अभ्यास करें → दोहराएँ → सुधारें',
+    methodGamesCta:'Prep Arcade से अभ्यास करें ↗',
+    methodMitraCta:'ECAT के बारे में Mitra से पूछें',
+    methodContactCta:'WhatsApp पर हमारी शिक्षण टीम से बात करें ↗',
+    methodNote:'Mitra से ECAT, कक्षाओं, प्रवेश और केंद्रों की सामान्य जानकारी लें। किसी school subject को समझने या पढ़ाई का प्रश्न हल कराने के लिए हमारी शिक्षण टीम से संपर्क करें।',
+    methodStep1Title:'हर अध्याय को सरलता से समझें',
+    methodStep1Desc:'कठिन विचारों को सरल भाषा, छोटे चरणों और उपयोगी उदाहरणों से समझाया जाता है, ताकि विद्यार्थी केवल रटें नहीं बल्कि समझें।',
+    methodStep2Title:'महत्वपूर्ण प्रश्न और अभ्यास',
+    methodStep2Desc:'हर अध्याय के अंत में महत्वपूर्ण प्रश्न और लिखित अभ्यास से सीखी हुई बातों को मजबूत किया जाता है।',
+    methodStep3Title:'नियमित मूल्यांकन और पुनरावृत्ति',
+    methodStep3Desc:'छोटी परीक्षाएँ और दोहराने की गतिविधियाँ प्रगति समझने तथा परीक्षा की तैयारी में मदद करती हैं।',
+    methodStep4Title:'कॉपी जाँच और सुधार के सुझाव',
+    methodStep4Desc:'उत्तर की सटीकता और प्रस्तुति देखकर कॉपी पर उपयोगी टिप्पणियाँ दी जाती हैं और सुधार के तरीके बताए जाते हैं।',
+    methodStep5Title:'व्यक्तिगत मार्गदर्शन से सुधार',
+    methodStep5Desc:'जहाँ अधिक सहायता चाहिए, उस पर ध्यान देकर विद्यार्थी की आवश्यकता के अनुसार अभ्यास और सुझाव दिए जाते हैं।'
+  });
+
   function setWebsiteLanguage(lang){
     const dict=translations[lang];
     document.documentElement.lang=lang==='bn'?'bn':lang==='hi'?'hi':'en';
+    const methodSection=byId('method');if(methodSection)methodSection.lang=lang==='bn'?'bn':lang==='hi'?'hi':'en';
     document.querySelectorAll('[data-i18n]').forEach(el=>{
       const key=el.dataset.i18n;if(dict&&dict[key])el.textContent=dict[key];
     });
@@ -479,7 +542,7 @@
   }
   if(languageSelect){
     try{const saved=localStorage.getItem('ecat-language');if(saved&&['bi','bn','en','hi'].includes(saved))languageSelect.value=saved;}catch(error){}
-    languageSelect.addEventListener('change',()=>{if(languageSelect.value==='bi'){document.querySelectorAll('[data-i18n]').forEach(el=>{const original=el.dataset.defaultText;if(original)el.textContent=original;});const routeSelect=byId('sc'),routeResult=byId('r');if(routeSelect&&routeSelect.options.length)routeSelect.options[0].textContent='Choose a school or landmark…';if(routeSelect&&routeResult&&routeSelect.value==='')routeResult.textContent='Choose one of the 13 schools or landmarks above to see its saved approximate route information.';document.documentElement.lang='en';try{localStorage.setItem('ecat-language','bi');}catch(error){}}
+    languageSelect.addEventListener('change',()=>{if(languageSelect.value==='bi'){document.querySelectorAll('[data-i18n]').forEach(el=>{const original=el.dataset.defaultText;if(original)el.textContent=original;});const routeSelect=byId('sc'),routeResult=byId('r');if(routeSelect&&routeSelect.options.length)routeSelect.options[0].textContent='Choose a school or landmark…';if(routeSelect&&routeResult&&routeSelect.value==='')routeResult.textContent='Choose one of the 13 schools or landmarks above to see its saved approximate route information.';document.documentElement.lang='en';const methodSection=byId('method');if(methodSection)methodSection.lang='bn';try{localStorage.setItem('ecat-language','bi');}catch(error){}}
       else setWebsiteLanguage(languageSelect.value);
     });
     document.querySelectorAll('[data-i18n]').forEach(el=>{el.dataset.defaultText=el.textContent;});
@@ -605,6 +668,7 @@
   function openHelp(){if(!helpPanel)return;helpPanel.hidden=false;helpButton?.setAttribute('aria-expanded','true');if(!helpLog.children.length)addMessage(answers[helpLanguage()].welcome);buildQuickQuestions();helpInput?.focus();}
   function closeHelp(){if(!helpPanel)return;helpPanel.hidden=true;helpButton?.setAttribute('aria-expanded','false');if(recognition){try{recognition.stop();}catch(error){}recognition=null;}if('speechSynthesis'in window)speechSynthesis.cancel();}
   helpButton?.addEventListener('click',()=>{if(helpPanel.hidden)openHelp();else closeHelp();});
+  byId('methodMitraOpen')?.addEventListener('click',openHelp);
   byId('helpClose')?.addEventListener('click',closeHelp);
   helpLang?.addEventListener('change',()=>{buildQuickQuestions();if(helpStatus)helpStatus.textContent='Language changed.';});
   byId('cf')?.addEventListener('submit',event=>{event.preventDefault();if(helpInput?.value.trim()){askMitra(helpInput.value);helpInput.value='';}});
