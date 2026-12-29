@@ -581,10 +581,27 @@
     mitraNote:'Mitra ECAT की कक्षाओं, प्रवेश, बैच, केंद्रों और संपर्क के बारे में सामान्य जानकारी देता है। स्कूल के विषयों की व्याख्या या प्रश्न हल कराने के लिए शिक्षण टीम से संपर्क करें। निजी जानकारी साझा न करें।'
   });
 
+  Object.assign(translations.bn,{
+    heroTitle:'ECAT Coaching Centre',
+    heroSubtitle:'দানরপুর, হুগলি · Play Group – Class XII'
+  });
+  Object.assign(translations.en,{
+    heroTitle:'ECAT Coaching Centre',
+    heroSubtitle:'Danrpur, Hooghly · Play Group – Class XII'
+  });
+  Object.assign(translations.hi,{
+    heroTitle:'ECAT Coaching Centre',
+    heroSubtitle:'दानरपुर, हुगली · Play Group – कक्षा XII'
+  });
+
   function setWebsiteLanguage(lang){
     const dict=translations[lang];
     document.documentElement.lang=lang==='bn'?'bn':lang==='hi'?'hi':'en';
-    const methodSection=byId('method');if(methodSection)methodSection.lang=lang==='bn'?'bn':lang==='hi'?'hi':'en';
+    const textLang=lang==='bn'?'bn':lang==='hi'?'hi':'en';
+    const methodSection=byId('method');if(methodSection)methodSection.lang=textLang;
+    const heroTitleText=byId('heroTitleText'),heroSubtitleText=byId('heroSubtitleText');
+    if(heroTitleText)heroTitleText.lang='en';
+    if(heroSubtitleText)heroSubtitleText.lang=textLang;
     document.querySelectorAll('[data-i18n]').forEach(el=>{
       const key=el.dataset.i18n;if(dict&&dict[key])el.textContent=dict[key];
     });
@@ -596,7 +613,7 @@
   }
   if(languageSelect){
     try{const saved=localStorage.getItem('ecat-language');if(saved&&['bi','bn','en','hi'].includes(saved))languageSelect.value=saved;}catch(error){}
-    languageSelect.addEventListener('change',()=>{if(languageSelect.value==='bi'){document.querySelectorAll('[data-i18n]').forEach(el=>{const original=el.dataset.defaultText;if(original)el.textContent=original;});const routeSelect=byId('sc'),routeResult=byId('r');if(routeSelect&&routeSelect.options.length)routeSelect.options[0].textContent='Choose a school or landmark…';if(routeSelect&&routeResult&&routeSelect.value==='')routeResult.textContent='Choose one of the 13 schools or landmarks above to see its saved approximate route information.';document.documentElement.lang='en';const methodSection=byId('method');if(methodSection)methodSection.lang='bn';try{localStorage.setItem('ecat-language','bi');}catch(error){}}
+    languageSelect.addEventListener('change',()=>{if(languageSelect.value==='bi'){document.querySelectorAll('[data-i18n]').forEach(el=>{const original=el.dataset.defaultText;if(original)el.textContent=original;});const routeSelect=byId('sc'),routeResult=byId('r');if(routeSelect&&routeSelect.options.length)routeSelect.options[0].textContent='Choose a school or landmark…';if(routeSelect&&routeResult&&routeSelect.value==='')routeResult.textContent='Choose one of the 13 schools or landmarks above to see its saved approximate route information.';document.documentElement.lang='en';const methodSection=byId('method');if(methodSection)methodSection.lang='bn';const heroTitleText=byId('heroTitleText'),heroSubtitleText=byId('heroSubtitleText');if(heroTitleText)heroTitleText.lang='en';if(heroSubtitleText)heroSubtitleText.lang='en';try{localStorage.setItem('ecat-language','bi');}catch(error){}}
       else setWebsiteLanguage(languageSelect.value);
     });
     document.querySelectorAll('[data-i18n]').forEach(el=>{el.dataset.defaultText=el.textContent;});
