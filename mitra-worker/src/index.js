@@ -74,6 +74,9 @@ function json(data, status, origin) {
     headers: {
       "content-type": "application/json; charset=utf-8",
       "cache-control": "no-store",
+      "content-security-policy": "default-src 'none'; base-uri 'none'; frame-ancestors 'none'",
+      "strict-transport-security": "max-age=31536000",
+      "permissions-policy": "camera=(), microphone=(), geolocation=()",
       "access-control-allow-origin": origin,
       "access-control-allow-methods": "POST, OPTIONS",
       "access-control-allow-headers": "content-type",
