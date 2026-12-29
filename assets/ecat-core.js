@@ -214,7 +214,7 @@
   });
 
   Object.assign(translations.bn,{
-    heroTitle:'শুধু পড়াবেন না—<span>আপনার সন্তানকে বুঝে, যত্ন নিয়ে পড়াবেন।</span>',
+    heroTitle:'ECAT Coaching Centre – Danrpur near Puinan, Hooghly <span class="hero-sub">CBSE · ICSE/CISCE · WBBSE · WBCHSE</span>',
     heroSupport:'শুধু পড়াবেন না—আপনার সন্তানকে বুঝে, যত্ন নিয়ে পড়াবেন।',
     heroSummary:'বাংলা ও English মাধ্যম · WBBSE, WBCHSE, CBSE ও CISCE · ফি counselling-এর পর আলোচনা করা হয় · Free demo classes · Small batches',
     navGames:'শিক্ষামূলক কুইজ',
@@ -240,8 +240,8 @@
     contactDirectoryIntro:'সাধারণ তথ্য, ক্লাস, ব্যাচ বা শিক্ষামূলক পরামর্শের জন্য সঠিক নম্বরে যোগাযোগ করুন।',centresIntro:'Danrpur হলো ECAT-এর Main Centre এবং সেটিই অগ্রাধিকারপ্রাপ্ত। Danrpur-এ আসুন অথবা Online Classes-এ যোগ দিন। Babnan More-এর Point বর্তমানে শুধুমাত্র জরুরি ক্ষেত্রে ব্যবহার করা হয় এবং সেখানে শিক্ষার্থী নেওয়ার সুযোগ খুবই সীমিত।',mitraNote:'Mitra-কে ECAT-এর ক্লাস, ভর্তি, ব্যাচ, শিক্ষাকেন্দ্র, ফি ও যোগাযোগের তথ্য জিজ্ঞাসা করুন। ব্যক্তিগত শিক্ষামূলক পরামর্শের জন্য Coaching বা Counselling টিমের সঙ্গে সরাসরি যোগাযোগ করুন। নিজের ব্যক্তিগত তথ্য দেবেন না।'
   });
   Object.assign(translations.en,{
-    heroTitle:'Do more than teach—<span>help your child learn with understanding and care.</span>',
-    heroSupport:'Our goal is to build understanding, confidence and a lasting habit of learning.',
+    heroTitle:'ECAT Coaching Centre – Danrpur near Puinan, Hooghly <span class="hero-sub">CBSE · ICSE/CISCE · WBBSE · WBCHSE</span>',
+    heroSupport:'More than teaching: helping your child learn with understanding and care.',
     heroSummary:'Bengali & English medium · WBBSE, WBCHSE, CBSE & CISCE · Fees are discussed after counselling · Free demo classes · Small batches',
     navGames:'Learning games',
     classesTitle:'Explore classes and learning pathways',
@@ -266,8 +266,8 @@
     contactDirectoryIntro:'For general information, classes, batches or educational guidance, use the relevant contact number.',centresIntro:'Danrpur is ECAT’s main centre and the recommended option. Please visit Danrpur or ask about online classes. The Babnan More point is currently used only for urgent cases and has very limited capacity.',mitraNote:'Ask Mitra about ECAT classes, admission, batches, learning centres, fees and contacts. For personal academic guidance, contact the Coaching or Counselling team directly. Do not share private information.'
   });
   Object.assign(translations.hi,{
-    heroTitle:'सिर्फ पढ़ाएँ नहीं—<span>अपने बच्चे को समझ और देखभाल के साथ सीखने में मदद करें।</span>',
-    heroSupport:'समझ, आत्मविश्वास और सीखने की अच्छी आदत विकसित करना हमारा लक्ष्य है।',
+    heroTitle:'ECAT Coaching Centre – Danrpur near Puinan, Hooghly <span class="hero-sub">CBSE · ICSE/CISCE · WBBSE · WBCHSE</span>',
+    heroSupport:'सिर्फ पढ़ाना नहीं—आपके बच्चे को समझ और देखभाल के साथ सीखने में मदद करना।',
     heroSummary:'Bengali & English Medium · WBBSE, WBCHSE, CBSE & CISCE · फीस पर चर्चा counselling के बाद · Free demo classes · Small batches',
     navGames:'शैक्षिक क्विज़',
     classesTitle:'अपनी कक्षा और सीखने का सही स्तर चुनें',
