@@ -23,11 +23,23 @@
   if (launchTitle) launchTitle.textContent = mitraTitle;
   if (panelTitle) panelTitle.textContent = mitraTitle;
 
+  const contextRow = byId("mitra-context-row");
+  if (contextRow) contextRow.hidden = !MITRA_READY;
+
+  const localHelpStatus = {
+    bi: "আমি ECAT-এর ক্লাস, ভর্তি, ফি, ব্যাচ, কেন্দ্র ও guidance সম্পর্কে সাহায্য করতে পারি। স্কুলের বিষয় বুঝতে বা প্রশ্ন সমাধান করতে Coaching WhatsApp-এ আমাদের teaching team-এর সঙ্গে যোগাযোগ করুন।",
+    bn: "আমি ECAT-এর ক্লাস, ভর্তি, ফি, ব্যাচ, কেন্দ্র ও guidance সম্পর্কে সাহায্য করতে পারি। স্কুলের বিষয় বুঝতে বা প্রশ্ন সমাধান করতে Coaching WhatsApp-এ আমাদের teaching team-এর সঙ্গে যোগাযোগ করুন।",
+    en: "I can help with ECAT classes, admission, fees, batches, centres and guidance. For a school subject explanation or question solution, contact our teaching team on Coaching WhatsApp.",
+    hi: "मैं ECAT की कक्षाओं, प्रवेश, फीस, बैच, केंद्र और मार्गदर्शन में मदद कर सकता/सकती हूँ। किसी school subject को समझने या प्रश्न हल कराने के लिए हमारी teaching team से Coaching WhatsApp पर संपर्क करें।"
+  };
+  function updateLocalHelpStatus() {
+    if (status) status.textContent = localHelpStatus[byId("helpLang")?.value || "bi"] || localHelpStatus.en;
+  }
+
   if (!MITRA_READY) {
-    if (status) status.textContent = !MITRA_API_ENDPOINT
-      ? "ECAT Quick Help is ready. Connect the secure AI Worker to activate live academic search."
-      : "The AI endpoint is set, but the Turnstile security site key is still missing. ECAT Quick Help remains available.";
-    return; // Preserve the local FAQ until both the secure Worker and challenge site key are configured.
+    updateLocalHelpStatus();
+    byId("helpLang")?.addEventListener("change", updateLocalHelpStatus);
+    return; // Keep the honest website-help FAQ available until the secure AI Worker and Turnstile are configured.
   }
 
   let busy = false;
