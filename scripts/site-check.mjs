@@ -174,6 +174,12 @@ const premiumSource = read("assets/ecat-premium.js");
 if (!premiumSource.includes("#campus-gallery .gallery-heading") || premiumSource.includes("#learning-gallery")) fail("premium scroll-reveal must target the restored gallery ID");
 else pass("premium scroll-reveal targets the restored gallery ID");
 
+const heroHeading = html.match(/<h1 lang="en-IN">([\\s\\S]*?)<\\/h1>/)?.[1] || "";
+if (!heroHeading.includes('data-i18n="heroTitle"') || !heroHeading.includes('class="hero-sub" data-i18n="heroSubtitle"')) fail("hero title and board subtitle must be separate semantic translation nodes");
+else pass("hero heading uses separate, safe title and board-subtitle translation nodes");
+if (html.includes("data-i18n-html")) fail("homepage must not inject translated markup through data-i18n-html");
+else pass("homepage does not use HTML-bearing translation attributes");
+
 const coreSource = read("assets/ecat-core.js");
 if (/\b(?:innerHTML|outerHTML)\s*=|insertAdjacentHTML\s*\(|document\.write\s*\(/i.test(coreSource)) {
   fail("ECAT core must not write translated content through HTML sinks");
@@ -518,4 +524,12 @@ if (failures.length) {
   console.log("\nAll ECAT website checks passed.");
 }
 
-// Gallery artwork paths are validated here; the PNG binaries are supplied by the site owner.
+// Gallery artwork paths are validated here; the PNG binaries are supplied by the site owner.const heroTitleValues = [...coreSource.matchAll(/heroTitle:'([^']*)'/g)].map(match => match[1]);
+const heroSubtitleValues = [...coreSource.matchAll(/heroSubtitle:'([^']*)'/g)].map(match => match[1]);
+if (heroTitleValues.length < 6 || heroTitleValues.some(value => /[<>]/.test(value))) fail("hero title translations must be plain text in Bengali, English and Hindi dictionaries");
+else pass("hero title dictionary values are plain text; no HTML tags can leak into the page");
+if (heroSubtitleValues.length < 6 || heroSubtitleValues.some(value => /[<>]/.test(value)) || !heroSubtitleValues.every(value => value.includes("CBSE") && value.includes("ICSE/CISCE") && value.includes("WBBSE") && value.includes("WBCHSE"))) fail("all language dictionaries must provide the plain-text board subtitle");
+else pass("all language dictionaries preserve the complete board subtitle as plain text");
+if (coreSource.includes("renderHeroTitle") || coreSource.includes("restoreHeroTitle")) fail("legacy HTML-parsing hero renderer must be removed");
+else pass("legacy fragile HTML parser is removed from language switching");
+
