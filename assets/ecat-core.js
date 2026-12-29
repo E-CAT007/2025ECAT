@@ -284,16 +284,16 @@
   function answerKey(question){
     const q=question.toLowerCase();
     if(/fee|fees|cost|free education|scholarship|ফি|বেতন|টাকা|বিনামূল্যে|ফ্রি|शुल्क|फीस|निःशुल्क|मुफ्त/.test(q))return 'fees';
-    if(/jee|neet|clat|cuet|entrance|wbjee|jenpas|প্রবেশিকা|प्रवेश परीक्षा/.test(q))return 'entrance';
+    if(/jee|neet|clat|cuet|entrance|wbjee|jenpas|প্রবেশিকা|প্রবেশ পরীক্ষা|प्रवेश परीक्षा/.test(q))return 'entrance';
     if(/admission|enrol|enrollment|apply|application|register|join|কীভাবে ভর্তি|ভর্তির নিয়ম|ভর্তি|दाखिला|कैसे प्रवेश|दाखिला कैसे|प्रवेश/.test(q))return 'admission';
     if(/about ec at|about ecat|what is ec at|what is ecat|who are you|your mission|ইক্যাট কী|আপনারা কারা|পরিচিতি|ecat পরিচিতি|परिचय|ईकैट क्या है/.test(q))return 'about';
+    if(/project|homework|study help|study support|subject help|প্রজেক্ট|হোমওয়ার্ক|পড়াশোনার সাহায্য|পড়তে সাহায্য|परियोजना|गृहकार्य|पढ़ाई में मदद/.test(q))return 'project';
     if(/class|course|subject|board|online|ক্লাস|শ্রেণি|বিষয়|कक्षा|पढ़ाई/.test(q))return 'classes';
     if(/time|timing|batch|morning|কখন|সময়|সকাল|ব্যাচ|समय|बैच/.test(q))return 'timing';
     if(/demo|trial|ডেমো|डेमो/.test(q))return 'demo';
     if(/location|address|where|route|map|centre|center|danrpur|puinan|babnan|কোথায়|ঠিকানা|পথ|পুয়িনান|দানরপুর|গোবিন্দপুর|पता|कहाँ|केंद्र/.test(q))return 'location';
     if(/hiranyamoy|mentor|guide|doctor|lawyer|counselling|counseling|মেন্টর|গাইড|কাউন্সেলিং|হিরণ্ময়|डॉक्टर|वकील|परामर्श/.test(q))return 'mentor';
     if(/jee|neet|clat|cuet|entrance|wbjee|jenpas|প্রবেশিকা|प्रवेश/.test(q))return 'entrance';
-    if(/project|homework|study help|study support|subject help|প্রজেক্ট|হোমওয়ার্ক|পড়াশোনার সাহায্য|পড়তে সাহায্য|परियोजना|गृहकार्य|पढ़ाई में मदद/.test(q))return 'project';
     if(/photo|photos|google|gallery|ছবি|গুগল|फोटो|गूगल/.test(q))return 'googlePhotos';
     if(/call|phone|number|contact|email|whatsapp|ফোন|যোগাযোগ|নম্বর|संपर्क|नंबर/.test(q))return 'contact';
     return 'unknown';
