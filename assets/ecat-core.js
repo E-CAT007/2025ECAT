@@ -469,6 +469,10 @@
   Object.assign(translations.en,{navSubhaGames:'Subha Games'});
   Object.assign(translations.hi,{navSubhaGames:'Subha Games'});
 
+  Object.assign(translations.bn,{navAbout:'পরিচিতি'});
+  Object.assign(translations.en,{navAbout:'About ECAT'});
+  Object.assign(translations.hi,{navAbout:'ECAT के बारे में'});
+
   function setWebsiteLanguage(lang){
     const dict=translations[lang];
     document.documentElement.lang=lang==='bn'?'bn':lang==='hi'?'hi':'en';
