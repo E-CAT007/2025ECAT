@@ -92,7 +92,7 @@ for (const [label, needle] of [
   if (count !== 1) fail("homepage should contain exactly one " + label + " meta tag (found " + count + ")");
   else pass("homepage has one " + label + " meta tag");
 }
-const gallerySection = html.match(/<section[^>]*id="campus-gallery"[^>]*>[\\s\\S]*?<\\/section>/i)?.[0] || "";
+const gallerySection = html.match(/<section[^>]*id="campus-gallery"[^>]*>[\s\S]*?<\/section>/i)?.[0] || "";
 if (!gallerySection) fail("homepage educational illustration gallery is missing");
 else if (html.indexOf('id="campus-gallery"') > html.indexOf('id="showcase"')) fail("educational gallery must appear before the main showcase");
 else pass("educational gallery is prominently placed before the main showcase");
@@ -111,12 +111,12 @@ for (const [asset,width,height] of galleryAssets) {
 if ((gallerySection.match(/data-local-artwork/g) || []).length !== 3) fail("campus gallery must contain three local illustration image references");
 if (!gallerySection.includes("not photographs of actual ECAT classrooms")) fail("gallery must identify illustrations as not actual ECAT photographs");
 else pass("gallery uses three local illustration assets and labels them as artwork");
-if (/pexels\\.com|images\\.openai\\.com\\/static-rsc/i.test(html)) fail("homepage contains old Pexels or Google archive photo URLs");
+if (/pexels\.com|images\.openai\.com\/static-rsc/i.test(html)) fail("homepage contains old Pexels or Google archive photo URLs");
 else pass("homepage no longer references external Pexels or archived photo URLs");
-if (/<style\\b|\\sstyle=["']/i.test(html)) fail("homepage still contains inline styles");
+if (/<style\b|\sstyle=["']/i.test(html)) fail("homepage still contains inline styles");
 else pass("homepage CSS is externalised");
-const homepageCsp = html.match(/http-equiv="Content-Security-Policy"\\s+content="([^"]+)"/i)?.[1] || "";
-if (homepageCsp.includes("https://*.workers.dev") || /style-src\\s+[^;]*unsafe-inline/.test(homepageCsp) || !homepageCsp.includes("style-src-elem 'self'") || !homepageCsp.includes("style-src-attr 'unsafe-inline'")) {
+const homepageCsp = html.match(/http-equiv="Content-Security-Policy"\s+content="([^"]+)"/i)?.[1] || "";
+if (homepageCsp.includes("https://*.workers.dev") || /style-src\s+[^;]*unsafe-inline/.test(homepageCsp) || !homepageCsp.includes("style-src-elem 'self'") || !homepageCsp.includes("style-src-attr 'unsafe-inline'")) {
   fail("homepage CSP should remove wildcard Worker access and inline style elements while preserving dynamic style attributes");
 } else pass("homepage CSP is narrowed and does not permit inline stylesheet blocks");
 if ((html.match(/alt="Mitra AI student learning assistant at ECAT Danrpur and Puinan, Hooghly"/g)||[]).length !== 2) fail("both Mitra images need meaningful alternative text");
@@ -438,13 +438,13 @@ if ((performanceHomepage.match(/assets\/ecat-advertisement\.webp/g) || []).lengt
 
 for (const pageFile of pageFiles) {
   const page = read(pageFile);
-  const unsafeTarget = [...page.matchAll(/<a\\b[^>]*target=["']_blank["'][^>]*>/gi)].map(match => match[0])
+  const unsafeTarget = [...page.matchAll(/<a\b[^>]*target=["']_blank["'][^>]*>/gi)].map(match => match[0])
     .filter(tag => !/rel=["'][^"']*noopener[^"']*["']/i.test(tag));
   if (unsafeTarget.length) fail(pageFile + " has target=_blank links without rel=noopener");
 }
 if (!read("assets/mitra-ai.js").includes("value.length > 300") || /value.length > 1200/.test(read("assets/mitra-ai.js"))) fail("Mitra JavaScript must enforce the 300-character message limit");
 else pass("Mitra JavaScript enforces the 300-character message limit");
-if (/innerHTML\\s*=|outerHTML\\s*=|insertAdjacentHTML\\s*\\(/i.test(read("assets/mitra-ai.js") + read("assets/ecat-core.js"))) fail("Mitra/admission scripts must not inject user text through HTML");
+if (/innerHTML\s*=|outerHTML\s*=|insertAdjacentHTML\s*\(/i.test(read("assets/mitra-ai.js") + read("assets/ecat-core.js"))) fail("Mitra/admission scripts must not inject user text through HTML");
 else pass("Mitra and admission scripts avoid unsafe HTML sinks");
 if (!read("assets/ecat-core.js").includes(".value?.trim()") || !read("assets/ecat-core.js").includes("encodeURIComponent(body)")) fail("admission form must trim values and URL-encode WhatsApp/email content");
 else pass("admission form trims fields and URL-encodes messages");
