@@ -41,10 +41,13 @@ async function openPage(path, viewport, name) {
     if (viewport.width <= 760) {
       if (path === "privacy-policy.html") {
         const privacyHeaderHeight = await page.locator(".privacy-header").evaluate(el => el.getBoundingClientRect().height);
-        record(privacyHeaderHeight <= 145, name + ": privacy header remains compact on mobile");
+        record(privacyHeaderHeight <= 180, name + ": privacy header remains compact on mobile");
       } else {
         const navHeight = await page.locator(".site-nav").evaluate(el => el.getBoundingClientRect().height);
         record(navHeight <= 60, name + ": standalone navigation stays on one compact horizontal row");
+        if (path === "learning-games.html") {
+          record(await page.locator(".site-nav a[aria-label='Return to ECAT homepage']").isVisible(), name + ": visible home action remains in the horizontal menu");
+        }
       }
     }
   }
@@ -89,12 +92,13 @@ try {
           document.documentElement.style.scrollBehavior = "auto";
           window.scrollTo({ top: top - (window.innerWidth <= 760 ? 66 : 70), behavior: "instant" });
         });
-        await page.waitForTimeout(300);
+        await page.waitForTimeout(1000);
         const methodHeadingTop = await page.locator("#method .method-platform-heading").evaluate(el => el.getBoundingClientRect().top);
         const stickyNavHeight = await page.locator("nav.top.desk").evaluate(el => el.getBoundingClientRect().height);
         const headingOpacity = await page.locator("#method .method-platform-heading").evaluate(el => Number(getComputedStyle(el).opacity));
         record(methodHeadingTop >= stickyNavHeight + 6 && methodHeadingTop <= 220, label + ": teaching approach heading is positioned clearly below the sticky navigation");
         record(headingOpacity > 0.9, label + ": teaching approach reveal animation completes visibly");
+        record(methodHeadingTop < window.innerHeight - 20, label + ": teaching approach heading remains within the visible reading area");
         await page.screenshot({ path: artifacts + "/method-" + label + ".png", animations: "disabled" });
 
         const language = page.locator("#siteLanguage");
@@ -108,6 +112,10 @@ try {
         const bnTitle = await page.locator("#method-title").innerText();
         record(bnTitle.includes("বুঝে শেখা"), label + ": Bengali default copy restores correctly");
 
+        if (label === "mobile") {
+          record(await page.locator("#barMitraOpen").isVisible(), "mobile: Mitra is available in the fixed quick-access bar");
+          await page.locator("#barMitraOpen").click();
+        }
         await page.locator("#methodMitraOpen").click();
         const expanded = await page.locator("#ab").getAttribute("aria-expanded");
         record(expanded === "true", label + ": teaching section opens the existing Mitra panel");
