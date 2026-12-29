@@ -26,7 +26,7 @@
       questionCounter:"Question {current} of {total}",scoreCounter:"Score: {score}",feedbackRight:"Correct answer",feedbackWrong:"Correct answer:",encourage:"Great effort. Keep exploring!"
     },
     bn: {
-      skipLink:"চ্যালেঞ্জে যান",navHome:"মূল ওয়েবসাইট",navExisting:"আগের Learning Games ও Quizzes",navClasses:"ক্লাস",
+      skipLink:"চ্যালেঞ্জে যান",navHome:"← ECAT হোমে ফিরুন",breadcrumbHome:"← ECAT হোমে ফিরুন",navExisting:"আগের Learning Games ও Quizzes",navClasses:"ক্লাস",
       heroKicker:"ECAT · SUBHA GAMES · খেলুন ও শিখুন",heroTitle:"উদ্দেশ্য নিয়ে খেলুন।",heroAccent:"আত্মবিশ্বাসের সঙ্গে শিখুন।",
       heroText:"কৌতূহলী শিক্ষার্থীদের জন্য আলাদা একটি শেখার জায়গা। ছোট চ্যালেঞ্জে অংশ নিন, প্রতিটি উত্তর ভেবে দেখুন এবং নতুন কিছু শিখুন।",
       tagMaths:"গণিত",tagEnglish:"ইংরেজি",tagScience:"বিজ্ঞান",tagKnowledge:"সাধারণ জ্ঞান",
