@@ -33,11 +33,21 @@
     ]
   };
 
+  // Mixed Brain Challenge: one question from each subject area plus a second maths check.
+  questionBank.mixed = [
+    questionBank.mathematics[0],
+    questionBank.english[1],
+    questionBank.science[0],
+    questionBank.general[0],
+    questionBank.mathematics[2]
+  ];
+
   const labels = {
     mathematics:{bn:"গণিতের চ্যালেঞ্জ",en:"Maths Challenge"},
     english:{bn:"ইংরেজি কুইজ",en:"English Quest"},
     science:{bn:"বিজ্ঞান অন্বেষণ",en:"Science Explorer"},
-    general:{bn:"সাধারণ জ্ঞান",en:"Knowledge Trail"}
+    general:{bn:"সাধারণ জ্ঞান",en:"Knowledge Trail"},
+    mixed:{bn:"মিশ্র ব্রেন চ্যালেঞ্জ",en:"Mixed Brain Challenge"}
   };
   const ui = {
     bi:{start:"Start challenge",next:"Next question",check:"Choose an answer",correct:"Correct! Well done.",incorrect:"Not quite. Read the explanation and try the next one.",question:"Question",of:"of",score:"Score",finished:"Round complete!",again:"Play this subject again",another:"Choose another subject",excellent:"Excellent work! Keep challenging yourself.",good:"Good effort. Review the explanations and try again.",practice:"Every attempt is practice. Keep learning."},
