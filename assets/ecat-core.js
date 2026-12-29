@@ -214,7 +214,8 @@
   });
 
   Object.assign(translations.bn,{
-    heroTitle:'শুধু পড়ানো নয়—<span>বোঝার আনন্দ, আত্মবিশ্বাস ও শেখার অভ্যাস গড়ে তোলাই আমাদের লক্ষ্য।</span>',
+    heroTitle:'শুধু পড়াবেন না—<span>আপনার সন্তানকে বুঝে, যত্ন নিয়ে পড়াবেন।</span>',
+    heroSupport:'বোঝার আনন্দ, আত্মবিশ্বাস ও শেখার অভ্যাস গড়ে তোলাই আমাদের লক্ষ্য।',
     heroSummary:'বাংলা ও English মাধ্যম · WBBSE, WBCHSE, CBSE ও CISCE · ফি counselling-এর পর আলোচনা করা হয় · Free demo classes · Small batches',
     navGames:'শিক্ষামূলক কুইজ',
     classesTitle:'আপনার সন্তানের জন্য উপযুক্ত ক্লাস ও শিক্ষার ধাপ বেছে নিন',
@@ -239,7 +240,8 @@
     contactDirectoryIntro:'সাধারণ তথ্য, ক্লাস, ব্যাচ বা শিক্ষামূলক পরামর্শের জন্য সঠিক নম্বরে যোগাযোগ করুন।'
   });
   Object.assign(translations.en,{
-    heroTitle:'More than teaching—<span>helping every learner build understanding, confidence and a love of learning.</span>',
+    heroTitle:'Do more than teach—<span>help your child learn with understanding and care.</span>',
+    heroSupport:'Our goal is to build understanding, confidence and a lasting habit of learning.',
     heroSummary:'Bengali & English medium · WBBSE, WBCHSE, CBSE & CISCE · Fees are discussed after counselling · Free demo classes · Small batches',
     navGames:'Learning games',
     classesTitle:'Explore classes and learning pathways',
@@ -264,7 +266,8 @@
     contactDirectoryIntro:'For general information, classes, batches or educational guidance, use the relevant contact number.'
   });
   Object.assign(translations.hi,{
-    heroTitle:'सिर्फ पढ़ाना नहीं—<span>हर विद्यार्थी में समझ, आत्मविश्वास और सीखने की रुचि विकसित करना हमारा लक्ष्य है।</span>',
+    heroTitle:'सिर्फ पढ़ाएँ नहीं—<span>अपने बच्चे को समझ और देखभाल के साथ सीखने में मदद करें।</span>',
+    heroSupport:'समझ, आत्मविश्वास और सीखने की अच्छी आदत विकसित करना हमारा लक्ष्य है।',
     heroSummary:'Bengali & English Medium · WBBSE, WBCHSE, CBSE & CISCE · फीस पर चर्चा counselling के बाद · Free demo classes · Small batches',
     navGames:'शैक्षिक क्विज़',
     classesTitle:'अपनी कक्षा और सीखने का सही स्तर चुनें',
