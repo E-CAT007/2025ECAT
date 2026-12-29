@@ -229,7 +229,8 @@
       "Please record my quiz result."
     ].filter(Boolean).join("\n");
     const url = "https://wa.me/918101375578?text=" + encodeURIComponent(message);
-    const opened = window.open(url, "_blank", "noopener,noreferrer");
+    const opened = window.open(url, "_blank");
+    if (opened) opened.opener = null;
     if (!opened && status) {
       status.textContent = "Your browser blocked the new tab. Use this link to open WhatsApp: ";
       const link = document.createElement("a");
