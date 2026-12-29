@@ -263,7 +263,7 @@
       classes:['Explore classes and courses ↗','#classes'],
       timing:['Ask about current batch timings ↗','#enquiry'],
       demo:['Request a free demo class ↗','https://wa.me/918101375578?text='+encodeURIComponent('Hello ECAT, I would like to request a free demo class.')],
-      location:['View learning centres and route details ↗','#route'],
+      location:['View ECAT learning centres ↗','#learning-points'],
       mentor:['Ask for mentor guidance ↗','https://wa.me/918900032981?text='+encodeURIComponent('Hello ECAT, I would like counselling and mentor guidance.')],
       entrance:['Explore entrance preparation ↗','#classes'],
       project:['Ask the teaching team about study support ↗','https://wa.me/918101375578?text='+encodeURIComponent('Hello ECAT, I need help with a school project or homework.')]
