@@ -515,7 +515,7 @@ if (/not-for-profit|best local coaching and guidance destination/i.test(read("ab
 } else pass("About ECAT avoids unverified organisation-status and superlative claims");
 
 // Teaching-method section: clarity, student actions, language switching and restrained motion.
-const methodMarkup = html.match(/<section class="method-section" id="method"[\\s\\S]*?<\\/section>/i)?.[0] || "";
+const methodMarkup = html.match(/<section class="method-section" id="method"[\s\S]*?<\/section>/i)?.[0] || "";
 const methodSteps = (methodMarkup.match(/class="method-step"/g) || []).length;
 if (!methodMarkup || methodSteps !== 5) fail("teaching-method section must contain one accessible section with five distinct steps");
 else pass("teaching-method section contains five clearly structured learning steps");
