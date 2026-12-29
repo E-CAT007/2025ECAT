@@ -70,6 +70,24 @@ for (const file of pageFiles) {
   }
 }
 
+for (const file of pageFiles) {
+  const imageTags = [...read(file).matchAll(/<img\\b[^>]*>/gi)].map(match => match[0]);
+  const missingDimensions = imageTags.filter(tag => !/\\bwidth=/.test(tag) || !/\\bheight=/.test(tag));
+  if (missingDimensions.length) fail(file + ": every image needs width and height attributes");
+  else pass(file + ": all images reserve layout space with width and height");
+}
+const homepageMarkup = read("index.html");
+if (!/<img[^>]*class="hero-banner-image"[^>]*loading="eager"/i.test(homepageMarkup)) {
+  fail("the main homepage hero image must not be lazy-loaded");
+} else pass("main homepage hero image loads eagerly");
+for (const stylesheet of ["assets/homepage-overrides.css", "assets/page-motion.css"]) {
+  const css = read(stylesheet);
+  if (!css.includes("text-wrap:balance") || !css.includes("outline:3px solid #f4b400") ||
+      !css.includes("min-height:44px") || !css.includes("animation-timeline:scroll(root)")) {
+    fail(stylesheet + ": missing the agreed modern accessibility and motion rules");
+  } else pass(stylesheet + ": balanced headings, visible focus, 44px controls and scroll progress rules present");
+}
+
 const namingFiles = pageFiles.map(read).join("\n") + "\n" + read("assets/ecat-core.js");
 if (/Puinan Special Coaching Point|PUINAN · SPECIAL COACHING POINT/i.test(namingFiles)) {
   fail("Old Puinan coaching-point name remains; use ECAT · Puinan (Babnan More)");
