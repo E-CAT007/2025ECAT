@@ -69,3 +69,10 @@
 @media(prefers-reduced-motion:reduce){
   .mitra-launch:after{transition:none}
 }
+
+/* Keep the Mitra launcher visible without covering lesson copy on narrow screens. */
+@media(max-width:760px){
+  .mitra-launch:after{order:2}
+  .mitra-launch>i{order:3}
+  :target{scroll-margin-top:calc(62px + env(safe-area-inset-top,0px))}
+}
