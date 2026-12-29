@@ -5,7 +5,7 @@
   const byId = (id) => document.getElementById(id);
   const copy = {
     bi: {
-      skipLink:"Skip to challenges · চ্যালেঞ্জে যান",navHome:"Home · মূল ওয়েবসাইট",navExisting:"Learning Games & Quizzes · আগের গেম",navClasses:"Classes · ক্লাস",
+      skipLink:"Skip to challenges · চ্যালেঞ্জে যান",navHome:"← ECAT Home · মূল ওয়েবসাইট",breadcrumbHome:"← ECAT Home",navExisting:"Learning Games & Quizzes · আগের গেম",navClasses:"Classes · ক্লাস",
       heroKicker:"ECAT · SUBHA GAMES · PLAY & LEARN",heroTitle:"Play with purpose.",heroAccent:"Learn with confidence.",
       heroText:"A dedicated play space for curious minds. Take a short challenge, think through each answer and learn something new along the way.",
       tagMaths:"Mathematics · গণিত",tagEnglish:"English · ইংরেজি",tagScience:"Science · বিজ্ঞান",tagKnowledge:"Knowledge · সাধারণ জ্ঞান",
@@ -22,7 +22,7 @@
       resultTry:"You answered {score} out of 5 correctly. Review the explanations and try another round.",
       playAgain:"Play this round again · আবার খেলুন",noteTitle:"Progress begins with curiosity.",noteText:"These short activities are for practice and exploration. They are not formal examinations or a replacement for classroom learning.",
       existingKicker:"MORE FROM ECAT · ECAT-এর আরও শেখার সুযোগ",existingTitle:"Looking for the original ECAT quizzes?",existingText:"The main Learning Games & Quizzes collection remains available separately, with its own subject rounds and practice questions.",existingButton:"Open Learning Games & Quizzes ↗",
-      footerLine:"One Destination. Every Academic Dream. · Danrpur, Hooghly, West Bengal.",footerHome:"Main website",footerExisting:"Existing games & quizzes",footerContact:"Contact ECAT",privacyLine:"Your answers stay in this browser session. No account or student profile is required.",
+      footerLine:"One Destination. Every Academic Dream. · Danrpur, Hooghly, West Bengal.",footerHome:"Return to ECAT Home",footerExisting:"Existing games & quizzes",footerContact:"Contact ECAT",privacyLine:"Your answers stay in this browser session. No account or student profile is required.",
       questionCounter:"Question {current} of {total}",scoreCounter:"Score: {score}",feedbackRight:"Correct answer",feedbackWrong:"Correct answer:",encourage:"Great effort. Keep exploring!"
     },
     bn: {
@@ -42,11 +42,11 @@
       resultTry:"৫টির মধ্যে {score}টি প্রশ্নের সঠিক উত্তর দিয়েছেন। ব্যাখ্যাগুলো দেখে আবার চেষ্টা করুন।",
       playAgain:"এই পর্বটি আবার খেলুন",noteTitle:"কৌতূহল থেকেই অগ্রগতি শুরু হয়।",noteText:"এই ছোট কার্যকলাপগুলি অনুশীলন ও নতুন কিছু জানার জন্য। এগুলি আনুষ্ঠানিক পরীক্ষা বা শ্রেণিকক্ষের পড়াশোনার বিকল্প নয়।",
       existingKicker:"ECAT-এর আরও শেখার সুযোগ",existingTitle:"ECAT-এর আগের কুইজগুলি খুঁজছেন?",existingText:"মূল Learning Games & Quizzes বিভাগটি আলাদা রয়েছে। সেখানে নিজস্ব বিষয়ভিত্তিক পর্ব ও অনুশীলনের প্রশ্ন রয়েছে।",existingButton:"Learning Games & Quizzes খুলুন ↗",
-      footerLine:"One Destination. Every Academic Dream. · Danrpur, Hooghly, West Bengal.",footerHome:"মূল ওয়েবসাইট",footerExisting:"আগের গেম ও কুইজ",footerContact:"ECAT-এর সঙ্গে যোগাযোগ",privacyLine:"আপনার উত্তর এই browser session-এই থাকে। কোনও account বা student profile দরকার নেই।",
+      footerLine:"One Destination. Every Academic Dream. · Danrpur, Hooghly, West Bengal.",footerHome:"ECAT হোমে ফিরুন",footerExisting:"আগের গেম ও কুইজ",footerContact:"ECAT-এর সঙ্গে যোগাযোগ",privacyLine:"আপনার উত্তর এই browser session-এই থাকে। কোনও account বা student profile দরকার নেই।",
       questionCounter:"প্রশ্ন {current} / {total}",scoreCounter:"স্কোর: {score}",feedbackRight:"সঠিক উত্তর",feedbackWrong:"সঠিক উত্তর:",encourage:"চেষ্টা ভালো হয়েছে। আরও শিখুন!"
     },
     en: {
-      skipLink:"Skip to challenges",navHome:"Home",navExisting:"Learning Games & Quizzes",navClasses:"Classes",
+      skipLink:"Skip to challenges",navHome:"← ECAT Home",breadcrumbHome:"← ECAT Home",navExisting:"Learning Games & Quizzes",navClasses:"Classes",
       heroKicker:"ECAT · SUBHA GAMES · PLAY & LEARN",heroTitle:"Play with purpose.",heroAccent:"Learn with confidence.",
       heroText:"A dedicated play space for curious minds. Take a short challenge, think through each answer and learn something new along the way.",
       tagMaths:"Mathematics",tagEnglish:"English",tagScience:"Science",tagKnowledge:"Knowledge",
