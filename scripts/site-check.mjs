@@ -213,6 +213,10 @@ if (homepage.includes("Live sources")) fail("Mitra launcher must not claim live 
 else pass("Mitra launcher does not promise unavailable live sources");
 if (!homepage.includes("ECAT · Puinan (Babnan More)")) fail("Puinan coaching point name should include both Puinan and Babnan More");
 else pass("Puinan centre is named consistently with its Babnan More landmark");
+if (!homepage.includes('id="vw" type="button" aria-label="Switch between mobile and desktop layout preview"') ||
+    !mitraCore.includes("setAttribute('aria-label',mode==='mobile'?")) {
+  fail("Mobile/desktop preview toggle must have a screen-reader label that updates with its state");
+} else pass("Mobile/desktop preview toggle has an accessible dynamic label");
 if (!homepage.includes('id="learning-points"') || !mitraCore.includes("'#learning-points'")) {
   fail("Mitra centre shortcut does not point to the learning-centres section");
 } else pass("Mitra centre shortcut points to the correct learning-centres section");
