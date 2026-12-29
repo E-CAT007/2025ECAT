@@ -6,9 +6,9 @@ const fail = (message) => failures.push(message);
 const read = (file) => fs.readFileSync(file, "utf8");
 
 for (const file of [
-  "index.html","about-ecat.html","boards-and-classes.html","coaching-danrpur-hooghly.html",
+  "index.html","about-ecat.html","boards-and-classes.html","coaching-danrpur-hooghly.html","learning-games.html",
   "assets/ecat-core.js","assets/ecat-premium.js","assets/mitra-ai.js","assets/ecat-icon.svg","assets/mitra-human-teacher.webp",
-  "assets/landing-pages.css","assets/programme-slideshow.css","assets/programme-slideshow.js","robots.txt","sitemap.xml","SECURITY.md"
+  "assets/landing-pages.css","assets/programme-slideshow.css","assets/programme-slideshow.js","assets/learning-games.css","assets/learning-games.js","robots.txt","sitemap.xml","SECURITY.md"
 ]) {
   if (fs.existsSync(file)) pass("required file exists: " + file);
   else fail("missing required file: " + file);
@@ -19,13 +19,15 @@ const pageFiles = [
   "index.html",
   "about-ecat.html",
   "boards-and-classes.html",
-  "coaching-danrpur-hooghly.html"
+  "coaching-danrpur-hooghly.html",
+  "learning-games.html"
 ];
 const expectedCanonicals = {
   "index.html": "https://e-cat007.github.io/2025ECAT/",
   "about-ecat.html": "https://e-cat007.github.io/2025ECAT/about-ecat.html",
   "boards-and-classes.html": "https://e-cat007.github.io/2025ECAT/boards-and-classes.html",
-  "coaching-danrpur-hooghly.html": "https://e-cat007.github.io/2025ECAT/coaching-danrpur-hooghly.html"
+  "coaching-danrpur-hooghly.html": "https://e-cat007.github.io/2025ECAT/coaching-danrpur-hooghly.html",
+  "learning-games.html": "https://e-cat007.github.io/2025ECAT/learning-games.html"
 };
 for (const file of pageFiles) {
   const page = read(file);
@@ -107,7 +109,7 @@ if (!programmeJs.includes("2600") || !programmeJs.includes("focusin") || !progra
 else pass("programme slideshow supports 2.6-second autoplay, keyboard/touch navigation and isolated nested gestures");
 if (!programmeCss.includes("object-fit: cover") || !programmeCss.includes("max-width: 760px") || !programmeCss.includes("prefers-reduced-motion: reduce") || !programmeCss.includes("height: clamp")) fail("programme slideshow needs responsive sizing, image cropping and reduced-motion styling");
 else pass("programme slideshow CSS supports responsive sizing and reduced-motion preferences");
-if (!html.includes('href="#learning-gallery">Photos</a>')) fail("quick-access Photos navigation link is missing");
+if (!html.includes('href="#learning-gallery" data-i18n="navPhotos">Photos</a>')) fail("quick-access Photos navigation link is missing");
 else pass("Photos is directly accessible from the main navigation");
 if (!html.includes(".program-photo-early,.program-photo-school,.program-photo-entrance{animation:none!important}")) fail("programme photo reveal animation needs a reduced-motion fallback");
 else pass("programme photo motion respects reduced-motion preferences");
@@ -182,7 +184,7 @@ if (!robots.includes("https://e-cat007.github.io/2025ECAT/sitemap.xml")) fail("r
 else pass("robots.txt points to the canonical sitemap");
 if (/https:\/\/e-cat007\.github\.io\/ecat\//.test(sitemap)) fail("sitemap contains the old short URL");
 const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-if (sitemapUrls.length < 4) fail("sitemap should list homepage and three useful landing pages");
+if (sitemapUrls.length < 5) fail("sitemap should list the homepage and four useful pages, including learning games");
 if (sitemapUrls.some((url) => !url.startsWith("https://e-cat007.github.io/2025ECAT/"))) fail("sitemap contains a non-canonical URL");
 else pass("sitemap lists canonical ECAT pages");
 
@@ -285,6 +287,64 @@ for (const [label, pattern] of [
 const front = read("assets/mitra-ai.js");
 if (!front.includes("MITRA_API_ENDPOINT")) fail("Mitra endpoint configuration missing");
 else pass("Mitra endpoint setting exists in front-end");
+
+
+// ECAT homepage: announcement, shared contacts and cross-linked learning games.
+const batchSection = html.match(/<aside[^>]*id="danrpurMorningBatch"[^>]*>[\s\S]*?<\/aside>/i)?.[0] || "";
+if (!batchSection || !batchSection.includes("২ জানুয়ারি ২০২৭") || !batchSection.includes("Bengali-medium morning batch")) {
+  fail("Danrpur Bengali-medium morning batch must show the 2 January 2027 start date");
+} else pass("Danrpur Bengali-medium morning batch and 2 January 2027 start date are visible");
+if (html.includes("শীঘ্রই শুরু")) fail("outdated 'starting soon' morning-batch wording remains");
+else pass("outdated 'starting soon' wording removed from the homepage");
+const contactDirectory = html.match(/<section[^>]*id="contact-directory"[^>]*>[\s\S]*?<\/section>/i)?.[0] || "";
+for (const number of ["7003818850","8101375578","8900032981","9800487785"]) {
+  if (!contactDirectory.includes(number)) fail("ECAT contact directory is missing " + number);
+}
+if (contactDirectory && ["7003818850","8101375578","8900032981","9800487785"].every(number => contactDirectory.includes(number))) {
+  pass("all four ECAT phone numbers are organised in the homepage contact directory");
+}
+const mainNav = html.match(/<nav aria-label="Sections" class="top desk">([\s\S]*?)<\/nav>/i)?.[1] || "";
+if ((mainNav.match(/Call 7003818850/g) || []).length !== 1) fail("main navigation must keep one direct Call 7003818850 shortcut");
+else pass("main navigation has one clearly identified main call shortcut");
+if (!html.includes('href="learning-games.html"') || !html.includes('id="games"')) fail("homepage learning games section is not connected to its quiz hub");
+else pass("homepage learning games preview links to the full quiz hub");
+if (/not-for-profit|best local coaching and guidance destination/i.test(read("about-ecat.html"))) {
+  fail("About ECAT contains an unsupported not-for-profit or superlative claim");
+} else pass("About ECAT avoids unverified organisation-status and superlative claims");
+
+// Interactive learning-games hub: page metadata, subject access, local-only quiz logic and accessibility.
+const gamesHtml = read("learning-games.html");
+const gamesJs = read("assets/learning-games.js");
+const gamesCss = read("assets/learning-games.css");
+for (const topic of ["mathematics","english","science","general"]) {
+  if (!gamesHtml.includes('data-game-topic="' + topic + '"') || !gamesJs.includes(topic + ": [")) {
+    fail("learning games is missing the " + topic + " subject challenge");
+  }
+}
+if (["mathematics","english","science","general"].every(topic => gamesHtml.includes('data-game-topic="' + topic + '"') && gamesJs.includes(topic + ": ["))) {
+  pass("four interactive subject challenges are available");
+}
+const questionCount = (gamesJs.match(/answer:\s*\d+/g) || []).length;
+if (questionCount < 20) fail("learning games should include at least 20 answer-checked questions");
+else pass("learning games includes 20 answer-checked questions with explanations");
+if (!gamesHtml.includes('data-quiz-language="bn"') || !gamesHtml.includes('data-quiz-language="en"') ||
+    !gamesHtml.includes('data-quiz-language="bi"')) fail("quiz language controls must offer Bengali, English and bilingual mode");
+else pass("quiz supports Bengali, English and bilingual display");
+if (!gamesJs.includes("paintAnsweredState") || !gamesJs.includes("aria-valuenow") || !gamesJs.includes("prefers-reduced-motion")) {
+  fail("quiz progress, feedback or reduced-motion behaviour is missing");
+} else pass("quiz includes accessible progress, answer feedback and reduced-motion behaviour");
+if (/\bfetch\s*\(|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|innerHTML\s*=|outerHTML\s*=/i.test(gamesJs)) {
+  fail("quiz must not send student data, store scores or write answers as HTML");
+} else pass("quiz runs locally without network requests, score storage or unsafe HTML sinks");
+if (!gamesHtml.includes('href="index.html#classes"') || !gamesHtml.includes('href="index.html#enquiry"')) {
+  fail("learning games page must link back to ECAT classes and enquiries");
+} else pass("learning games links back to ECAT classes and enquiries");
+for (const number of ["7003818850","8101375578","8900032981","9800487785"]) {
+  if (!gamesHtml.includes(number)) fail("learning games footer is missing ECAT contact " + number);
+}
+if (!gamesCss.includes("prefers-reduced-motion:reduce") || !gamesCss.includes("@media(max-width:600px)")) {
+  fail("learning games styles need reduced-motion and mobile layouts");
+} else pass("learning games styles cover mobile layouts and reduced-motion preferences");
 
 if (failures.length) {
   console.error("\nFAILED CHECKS:");

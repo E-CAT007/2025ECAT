@@ -213,6 +213,132 @@
     heroTitle:'सिर्फ पढ़ाएँ नहीं—<span>अपने बच्चे को समझ और देखभाल के साथ सीखने में मदद करें।</span>',methodIntro:'लक्ष्य केवल अच्छे परिणाम नहीं, बल्कि विषय के प्रति रुचि, आत्मविश्वास और सीखने का आनंद भी है।',trust1Title:'Play Group – Class XII',trust1Text:'हर स्कूल स्तर पर पढ़ाई में सहायता',trust2Title:'4 Board विकल्प',trust2Text:'WBBSE · WBCHSE · CBSE · CISCE',trust3Title:'2 माध्यम',trust3Text:'बंगाली माध्यम · English Medium',trust4Title:'परामर्श के बाद फीस',trust4Text:'Free Demo Class उपलब्ध',centresKicker:'ECAT के दो शिक्षण केंद्र',mainPointLabel:'मुख्य शिक्षण केंद्र',specialPointLabel:'PUINAN · विशेष Coaching Point',pointDirections:'रास्ता देखें ↗',pointGoogle:'Google Photos और Reviews ↗',puinanDesc:'जो विद्यार्थी Danrpur नहीं आ सकते, उनके लिए Babnan More की Main Road पर ECAT का अलग Coaching Point।',puinanLimit:'शुरुआत में कुछ ही विद्यार्थियों को प्रवेश दिया जाएगा। उपलब्धता के अनुसार आगे सीटें बढ़ सकती हैं।',findBabnan:'Babnan More खोजें ↗',askPuinan:'Puinan Batch के बारे में पूछें ↗',mentorKicker:'वरिष्ठ मार्गदर्शन और मेंटरशिप',mentorRole:'ECAT · Senior Guide & Mentor',mentorCredentials:'Doctor · Lawyer · Senior Academic Guide',mentorExperience:'42+ वर्षों का Teaching Experience',mentorDetails:'चार दशकों से अधिक शिक्षण अनुभव के आधार पर Educational Counselling, Student Direction और Mentorship।',mentorWhatsApp:'Counselling · WhatsApp ↗',callLabel:'फोन कॉल',contactChoiceLabel:'WhatsApp संपर्क चुनें',learningPointLabel:'पसंदीदा शिक्षण केंद्र',formNote:'आपके विवरण के साथ WhatsApp या Email खुलेगा। Enquiry भेजने के लिए वहाँ Send दबाएँ।',copyLink:'Link Copy करें',footerTitle:'ECAT · Learning & Admissions Hub',routePlaceholder:'अपना School या Landmark चुनें…',routeEmpty:'स्कूल चुनने पर अनुमानित दूरी और समय यहाँ दिखेगा।'
   });
 
+  Object.assign(translations.bn,{
+    heroTitle:'শুধু পড়ানো নয়—<span>বোঝার আনন্দ, আত্মবিশ্বাস ও শেখার অভ্যাস গড়ে তোলাই আমাদের লক্ষ্য।</span>',
+    heroSummary:'বাংলা ও English মাধ্যম · WBBSE, WBCHSE, CBSE ও CISCE · ফি counselling-এর পর আলোচনা করা হয় · Free demo classes · Small batches',
+    navGames:'শিক্ষামূলক কুইজ',
+    classesTitle:'আপনার সন্তানের জন্য উপযুক্ত ক্লাস ও শিক্ষার ধাপ বেছে নিন',
+    batchKicker:'নতুন ব্যাচ · দানরপুর',
+    batchTitle:'বাংলা মাধ্যম · সকালের ক্লাস',
+    batchCopy:'দানরপুর কেন্দ্রে বাংলা মাধ্যমের সকালের ক্লাস শুরু ২ জানুয়ারি ২০২৭ থেকে। সময়সূচি ও আসনের তথ্য জানতে যোগাযোগ করুন।',
+    batchCta:'সময়সূচি ও বিস্তারিত জানতে WhatsApp করুন ↗',
+    gamesKicker:'খেলতে খেলতে শেখা',
+    gamesTitle:'অনুশীলন হোক আনন্দের সঙ্গে।',
+    gamesIntro:'গণিত, ইংরেজি, বিজ্ঞান ও সাধারণ জ্ঞানের ছোট ছোট interactive challenge চেষ্টা করুন। বাংলা বা English বেছে নিন এবং প্রতিটি উত্তরের ব্যাখ্যা থেকে শিখুন।',
+    gamesMaths:'গণিতের চ্যালেঞ্জ',gamesMathsCopy:'সংখ্যা, ভগ্নাংশ ও সমস্যা সমাধান',
+    gamesEnglish:'English Quest',gamesEnglishCopy:'শব্দভাণ্ডার ও Grammar অনুশীলন',
+    gamesScience:'বিজ্ঞান অন্বেষণ',gamesScienceCopy:'দৈনন্দিন বিজ্ঞানের ধারণা জানুন',
+    gamesGeneral:'সাধারণ জ্ঞানের অভিযান',gamesGeneralCopy:'সাধারণ জ্ঞান ও চারপাশের পৃথিবী',
+    gamesAll:'সব Games ও Quizzes দেখুন ↗',
+    gamesPrivacy:'কোনও account দরকার নেই। Quiz-এর উত্তর ও score শুধু এই browser session-এ থাকে।',
+    methodTitle:'আমাদের শিক্ষাদান পদ্ধতি',
+    methodIntro:'আমাদের লক্ষ্য শুধু ভালো ফল নয়; প্রতিটি বিষয়ে আগ্রহ, আত্মবিশ্বাস ও শেখার আনন্দ গড়ে তোলা।',
+    routeTitle:'ECAT-এ পৌঁছনোর রাস্তা খুঁজুন',
+    routeIntro:'Danrpur Main Centre পর্যন্ত আনুমানিক দূরত্ব ও সময় জানতে স্কুল বা পরিচিত স্থান বেছে নিন।',
+    contactDirectoryTitle:'প্রয়োজন অনুযায়ী যোগাযোগ করুন',
+    contactDirectoryIntro:'সাধারণ তথ্য, ক্লাস, ব্যাচ বা শিক্ষামূলক পরামর্শের জন্য সঠিক নম্বরে যোগাযোগ করুন।'
+  });
+  Object.assign(translations.en,{
+    heroTitle:'More than teaching—<span>helping every learner build understanding, confidence and a love of learning.</span>',
+    heroSummary:'Bengali & English medium · WBBSE, WBCHSE, CBSE & CISCE · Fees are discussed after counselling · Free demo classes · Small batches',
+    navGames:'Learning games',
+    classesTitle:'Explore classes and learning pathways',
+    batchKicker:'NEW BATCH · DANRPUR',
+    batchTitle:'Bengali-medium morning classes',
+    batchCopy:'Morning classes for Bengali-medium students at the Danrpur Main Centre begin on 2 January 2027. Contact us for the daily schedule and seat availability.',
+    batchCta:'Ask for timings & details on WhatsApp ↗',
+    gamesKicker:'LEARN BY PLAYING',
+    gamesTitle:'Make practice more engaging.',
+    gamesIntro:'Try short, interactive challenges in Mathematics, English, Science and General Knowledge. Choose Bengali or English and learn from the explanation after each answer.',
+    gamesMaths:'Maths challenge',gamesMathsCopy:'Numbers, fractions and problem-solving',
+    gamesEnglish:'English quest',gamesEnglishCopy:'Vocabulary and grammar practice',
+    gamesScience:'Science explorer',gamesScienceCopy:'Explore everyday science',
+    gamesGeneral:'Knowledge trail',gamesGeneralCopy:'General knowledge and the world around us',
+    gamesAll:'Explore all games & quizzes ↗',
+    gamesPrivacy:'No account is needed. Quiz answers and scores stay in this browser session.',
+    methodTitle:'How we teach',
+    methodIntro:'Our aim is not only strong results, but also curiosity, confidence and the enjoyment of learning.',
+    routeTitle:'Find your way to ECAT',
+    routeIntro:'Choose a school or landmark to see the approximate distance and travel time to our Danrpur Main Centre.',
+    contactDirectoryTitle:'Choose the right contact',
+    contactDirectoryIntro:'For general information, classes, batches or educational guidance, use the relevant contact number.'
+  });
+  Object.assign(translations.hi,{
+    heroTitle:'सिर्फ पढ़ाना नहीं—<span>हर विद्यार्थी में समझ, आत्मविश्वास और सीखने की रुचि विकसित करना हमारा लक्ष्य है।</span>',
+    heroSummary:'Bengali & English Medium · WBBSE, WBCHSE, CBSE & CISCE · फीस पर चर्चा counselling के बाद · Free demo classes · Small batches',
+    navGames:'शैक्षिक क्विज़',
+    classesTitle:'अपनी कक्षा और सीखने का सही स्तर चुनें',
+    batchKicker:'नई बैच · DANRPUR',
+    batchTitle:'बंगाली माध्यम · सुबह की कक्षाएँ',
+    batchCopy:'Danrpur Main Centre में बंगाली माध्यम की सुबह की कक्षाएँ 2 जनवरी 2027 से शुरू होंगी। समय-सारणी और सीटों की जानकारी के लिए संपर्क करें।',
+    batchCta:'समय और जानकारी के लिए WhatsApp करें ↗',
+    gamesKicker:'खेल-खेल में सीखें',
+    gamesTitle:'अभ्यास को और रोचक बनाएँ।',
+    gamesIntro:'गणित, English, विज्ञान और सामान्य ज्ञान के छोटे interactive challenges आज़माएँ। Bengali या English चुनें और हर उत्तर की व्याख्या से सीखें।',
+    gamesMaths:'गणित चुनौती',gamesMathsCopy:'संख्याएँ, भिन्न और समस्या समाधान',
+    gamesEnglish:'English Quest',gamesEnglishCopy:'शब्दावली और Grammar अभ्यास',
+    gamesScience:'विज्ञान अन्वेषण',gamesScienceCopy:'रोज़मर्रा के विज्ञान को जानें',
+    gamesGeneral:'ज्ञान यात्रा',gamesGeneralCopy:'सामान्य ज्ञान और आसपास की दुनिया',
+    gamesAll:'सभी Games और Quizzes देखें ↗',
+    gamesPrivacy:'Account की ज़रूरत नहीं। Quiz के उत्तर और score इसी browser session में रहते हैं।',
+    methodTitle:'हमारा पढ़ाने का तरीका',
+    methodIntro:'लक्ष्य केवल अच्छे परिणाम नहीं, बल्कि जिज्ञासा, आत्मविश्वास और सीखने का आनंद भी है।',
+    routeTitle:'ECAT तक पहुँचने का रास्ता देखें',
+    routeIntro:'Danrpur Main Centre तक अनुमानित दूरी और समय देखने के लिए अपना स्कूल या landmark चुनें।',
+    contactDirectoryTitle:'सही संपर्क चुनें',
+    contactDirectoryIntro:'सामान्य जानकारी, कक्षाओं, बैच या शैक्षिक मार्गदर्शन के लिए संबंधित नंबर पर संपर्क करें।'
+  });
+
+  Object.assign(translations.bn,{
+    contactKicker:'ECAT · যোগাযোগ',
+    contactMainLabel:'প্রধান ফোন নম্বর',
+    contactMainTitle:'সাধারণ যোগাযোগ',
+    contactMainAction:'ECAT-এ ফোন করুন ↗',
+    contactCoachingLabel:'ক্লাস ও ব্যাচ সংক্রান্ত',
+    contactCoachingTitle:'কোচিং ও ভর্তি সংক্রান্ত',
+    contactCoachingAction:'Coaching WhatsApp করুন ↗',
+    contactMentorLabel:'কাউন্সেলিং ও মেন্টর গাইডেন্স',
+    contactMentorTitle:'হিরণ্ময় চট্টোপাধ্যায়',
+    contactMentorAction:'Counselling WhatsApp করুন ↗',
+    contactExtraLabel:'অতিরিক্ত ফোন নম্বর',
+    contactExtraTitle:'সরাসরি ফোনে যোগাযোগ',
+    contactExtraAction:'এই নম্বরে ফোন করুন ↗'
+  });
+  Object.assign(translations.en,{
+    contactKicker:'CONTACT ECAT',
+    contactMainLabel:'MAIN CALL LINE',
+    contactMainTitle:'General enquiries',
+    contactMainAction:'Call ECAT ↗',
+    contactCoachingLabel:'COACHING & BATCHES',
+    contactCoachingTitle:'Class and admission enquiries',
+    contactCoachingAction:'WhatsApp the coaching team ↗',
+    contactMentorLabel:'COUNSELLING & MENTOR GUIDANCE',
+    contactMentorTitle:'Hiranyamoy Chatterjee',
+    contactMentorAction:'WhatsApp for counselling ↗',
+    contactExtraLabel:'ADDITIONAL PHONE',
+    contactExtraTitle:'Direct phone contact',
+    contactExtraAction:'Call this number ↗'
+  });
+  Object.assign(translations.hi,{
+    contactKicker:'ECAT · संपर्क',
+    contactMainLabel:'मुख्य फोन नंबर',
+    contactMainTitle:'सामान्य जानकारी',
+    contactMainAction:'ECAT को कॉल करें ↗',
+    contactCoachingLabel:'कक्षाएँ और बैच',
+    contactCoachingTitle:'कोचिंग और प्रवेश संबंधी पूछताछ',
+    contactCoachingAction:'Coaching WhatsApp करें ↗',
+    contactMentorLabel:'काउंसलिंग और मेंटर मार्गदर्शन',
+    contactMentorTitle:'Hiranyamoy Chatterjee',
+    contactMentorAction:'Counselling WhatsApp करें ↗',
+    contactExtraLabel:'अतिरिक्त फोन नंबर',
+    contactExtraTitle:'सीधे फोन पर संपर्क',
+    contactExtraAction:'इस नंबर पर कॉल करें ↗'
+  });
+
+  Object.assign(translations.bn,{navPhotos:'ছবি'});
+  Object.assign(translations.en,{navPhotos:'Photos'});
+  Object.assign(translations.hi,{navPhotos:'तस्वीरें'});
+
   const heroTitleElement = document.querySelector('[data-i18n-html="heroTitle"]');
   const defaultHeroTitleNodes = heroTitleElement
     ? Array.from(heroTitleElement.childNodes).map((node) => node.cloneNode(true))
@@ -346,7 +472,7 @@
     }
     const key=answerKey(q),answer=answers[lang][key]||answers.en.unknown;
     addMessage(answer);
-    addMessage('ECAT works with a student-first, not-for-profit educational mission. Our aim is to be the best local coaching and guidance destination in Danrpur and Puinan. Fees are discussed only after counselling; students with genuine financial need may receive free educational support after assessment.');
+    // Keep each Mitra reply focused on the student's actual question.
     if(key==='unknown'||key==='contact')addHandoff();
     addSectionLink(key);
     if(key==='googlePhotos'){const box=document.createElement('div');box.className='mitra-handoff';addLink(box,'Open ECAT Google photos ↗','https://www.google.com/maps/search/?api=1&query=ECAT%20Danrpur%20Hooghly&query_place_id=ChIJ09U2y-SL-DkRdmEpDDVVNIk');helpLog?.append(box);}
