@@ -11,25 +11,25 @@
       { bn:"০.২৫-কে সাধারণ ভগ্নাংশে লিখলে কী হবে?", en:"What is 0.25 as a common fraction in its simplest form?", choices:[["১/২","1/2"],["১/৩","1/3"],["১/৪","1/4"],["১/৫","1/5"]], answer:2, explainBn:"০.২৫ = ২৫/১০০ = ১/৪।", explainEn:"0.25 = 25/100, which simplifies to 1/4." }
     ],
     english: [
-      { bn:"What is the plural of “child”?", en:"What is the plural of “child”?", choices:[["Childs","Childs"],["Children","Children"],["Childes","Childes"],["Childrens","Childrens"]], answer:1, explainBn:"“Child”-এর সঠিক plural হলো “children”।", explainEn:"The correct plural form of “child” is “children”." },
-      { bn:"“The bright star shines.” — এখানে adjective কোনটি?", en:"In “The bright star shines”, which word is the adjective?", choices:[["The","The"],["Bright","Bright"],["Star","Star"],["Shines","Shines"]], answer:1, explainBn:"“Bright” শব্দটি star-এর বৈশিষ্ট্য বোঝায়, তাই এটি adjective।", explainEn:"“Bright” describes the star, so it is the adjective." },
-      { bn:"Which word is closest in meaning to “rapid”?", en:"Which word is closest in meaning to “rapid”?", choices:[["Slow","Slow"],["Quick","Quick"],["Quiet","Quiet"],["Weak","Weak"]], answer:1, explainBn:"“Rapid” শব্দের অর্থ দ্রুত; “quick” তার কাছাকাছি অর্থের শব্দ।", explainEn:"“Rapid” means fast; “quick” is a close synonym." },
-      { bn:"Choose the grammatically correct sentence.", en:"Choose the grammatically correct sentence.", choices:[["She have finished her work.","She have finished her work."],["She has finished her work.","She has finished her work."],["She is finish her work.","She is finish her work."],["She finishing her work.","She finishing her work."]], answer:1, explainBn:"“She”-এর সঙ্গে present perfect tense-এ “has finished” ব্যবহার হয়।", explainEn:"Present perfect uses “has” with “she”: “She has finished her work.”" },
+      { bn:"“Child” শব্দটির plural কী?", en:"What is the plural of “child”?", choices:[["Childs","Childs"],["Children","Children"],["Childes","Childes"],["Childrens","Childrens"]], answer:1, explainBn:"“Child”-এর সঠিক plural হলো “children”।", explainEn:"The correct plural form of “child” is “children”." },
+      { bn:"“The bright star shines.” বাক্যে adjective কোনটি?", en:"In “The bright star shines”, which word is the adjective?", choices:[["The","The"],["Bright","Bright"],["Star","Star"],["Shines","Shines"]], answer:1, explainBn:"“Bright” শব্দটি star-এর বৈশিষ্ট্য বোঝায়, তাই এটি adjective।", explainEn:"“Bright” describes the star, so it is the adjective." },
+      { bn:"“Rapid” শব্দের কাছাকাছি অর্থের ইংরেজি শব্দ কোনটি?", en:"Which word is closest in meaning to “rapid”?", choices:[["Slow","Slow"],["Quick","Quick"],["Quiet","Quiet"],["Weak","Weak"]], answer:1, explainBn:"“Rapid” শব্দের অর্থ দ্রুত; “quick” তার কাছাকাছি অর্থের শব্দ।", explainEn:"“Rapid” means fast; “quick” is a close synonym." },
+      { bn:"ব্যাকরণ অনুযায়ী কোন ইংরেজি বাক্যটি সঠিক?", en:"Choose the grammatically correct sentence.", choices:[["She have finished her work.","She have finished her work."],["She has finished her work.","She has finished her work."],["She is finish her work.","She is finish her work."],["She finishing her work.","She finishing her work."]], answer:1, explainBn:"“She”-এর সঙ্গে present perfect tense-এ “has finished” ব্যবহার হয়।", explainEn:"Present perfect uses “has” with “she”: “She has finished her work.”" },
       { bn:"What is the opposite of “ancient”?", en:"What is the opposite of “ancient”?", choices:[["Historic","Historic"],["Modern","Modern"],["Old","Old"],["Early","Early"]], answer:1, explainBn:"“Ancient” অর্থ প্রাচীন; এর বিপরীত “modern”।", explainEn:"“Ancient” means very old; its opposite is “modern”." }
     ],
     science: [
-      { bn:"উদ্ভিদ সালোকসংশ্লেষের জন্য কোন শক্তি ব্যবহার করে?", en:"Which source of energy do plants use for photosynthesis?", choices:[["চাঁদের আলো / Moonlight","Moonlight"],["সূর্যের আলো / Sunlight","Sunlight"],["শব্দ / Sound","Sound"],["বাতাস / Wind","Wind"]], answer:1, explainBn:"উদ্ভিদ সূর্যের আলোর শক্তি ব্যবহার করে খাদ্য তৈরি করে।", explainEn:"Plants use energy from sunlight to make food during photosynthesis." },
+      { bn:"উদ্ভিদ সালোকসংশ্লেষের জন্য কোন শক্তি ব্যবহার করে?", en:"Which source of energy do plants use for photosynthesis?", choices:[["চাঁদের আলো","Moonlight"],["সূর্যের আলো","Sunlight"],["শব্দ","Sound"],["বাতাস","Wind"]], answer:1, explainBn:"উদ্ভিদ সূর্যের আলোর শক্তি ব্যবহার করে খাদ্য তৈরি করে।", explainEn:"Plants use energy from sunlight to make food during photosynthesis." },
       { bn:"সমুদ্রপৃষ্ঠে বিশুদ্ধ জল প্রায় কত ডিগ্রি সেলসিয়াসে ফুটে?", en:"At sea level, at about what temperature does pure water boil?", choices:[["০°C","0°C"],["৫০°C","50°C"],["১০০°C","100°C"],["১৫০°C","150°C"]], answer:2, explainBn:"স্বাভাবিক বায়ুচাপে বিশুদ্ধ জল প্রায় ১০০°C তাপমাত্রায় ফোটে।", explainEn:"At standard atmospheric pressure, pure water boils at about 100°C." },
-      { bn:"বল-এর SI একক কী?", en:"What is the SI unit of force?", choices:[["জুল / Joule","Joule"],["নিউটন / Newton","Newton"],["ওয়াট / Watt","Watt"],["পাস্কাল / Pascal","Pascal"]], answer:1, explainBn:"বল-এর SI একক নিউটন (N)।", explainEn:"The SI unit of force is the newton (N)." },
-      { bn:"মানবদেহে হৃদপিণ্ডের প্রধান কাজ কী?", en:"What is the main function of the human heart?", choices:[["খাদ্য হজম করা / Digest food","Digest food"],["রক্ত পাম্প করা / Pump blood","Pump blood"],["হাড় তৈরি করা / Build bones","Build bones"],["বাতাস ছেঁকে নেওয়া / Filter air","Filter air"]], answer:1, explainBn:"হৃদপিণ্ড সারা শরীরে রক্ত পাম্প করে।", explainEn:"The heart pumps blood around the body." },
-      { bn:"পৃথিবীর আবর্তনের ফলে কী ঘটে?", en:"What is mainly caused by the Earth's rotation?", choices:[["ঋতু পরিবর্তন / Seasons","Seasons"],["দিন ও রাত / Day and night","Day and night"],["জোয়ার-ভাটা / Tides","Tides"],["গ্রহণ / Eclipses","Eclipses"]], answer:1, explainBn:"নিজ অক্ষের উপর পৃথিবীর আবর্তনের ফলে দিন ও রাত হয়।", explainEn:"The Earth's rotation on its axis causes day and night." }
+      { bn:"বল-এর SI একক কী?", en:"What is the SI unit of force?", choices:[["জুল","Joule"],["নিউটন","Newton"],["ওয়াট","Watt"],["পাস্কাল","Pascal"]], answer:1, explainBn:"বল-এর SI একক নিউটন (N)।", explainEn:"The SI unit of force is the newton (N)." },
+      { bn:"মানবদেহে হৃদপিণ্ডের প্রধান কাজ কী?", en:"What is the main function of the human heart?", choices:[["খাদ্য হজম করা","Digest food"],["রক্ত পাম্প করা","Pump blood"],["হাড় তৈরি করা","Build bones"],["বাতাস ছেঁকে নেওয়া","Filter air"]], answer:1, explainBn:"হৃদপিণ্ড সারা শরীরে রক্ত পাম্প করে।", explainEn:"The heart pumps blood around the body." },
+      { bn:"পৃথিবীর আবর্তনের ফলে কী ঘটে?", en:"What is mainly caused by the Earth's rotation?", choices:[["ঋতু পরিবর্তন","Seasons"],["দিন ও রাত","Day and night"],["জোয়ার-ভাটা","Tides"],["গ্রহণ","Eclipses"]], answer:1, explainBn:"নিজ অক্ষের উপর পৃথিবীর আবর্তনের ফলে দিন ও রাত হয়।", explainEn:"The Earth's rotation on its axis causes day and night." }
     ],
     general: [
-      { bn:"পশ্চিমবঙ্গের রাজধানী কোনটি?", en:"What is the capital of West Bengal?", choices:[["দুর্গাপুর / Durgapur","Durgapur"],["শিলিগুড়ি / Siliguri","Siliguri"],["কলকাতা / Kolkata","Kolkata"],["হাওড়া / Howrah","Howrah"]], answer:2, explainBn:"কলকাতা পশ্চিমবঙ্গের রাজধানী।", explainEn:"Kolkata is the capital of West Bengal." },
-      { bn:"ভারতের সংবিধান কবে কার্যকর হয়?", en:"When did the Constitution of India come into effect?", choices:[["১৫ আগস্ট ১৯৪৭ / 15 August 1947","15 August 1947"],["২৬ জানুয়ারি ১৯৫০ / 26 January 1950","26 January 1950"],["২৬ নভেম্বর ১৯৪৯ / 26 November 1949","26 November 1949"],["২ অক্টোবর ১৯৫০ / 2 October 1950","2 October 1950"]], answer:1, explainBn:"ভারতের সংবিধান ২৬ জানুয়ারি ১৯৫০ তারিখে কার্যকর হয়।", explainEn:"The Constitution of India came into effect on 26 January 1950." },
-      { bn:"ভারতের জাতীয় জলজ প্রাণী কোনটি?", en:"What is India's national aquatic animal?", choices:[["নীল তিমি / Blue whale","Blue whale"],["গঙ্গার ডলফিন / Ganges river dolphin","Ganges river dolphin"],["কচ্ছপ / Turtle","Turtle"],["হাঙর / Shark","Shark"]], answer:1, explainBn:"গঙ্গার ডলফিন ভারতের জাতীয় জলজ প্রাণী।", explainEn:"The Ganges river dolphin is India's national aquatic animal." },
-      { bn:"সৌরজগতের বৃহত্তম গ্রহ কোনটি?", en:"Which is the largest planet in our Solar System?", choices:[["পৃথিবী / Earth","Earth"],["শনি / Saturn","Saturn"],["বৃহস্পতি / Jupiter","Jupiter"],["মঙ্গল / Mars","Mars"]], answer:2, explainBn:"বৃহস্পতি (Jupiter) সৌরজগতের বৃহত্তম গ্রহ।", explainEn:"Jupiter is the largest planet in the Solar System." },
-      { bn:"ভারতের জাতীয় পাখি কোনটি?", en:"What is India's national bird?", choices:[["ময়ূর / Peacock","Peacock"],["ঈগল / Eagle","Eagle"],["টিয়া / Parrot","Parrot"],["রাজহাঁস / Swan","Swan"]], answer:0, explainBn:"ভারতের জাতীয় পাখি ভারতীয় ময়ূর।", explainEn:"India's national bird is the Indian peacock." }
+      { bn:"পশ্চিমবঙ্গের রাজধানী কোনটি?", en:"What is the capital of West Bengal?", choices:[["দুর্গাপুর","Durgapur"],["শিলিগুড়ি","Siliguri"],["কলকাতা","Kolkata"],["হাওড়া","Howrah"]], answer:2, explainBn:"কলকাতা পশ্চিমবঙ্গের রাজধানী।", explainEn:"Kolkata is the capital of West Bengal." },
+      { bn:"ভারতের সংবিধান কবে কার্যকর হয়?", en:"When did the Constitution of India come into effect?", choices:[["১৫ আগস্ট ১৯৪৭","15 August 1947"],["২৬ জানুয়ারি ১৯৫০","26 January 1950"],["২৬ নভেম্বর ১৯৪৯","26 November 1949"],["২ অক্টোবর ১৯৫০","2 October 1950"]], answer:1, explainBn:"ভারতের সংবিধান ২৬ জানুয়ারি ১৯৫০ তারিখে কার্যকর হয়।", explainEn:"The Constitution of India came into effect on 26 January 1950." },
+      { bn:"ভারতের জাতীয় জলজ প্রাণী কোনটি?", en:"What is India's national aquatic animal?", choices:[["নীল তিমি","Blue whale"],["গঙ্গার ডলফিন","Ganges river dolphin"],["কচ্ছপ","Turtle"],["হাঙর","Shark"]], answer:1, explainBn:"গঙ্গার ডলফিন ভারতের জাতীয় জলজ প্রাণী।", explainEn:"The Ganges river dolphin is India's national aquatic animal." },
+      { bn:"সৌরজগতের বৃহত্তম গ্রহ কোনটি?", en:"Which is the largest planet in our Solar System?", choices:[["পৃথিবী","Earth"],["শনি","Saturn"],["বৃহস্পতি","Jupiter"],["মঙ্গল","Mars"]], answer:2, explainBn:"বৃহস্পতি (Jupiter) সৌরজগতের বৃহত্তম গ্রহ।", explainEn:"Jupiter is the largest planet in the Solar System." },
+      { bn:"ভারতের জাতীয় পাখি কোনটি?", en:"What is India's national bird?", choices:[["ময়ূর","Peacock"],["ঈগল","Eagle"],["টিয়া","Parrot"],["রাজহাঁস","Swan"]], answer:0, explainBn:"ভারতের জাতীয় পাখি ভারতীয় ময়ূর।", explainEn:"India's national bird is the Indian peacock." }
     ]
   };
 
@@ -71,6 +71,7 @@
   let questionIndex = 0;
   let score = 0;
   let answered = false;
+  let selectedAnswer = null;
 
   const copy = () => ui[language] || ui.bi;
   const display = (item) => language === "en" ? item.en : language === "bn" ? item.bn : item.bn + " / " + item.en;
@@ -84,24 +85,23 @@
   function updateCounters() {
     const total = questionBank[activeTopic].length;
     const c = copy();
+    const completed = questionIndex + (answered ? 1 : 0);
     counter.textContent = c.question + " " + Math.min(questionIndex + 1, total) + " " + c.of + " " + total;
     scoreCounter.textContent = c.score + ": " + score;
-    progress.setAttribute("aria-valuenow", String(questionIndex));
-    progressFill.style.width = (questionIndex / total * 100) + "%";
+    progress.setAttribute("aria-valuenow", String(completed));
+    progressFill.style.width = (completed / total * 100) + "%";
   }
 
-  function selectAnswer(choiceIndex, button) {
-    if (answered) return;
-    answered = true;
+  function paintAnsweredState() {
     const question = questionBank[activeTopic][questionIndex];
-    const correct = choiceIndex === question.answer;
-    if (correct) score += 1;
-    [...options.querySelectorAll("button")].forEach((option, index) => {
+    const correct = selectedAnswer === question.answer;
+    const buttons = [...options.querySelectorAll("button")];
+    buttons.forEach((option, index) => {
       option.disabled = true;
       if (index === question.answer) option.classList.add("is-correct");
-      else if (index === choiceIndex) option.classList.add("is-wrong");
+      else if (index === selectedAnswer) option.classList.add("is-wrong");
     });
-    button.setAttribute("aria-pressed", "true");
+    buttons[selectedAnswer]?.setAttribute("aria-pressed", "true");
     feedback.hidden = false;
     feedback.classList.toggle("is-incorrect", !correct);
     feedbackTitle.textContent = correct ? copy().correct : copy().incorrect;
@@ -115,6 +115,14 @@
       ? (language === "bn" ? "ফলাফল দেখুন" : language === "en" ? "See results" : "ফলাফল দেখুন · See results")
       : copy().next;
     updateCounters();
+  }
+
+  function selectAnswer(choiceIndex) {
+    if (answered) return;
+    answered = true;
+    selectedAnswer = choiceIndex;
+    if (choiceIndex === questionBank[activeTopic][questionIndex].answer) score += 1;
+    paintAnsweredState();
   }
 
   function renderQuestion() {
@@ -131,16 +139,17 @@
       const button = document.createElement("button");
       button.type = "button";
       button.className = "quiz-option";
-      button.append(document.createElement("span"));
-      button.firstElementChild.className = "quiz-option-index";
-      button.firstElementChild.textContent = String.fromCharCode(65 + index);
+      const indexBadge = document.createElement("span");
+      indexBadge.className = "quiz-option-index";
+      indexBadge.textContent = String.fromCharCode(65 + index);
       const text = document.createElement("span");
-      text.textContent = language === "en" ? choice[1] : language === "bn" ? choice[0] : choice[0] + " · " + choice[1];
-      button.append(text);
-      button.addEventListener("click", () => selectAnswer(index, button));
+      text.textContent = language === "en" ? choice[1] : language === "bn" ? choice[0] : choice[0] === choice[1] ? choice[0] : choice[0] + " · " + choice[1];
+      button.append(indexBadge, text);
+      button.addEventListener("click", () => selectAnswer(index));
       options.append(button);
     });
     answered = false;
+    selectedAnswer = null;
     feedback.hidden = true;
     feedback.classList.remove("is-incorrect");
     nextButton.disabled = true;
@@ -199,11 +208,19 @@
   });
 
   languageButtons.forEach((button) => button.addEventListener("click", () => {
+    const wasAnswered = answered;
+    const savedAnswer = selectedAnswer;
     language = button.dataset.quizLanguage || "bi";
     updateLanguageButtons();
     if (activeTopic && !panel.hidden) {
-      if (result.hidden) renderQuestion();
-      else finishRound();
+      if (result.hidden) {
+        renderQuestion();
+        if (wasAnswered && savedAnswer !== null) {
+          answered = true;
+          selectedAnswer = savedAnswer;
+          paintAnsweredState();
+        }
+      } else finishRound();
     }
   }));
 
