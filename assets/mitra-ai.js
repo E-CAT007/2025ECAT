@@ -15,16 +15,19 @@
   const status = byId("helpStatus");
   if (!form || !input || !log) return;
 
-  window.ECAT_MITRA_AI_ENABLED = Boolean(MITRA_API_ENDPOINT);
-  const mitraTitle = MITRA_API_ENDPOINT ? "Mitra · AI Study Tutor" : "Mitra · Student Learning Assistant";
+  const MITRA_READY = Boolean(MITRA_API_ENDPOINT && TURNSTILE_SITE_KEY);
+  window.ECAT_MITRA_AI_ENABLED = MITRA_READY;
+  const mitraTitle = MITRA_READY ? "Mitra · AI Study Tutor" : "Mitra · Student Learning Assistant";
   const launchTitle = document.querySelector("#ab .mitra-launch-copy strong");
   const panelTitle = document.querySelector("#chat .mitra-heading strong");
   if (launchTitle) launchTitle.textContent = mitraTitle;
   if (panelTitle) panelTitle.textContent = mitraTitle;
 
-  if (!MITRA_API_ENDPOINT) {
-    if (status) status.textContent = "ECAT Quick Help is ready. AI Search Tutor activation requires the one-time private setup in MITRA_SETUP.md.";
-    return; // Preserve the existing FAQ assistant until the secure backend is configured.
+  if (!MITRA_READY) {
+    if (status) status.textContent = !MITRA_API_ENDPOINT
+      ? "ECAT Quick Help is ready. Connect the secure AI Worker to activate live academic search."
+      : "The AI endpoint is set, but the Turnstile security site key is still missing. ECAT Quick Help remains available.";
+    return; // Preserve the local FAQ until both the secure Worker and challenge site key are configured.
   }
 
   let busy = false;
