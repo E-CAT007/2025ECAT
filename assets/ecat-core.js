@@ -289,6 +289,52 @@
     contactDirectoryIntro:'सामान्य जानकारी, कक्षाओं, बैच या शैक्षिक मार्गदर्शन के लिए संबंधित नंबर पर संपर्क करें।'
   });
 
+  Object.assign(translations.bn,{
+    contactKicker:'ECAT · যোগাযোগ',
+    contactMainLabel:'প্রধান ফোন নম্বর',
+    contactMainTitle:'সাধারণ যোগাযোগ',
+    contactMainAction:'ECAT-এ ফোন করুন ↗',
+    contactCoachingLabel:'ক্লাস ও ব্যাচ সংক্রান্ত',
+    contactCoachingTitle:'কোচিং ও ভর্তি সংক্রান্ত',
+    contactCoachingAction:'Coaching WhatsApp করুন ↗',
+    contactMentorLabel:'কাউন্সেলিং ও মেন্টর গাইডেন্স',
+    contactMentorTitle:'হিরণ্ময় চট্টোপাধ্যায়',
+    contactMentorAction:'Counselling WhatsApp করুন ↗',
+    contactExtraLabel:'অতিরিক্ত ফোন নম্বর',
+    contactExtraTitle:'সরাসরি ফোনে যোগাযোগ',
+    contactExtraAction:'এই নম্বরে ফোন করুন ↗'
+  });
+  Object.assign(translations.en,{
+    contactKicker:'CONTACT ECAT',
+    contactMainLabel:'MAIN CALL LINE',
+    contactMainTitle:'General enquiries',
+    contactMainAction:'Call ECAT ↗',
+    contactCoachingLabel:'COACHING & BATCHES',
+    contactCoachingTitle:'Class and admission enquiries',
+    contactCoachingAction:'WhatsApp the coaching team ↗',
+    contactMentorLabel:'COUNSELLING & MENTOR GUIDANCE',
+    contactMentorTitle:'Hiranyamoy Chatterjee',
+    contactMentorAction:'WhatsApp for counselling ↗',
+    contactExtraLabel:'ADDITIONAL PHONE',
+    contactExtraTitle:'Direct phone contact',
+    contactExtraAction:'Call this number ↗'
+  });
+  Object.assign(translations.hi,{
+    contactKicker:'ECAT · संपर्क',
+    contactMainLabel:'मुख्य फोन नंबर',
+    contactMainTitle:'सामान्य जानकारी',
+    contactMainAction:'ECAT को कॉल करें ↗',
+    contactCoachingLabel:'कक्षाएँ और बैच',
+    contactCoachingTitle:'कोचिंग और प्रवेश संबंधी पूछताछ',
+    contactCoachingAction:'Coaching WhatsApp करें ↗',
+    contactMentorLabel:'काउंसलिंग और मेंटर मार्गदर्शन',
+    contactMentorTitle:'Hiranyamoy Chatterjee',
+    contactMentorAction:'Counselling WhatsApp करें ↗',
+    contactExtraLabel:'अतिरिक्त फोन नंबर',
+    contactExtraTitle:'सीधे फोन पर संपर्क',
+    contactExtraAction:'इस नंबर पर कॉल करें ↗'
+  });
+
   const heroTitleElement = document.querySelector('[data-i18n-html="heroTitle"]');
   const defaultHeroTitleNodes = heroTitleElement
     ? Array.from(heroTitleElement.childNodes).map((node) => node.cloneNode(true))
