@@ -815,6 +815,68 @@ nav.top a{transition:color .2s,transform .2s}nav.top a:hover{color:#ffd36b;trans
 .mitra-pending{opacity:.8;font-style:italic}
 @media(max-width:430px){.mitra-context-row{gap:5px;padding:7px 8px}.mitra-context-row label{font-size:.62rem}.mitra-context-row select{font-size:.65rem;padding:6px 4px}}
 </style>
+
+<style id="ecat-enquiry-contrast-polish">
+/* Accessible, high-contrast treatment for the learning-stage heading and admission form. */
+#classes>h2{
+  color:#101b43!important;
+  background:linear-gradient(100deg,#101b43 0%,#3d43a8 58%,#087b91 100%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  font-weight:800;letter-spacing:-.025em;text-wrap:balance;
+  margin-bottom:24px;position:relative;padding-bottom:14px
+}
+#classes>h2:after{
+  content:"";display:block;width:clamp(76px,12vw,132px);height:5px;
+  margin-top:12px;border-radius:99px;background:linear-gradient(90deg,#f4b82e,#6559df,#38c8d9)
+}
+#enquiry{isolation:isolate}
+#enquiry h2{
+  color:#101b43!important;-webkit-text-fill-color:#101b43;
+  font-size:clamp(2rem,5vw,3rem);line-height:1.15;
+  text-wrap:balance;margin-bottom:12px
+}
+#enquiry form{
+  color:#172448!important;background:#fff!important;opacity:1;
+  border:1px solid #d7deef!important;
+  box-shadow:0 22px 65px #14204c18,0 3px 12px #14204c08!important;
+  backdrop-filter:none!important
+}
+#enquiry label{
+  display:block!important;color:#172448!important;
+  font-size:1.04rem;font-weight:800;line-height:1.4;
+  margin:18px 0 7px;letter-spacing:.005em
+}
+#enquiry label[for="c"]{color:#283b91!important}
+#enquiry input,#enquiry select,#enquiry textarea{
+  display:block;width:100%;min-height:54px;
+  color:#172448!important;background:#fff!important;
+  -webkit-text-fill-color:#172448;
+  border:1.5px solid #aebbd5!important;border-radius:14px;
+  font:600 1rem/1.45 'Hind Siliguri',sans-serif!important;
+  padding:13px 15px;box-shadow:0 3px 12px #14204c0b!important;
+  opacity:1;text-shadow:none
+}
+#enquiry select{color-scheme:light;cursor:pointer}
+#enquiry select option{color:#172448!important;background:#fff!important;font-weight:600}
+#enquiry input::placeholder,#enquiry textarea::placeholder{color:#64718c!important;opacity:1}
+#enquiry input:focus-visible,#enquiry select:focus-visible,#enquiry textarea:focus-visible{
+  outline:3px solid #6559df!important;outline-offset:2px;
+  border-color:#5146c7!important;box-shadow:0 0 0 4px #6559df20!important
+}
+#enquiry .form-note{color:#465574!important;font-size:.94rem;line-height:1.65;font-weight:600}
+#enquiry .form-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+#enquiry .form-actions .btn{min-height:50px;flex:1 1 190px;justify-content:center}
+#enquiry #s{color:#173b75!important;font-weight:700}
+@media(max-width:600px){
+  #enquiry form{padding:20px 16px!important;border-radius:20px!important}
+  #enquiry label{font-size:1rem;margin-top:16px}
+  #enquiry input,#enquiry select,#enquiry textarea{font-size:16px!important;min-height:52px}
+  #enquiry .form-actions{gap:8px}
+  #enquiry .form-actions .btn{flex-basis:100%;width:100%}
+}
+@media(prefers-reduced-motion:reduce){#classes>h2:after{transition:none}}
+</style>
+
 </head>
 <body><a class="skip-link" href="#classes">Skip to main content</a><div aria-hidden="true" class="page-progress" id="pageProgress"></div>
 <nav aria-label="Sections" class="top desk"><a href="#classes" data-i18n="navClasses">Classes</a><a href="#showcase" data-i18n="navHighlights">Highlights</a><a href="#method" data-i18n="navMethod">Method</a><a href="#route" data-i18n="navRoute">Route</a><a href="#learning-points" data-i18n="navCentres">Centres</a><a href="#guidance" data-i18n="navGuidance">Guidance</a><a href="#enquiry" data-i18n="navAdmission">Admission</a><a href="#connect" data-i18n="navConnect">Connect</a><a href="https://www.youtube.com/@ecatforu" rel="noopener noreferrer" target="_blank">YouTube ↗</a><a href="tel:+917003818850">Call 7003818850</a></nav>
@@ -1099,7 +1161,7 @@ nav.top a{transition:color .2s,transform .2s}nav.top a:hover{color:#ffd36b;trans
 <h2 data-i18n="enquiryTitle">Ask about admission</h2>
 <form id="f">
 <label for="n" data-i18n="studentName">Student’s name</label><input id="n" required=""/>
-<label for="c" data-i18n="classCourse">Class or course</label><select id="c"><option>Play Group to UKG</option><option>Classes I to VIII</option><option>Classes IX and X</option><option>Classes XI and XII</option><option>Entrance preparation</option><option>Online batch</option></select>
+<label for="c" data-i18n="classCourse">Class or course</label><select id="c" required><option value="" disabled selected>Choose a class or course…</option><option>Play Group to UKG</option><option>Classes I to VIII</option><option>Classes IX and X</option><option>Classes XI and XII</option><option>Entrance preparation</option><option>Online batch</option></select>
 <label for="learningPoint" data-i18n="learningPointLabel">Preferred learning point</label><select id="learningPoint"><option value="Danrpur main centre">Danrpur · Main Centre</option><option value="Puinan special point, Babnan More">Puinan · Babnan More</option><option value="Need guidance">Need guidance</option></select>
 <label for="contactChoice" data-i18n="contactChoiceLabel">WhatsApp contact</label><select id="contactChoice"><option value="coaching">Coaching enquiries · 8101375578</option><option value="counselling">Counselling &amp; mentor guidance · Hiranyamoy Chatterjee · 8900032981</option></select>
 <label for="m" data-i18n="yourQuestion">Your question</label><textarea id="m" rows="3" placeholder="Write your question here…"></textarea>
