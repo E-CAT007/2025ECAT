@@ -36,15 +36,15 @@ The Worker deliberately fails closed if the rate-limiter binding or Turnstile se
 3. Choose Managed or Invisible mode.
 4. Use the action `mitra-chat`; the website and Worker both verify this action.
 5. Copy the **site key** into `TURNSTILE_SITE_KEY` in `assets/mitra-ai.js`. The site key is public and may appear in JavaScript.
-6. Add the **secret key** in Worker → Settings → Variables and Secrets as a Secret named `TURNSTILE_SECRET_KEY`.
+6. Add the **secret key** in Cloudflare as a Worker Secret, not a plain variable. In the `mitra-worker` folder run `wrangler secret put TURNSTILE_SECRET_KEY` and paste the secret only into the terminal prompt.
 7. Never put the Turnstile secret in GitHub or public HTML.
 
 ## Step 3 — Create a free Tavily search key
 
 1. Open https://tavily.com/ and create an account.
 2. Choose the free Researcher plan and create an API key.
-3. In Cloudflare Worker settings, add a Secret named `TAVILY_API_KEY`.
-4. Paste the Tavily key into the Cloudflare Secret only.
+3. In the `mitra-worker` folder run `wrangler secret put TAVILY_API_KEY`.
+4. Paste the Tavily key only into the terminal prompt. Wrangler stores it as a Cloudflare Worker Secret.
 5. Keep pay-as-you-go disabled if you need to stay within the free allowance.
 
 The Worker uses Tavily basic search, asks for up to five results, and displays clickable source links. When no sources are returned, Mitra must say live search was unavailable instead of inventing citations.
@@ -93,7 +93,7 @@ Do not share API secrets in this chat, GitHub, screenshots or public files.
 - CORS and Origin checks are not user authentication. Turnstile, rate limits, request-size limits and secret storage reduce abuse but do not make an internet service invulnerable.
 - The Worker stores no conversation database by default. Requests are processed by Cloudflare Workers AI and Tavily to generate answers; do not invite students to submit sensitive information.
 - Quota exhaustion should show a polite temporary-unavailable message, not trigger a paid upgrade.
-- Cloudflare rate limiting may be approximate across data-centre locations. Add dashboard WAF/rate limits if traffic becomes abusive.
+- Cloudflare native rate limiting is approximate and per Cloudflare location. It uses the request IP, so many students sharing one Wi-Fi network share one allowance. The current allowance is 120 per minute; monitor 429 responses and adjust it if a genuine class is affected. Cloudflare notes that IP-based keys can affect users behind shared networks.
 - The public site key may be visible; the Turnstile secret and Tavily API key must remain in Worker Secrets.
 
 ## Provider references
