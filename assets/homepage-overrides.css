@@ -34,3 +34,12 @@
 @media(max-width:850px){.ecat-vector-art-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ecat-vector-card:last-child{grid-column:1/-1;justify-self:center;width:min(100%,620px)}.ecat-vector-frame img{height:clamp(230px,32vw,290px)}}
 @media(max-width:620px){.ecat-vector-art-grid{grid-template-columns:1fr;gap:16px}.ecat-vector-card:last-child{grid-column:auto;width:100%}.ecat-vector-frame{padding:10px}.ecat-vector-frame img{height:clamp(220px,62vw,320px)}.ecat-vector-card figcaption{min-height:0;padding:16px 18px 18px}}
 @media(prefers-reduced-motion:reduce){.ecat-vector-frame img{transition:none}.ecat-vector-card:hover .ecat-vector-frame img{transform:none}}
+
+
+/* Learning gallery: explain the route and give each illustration one useful next action. */
+.gallery-how-to{margin:14px 0 0;padding:12px 14px;border-left:3px solid #5268c6;border-radius:0 10px 10px 0;background:#edf2ff;color:#35476c;font-size:.9rem;line-height:1.65}
+.ecat-vector-card figcaption{gap:9px}
+.gallery-card-action{display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;min-height:40px;margin-top:5px;padding:9px 13px;border:1px solid #cbd7ef;border-radius:10px;background:#f4f7ff;color:#23458e;font-size:.82rem;font-weight:850;line-height:1.4;text-decoration:none;transition:background .18s ease,border-color .18s ease,transform .18s ease}
+.gallery-card-action:hover{transform:translateY(-2px);border-color:#9aadd8;background:#eaf0ff}
+.gallery-card-action:focus-visible{outline:3px solid #d6a637;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.gallery-card-action{transition:none}.gallery-card-action:hover{transform:none}}
