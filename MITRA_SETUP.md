@@ -23,7 +23,7 @@ This upgrade preserves the ECAT website and adds a secure AI tutor for WBBSE, WB
    - Value: `https://e-cat007.github.io`
 6. Configure the native Rate Limiting binding shown in `mitra-worker/wrangler.toml`:
    - Binding: `MITRA_RATE_LIMITER`
-   - Limit: 20 requests
+   - Limit: 120 requests
    - Period: 60 seconds
 7. Deploy the Worker.
 
