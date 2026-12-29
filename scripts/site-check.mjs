@@ -115,7 +115,7 @@ const showcaseSlides = [...showcaseMarkup.matchAll(/<article[^>]*class="ad-slide
 if (showcaseSlides.length !== 9 || new Set(showcaseSlides).size !== 9 || !showcaseSlides.every((value,index)=>value===index)) fail("Explore ECAT showcase must contain nine slides in sequential order");
 else pass("Explore ECAT showcase contains nine sequential slides, including the Prep Arcade");
 const showcaseController = read("assets/ecat-core.js");
-if (!showcaseController.includes("const delay=5000") || !showcaseController.includes("setInterval(()=>showSlide(current+1),delay)") || showcaseController.includes("carousel.addEventListener('mouseenter',stop)")) fail("Explore ECAT showcase must auto-advance every 6.5 seconds and must not freeze on pointer hover");
+if (!showcaseController.includes("const delay=5000") || !showcaseController.includes("setInterval(()=>showSlide(current+1),delay)") || showcaseController.includes("carousel.addEventListener('mouseenter',stop)")) fail("Explore ECAT showcase must auto-advance every 5 seconds and must not freeze on pointer hover");
 else pass("Explore ECAT showcase automatically advances every 5 seconds without freezing on pointer hover");
 if (!showcaseMarkup.includes('href="learning-games.html?topic=mixed"') || !showcaseMarkup.includes('class="ad-slide games-feature"')) fail("Explore ECAT carousel must link to the Prep Arcade mixed challenge");
 else pass("Explore ECAT carousel includes a direct Prep Arcade feature");
