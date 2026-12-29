@@ -98,7 +98,7 @@
     ]
   };
 
-  const state={language:"bi",topic:null,questions:[],index:0,score:0,answered:false};
+  const state={language:"bi",topic:null,questions:[],index:0,score:0,answered:false,selectedAnswer:null};
   const uiKey=(key)=>copy[state.language]?.[key]||copy.en[key]||key;
   const fill=(template,values)=>String(template).replace(/\{(\w+)\}/g,(_,key)=>String(values[key]??""));
   function setLanguage(language){
@@ -113,7 +113,10 @@
     document.querySelectorAll("[data-game-language]").forEach((button)=>{
       button.setAttribute("aria-pressed",String(button.dataset.gameLanguage===language));
     });
-    if(state.topic!==null)renderQuestion();
+    if(state.topic!==null&&!byId("subhaRound").hidden){
+      if(!byId("roundResult").hidden)renderResult();
+      else renderQuestion();
+    }
     if(!byId("subhaRound").hidden&&byId("roundResult").hidden)updateCounters();
   }
 
@@ -122,7 +125,8 @@
     byId("questionCounter").textContent=fill(uiKey("questionCounter"),{current:state.index+1,total});
     byId("scoreCounter").textContent=fill(uiKey("scoreCounter"),{score:state.score});
     byId("roundProgress").setAttribute("aria-valuenow",String(state.index+(state.answered?1:0)));
-    const progressPercent=((state.index+(state.answered?1:0))/total*100);\n    byId("roundProgressFill").className="subha-progress-fill progress-"+progressPercent;
+    const progressPercent=((state.index+(state.answered?1:0))/total*100);
+    byId("roundProgressFill").className="subha-progress-fill progress-"+progressPercent;
   }
 
   function optionText(option){
@@ -163,14 +167,14 @@
     byId("nextQuestion").disabled=true;
     byId("nextQuestion").textContent=state.index===state.questions.length-1?uiKey("seeResult"):uiKey("nextQuestion");
     updateCounters();
+    if(state.answered)restoreAnsweredState();
   }
 
-  function chooseAnswer(selected){
-    if(state.answered)return;
-    state.answered=true;
+  function restoreAnsweredState(){
     const question=state.questions[state.index];
+    if(!question||state.selectedAnswer===null)return;
+    const selected=state.selectedAnswer;
     const correct=selected===question.answer;
-    if(correct)state.score++;
     [...byId("answerOptions").querySelectorAll("button")].forEach((button)=>{
       const answer=Number(button.dataset.answer);
       button.disabled=true;
@@ -182,7 +186,23 @@
     byId("explanationEn").textContent=question.whyEn;
     byId("answerFeedback").hidden=false;
     byId("nextQuestion").disabled=false;
+  }
+
+  function chooseAnswer(selected){
+    if(state.answered)return;
+    state.answered=true;
+    state.selectedAnswer=selected;
+    const question=state.questions[state.index];
+    if(selected===question.answer)state.score++;
+    restoreAnsweredState();
     updateCounters();
+  }
+
+  function renderResult(){
+    byId("resultTitle").textContent=state.score===state.questions.length?uiKey("resultHigh"):uiKey("resultTitle");
+    const template=state.score>=3?uiKey("resultMessage"):uiKey("resultTry");
+    byId("resultMessage").textContent=fill(template,{score:state.score});
+    byId("resultScore").textContent=state.score+" / "+state.questions.length;
   }
 
   function finishRound(){
@@ -194,10 +214,7 @@
     byId("scoreCounter").textContent=fill(uiKey("scoreCounter"),{score:state.score});
     byId("nextQuestion").disabled=true;
     byId("roundResult").hidden=false;
-    byId("resultTitle").textContent=state.score===state.questions.length?uiKey("resultHigh"):uiKey("resultTitle");
-    const template=state.score>=3?uiKey("resultMessage"):uiKey("resultTry");
-    byId("resultMessage").textContent=fill(template,{score:state.score});
-    byId("resultScore").textContent=state.score+" / "+state.questions.length;
+    renderResult();
     byId("playAgain").focus();
   }
 
@@ -208,6 +225,7 @@
     state.index=0;
     state.score=0;
     state.answered=false;
+    state.selectedAnswer=null;
     document.querySelectorAll("[data-subha-topic]").forEach((button)=>{
       const active=button.dataset.subhaTopic===topic;
       button.setAttribute("aria-pressed",String(active));
