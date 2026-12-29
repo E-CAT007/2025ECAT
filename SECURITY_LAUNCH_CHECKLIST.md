@@ -42,12 +42,13 @@ Do not change hosting or DNS without preserving the official current address. A 
 1. Open Google Search Console: https://search.google.com/search-console
 2. Add URL-prefix property `https://e-cat007.github.io/2025ECAT/`.
 3. Verify ownership using the HTML meta tag method. Add the exact verification token Search Console provides; do not invent one.
-4. Submit `https://e-cat007.github.io/2025ECAT/sitemap.xml`.
+4. Submit `https://e-cat007.github.io/2025ECAT/sitemap.xml` directly in Search Console.
 5. Use URL Inspection and request indexing for the homepage, About ECAT, Boards & Classes and ECAT Centres pages.
 6. Add the same property to Bing Webmaster Tools: https://www.bing.com/webmasters/. Import from verified Search Console if offered, then submit the sitemap.
 7. Keep the Google Business Profile accurate: exact organisation name, centre details, current phone numbers, hours, photos and genuine reviews. Do not buy reviews or offer incentives.
 8. Check indexing and search terms monthly. Search engines do not guarantee indexing, ranking or a first-page position.
 
+**Important GitHub Pages detail:** This is a project site under `/2025ECAT/`. Google reads `robots.txt` only from the host root (`https://e-cat007.github.io/robots.txt`), not from `/2025ECAT/robots.txt`. The project-folder `robots.txt` is retained as an auxiliary file, but do not rely on it for Google crawler rules. To publish an effective host-level robots file without replacing this site, the account owner would need to create the separate user-site repository `E-CAT007.github.io` and publish the root `robots.txt` there, with the sitemap URL pointing to `/2025ECAT/sitemap.xml`. That repository does not currently exist.
 ## Free stack planned
 
 - GitHub Pages: current static hosting.
