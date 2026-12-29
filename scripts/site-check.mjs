@@ -517,6 +517,9 @@ if (/not-for-profit|best local coaching and guidance destination/i.test(read("ab
 // Teaching-method section: structured learning journey, clear actions and language safety.
 const methodMarkup = html.match(/<section class="method-section" id="method"[\s\S]*?<\/section>/i)?.[0] || "";
 const methodSteps = (methodMarkup.match(/class="method-step"/g) || []).length;
+if (methodMarkup.includes('<header class="method-heading">') && !methodCss.includes(".method-heading{padding:0}")) {
+  fail("teaching-method heading must not inherit the site's global 64px header padding");
+} else pass("teaching-method heading avoids inherited global header padding");
 if (!methodMarkup || methodSteps !== 5 ||
     !methodMarkup.includes('class="method-heading"') ||
     !methodMarkup.includes('class="method-step-list"') ||
