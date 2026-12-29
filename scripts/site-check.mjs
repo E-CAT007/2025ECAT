@@ -537,7 +537,7 @@ for (const language of ["bi","bn","en"]) {
   const nextStarts = ["bi","bn","en"].filter(other => other !== language)
     .map(other => subhaJs.indexOf(other + ": {", subhaCopyStart))
     .filter(position => position > languageStart);
-  const languageEnd = nextStarts.length ? Math.min(...nextStarts) : subhaJs.indexOf("\\n  };", languageStart);
+  const languageEnd = nextStarts.length ? Math.min(...nextStarts) : subhaJs.indexOf("\n  };", languageStart);
   const dictionary = languageStart >= 0 && languageEnd > languageStart ? subhaJs.slice(languageStart, languageEnd) : "";
   const availableKeys = new Set([...dictionary.matchAll(/([A-Za-z][A-Za-z0-9]*):"/g)].map(match => match[1]));
   const missingCopyKeys = subhaCopyKeys.filter(key => !availableKeys.has(key));
