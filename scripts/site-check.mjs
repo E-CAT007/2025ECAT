@@ -9,7 +9,7 @@ for (const file of [
   "index.html","about-ecat.html","boards-and-classes.html","coaching-danrpur-hooghly.html","learning-games.html","privacy-policy.html",
   "google560e3f82636d23c8.html",
   "assets/ecat-core.js","assets/ecat-security.js","assets/ecat-premium.js","assets/mitra-ai.js","assets/ecat-icon.svg","assets/ecat-logo-original.jpg","assets/mitra-human-teacher.webp",
-  "assets/landing-pages.css","assets/programme-slideshow.css","assets/programme-slideshow.js","assets/ecat-vector-foundation.svg","assets/ecat-vector-mentoring.svg","assets/ecat-vector-science.svg","assets/ecat-brand-promo.svg","assets/learning-games.css","assets/learning-games.js","assets/homepage.css","assets/homepage-overrides.css","assets/method-section.css","assets/privacy-policy.css","assets/ecat-gallery.js","robots.txt","sitemap.xml","SECURITY.md"
+  "assets/landing-pages.css","assets/programme-slideshow.css","assets/programme-slideshow.js","assets/ecat-vector-foundation.svg","assets/ecat-vector-mentoring.svg","assets/ecat-vector-science.svg","assets/ecat-brand-promo.svg","assets/learning-games.css","assets/learning-games.js","assets/homepage.css","assets/homepage-overrides.css","assets/method-section.css","assets/page-motion.css","assets/page-motion.js","scripts/browser-check.mjs","assets/privacy-policy.css","assets/ecat-gallery.js","robots.txt","sitemap.xml","SECURITY.md"
 ]) {
   if (fs.existsSync(file)) pass("required file exists: " + file);
   else fail("missing required file: " + file);
@@ -608,15 +608,6 @@ for (const [file, expected] of Object.entries(breadcrumbPages)) {
   } else pass(file + " displays its breadcrumb to visitors");
 }
 
-if (failures.length) {
-  console.error("\nFAILED CHECKS:");
-  for (const message of failures) console.error("FAIL  " + message);
-  process.exitCode = 1;
-} else {
-  console.log("\nAll ECAT website checks passed.");
-}
-
-
 const quizPage = read("learning-games.html");
 const quizScript = read("assets/learning-games.js");
 const quizStyles = read("assets/learning-games.css");
@@ -632,3 +623,24 @@ if (!galleryCardsMarkup.includes('href="boards-and-classes.html"') || !galleryCa
 else pass("each learning illustration has a relevant class, guidance or practice action");
 if (!read("assets/homepage-overrides.css").includes(".gallery-card-action:focus-visible") || !read("index.html").includes("gallery-how-to")) fail("learning gallery needs clear usage guidance and accessible action styling");
 else pass("learning gallery explains how to explore and provides keyboard-accessible action links");
+
+for (const pagePath of ["about-ecat.html","boards-and-classes.html","coaching-danrpur-hooghly.html","learning-games.html","privacy-policy.html"]) {
+  const page = read(pagePath);
+  if (!page.includes('href="assets/page-motion.css"') || !page.includes('src="assets/page-motion.js"')) fail(pagePath + " is missing the accessible page-motion layer");
+  else pass(pagePath + " includes the shared motion layer");
+}
+const privacyText = read("privacy-policy.html");
+if (!privacyText.includes("local storage on that device") || !privacyText.includes("must review the message and press Send") || !privacyText.includes("has not connected quiz results to a Google Sheet")) fail("privacy policy must disclose local quiz history, explicit WhatsApp sharing and no Sheets sync");
+else pass("privacy policy explains local quiz history, manual WhatsApp sharing and no Google Sheets connection");
+if (!gamesHtml.includes("20 unique questions") || !gamesHtml.includes("not yet a complete syllabus question bank")) fail("Prep Arcade must disclose its current starter bank and not imply complete syllabus coverage");
+else pass("Prep Arcade accurately discloses its current 20-question starter bank");
+if (!read(".github/workflows/site-check.yml").includes("node scripts/browser-check.mjs") || !read(".github/workflows/site-check.yml").includes("actions/upload-artifact@v4")) fail("CI must run rendered browser journeys and upload screenshot evidence");
+else pass("CI runs rendered desktop/mobile journeys and stores screenshot evidence");
+
+if (failures.length) {
+  console.error("\nFAILED CHECKS:");
+  for (const message of failures) console.error("FAIL  " + message);
+  process.exitCode = 1;
+} else {
+  console.log("\nAll ECAT website checks passed.");
+}
