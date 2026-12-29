@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; form-action 'self' mailto: https://wa.me; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<title>Learning Games &amp; Quizzes | ECAT · Maths, English, Science &amp; GK</title>
+<meta name="description" content="Practise through short interactive educational games and quizzes in Mathematics, English, Science and General Knowledge, in Bengali and English. A free browser-based ECAT learning resource.">
+<link rel="canonical" href="https://e-cat007.github.io/2025ECAT/learning-games.html">
+<link rel="icon" href="assets/ecat-icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/landing-pages.css">
+<link rel="stylesheet" href="assets/learning-games.css">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Learning Games &amp; Quizzes · ECAT">
+<meta property="og:description" content="Play a short challenge. Practise a concept. Learn something new. Bengali and English quizzes for school learners.">
+<meta property="og:url" content="https://e-cat007.github.io/2025ECAT/learning-games.html">
+</head>
+<body class="games-page">
+<header class="site-top">
+  <div class="site-top-inner">
+    <a class="site-brand-mark" href="index.html" aria-label="ECAT home"><img src="assets/ecat-icon.svg" alt="ECAT logo"></a>
+    <div class="site-name">ECAT · Learning &amp; Admissions Hub<small>ONE DESTINATION. EVERY ACADEMIC DREAM.</small></div>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="index.html">Home</a>
+      <a href="about-ecat.html">About ECAT</a>
+      <a href="boards-and-classes.html">Boards &amp; classes</a>
+      <a href="coaching-danrpur-hooghly.html">Our centres</a>
+      <a href="learning-games.html" aria-current="page">Games &amp; quizzes</a>
+      <a class="site-call-link" href="tel:+917003818850">Call 7003818850</a>
+    </nav>
+  </div>
+</header>
+
+<section class="games-hero">
+  <div class="games-hero-inner">
+    <span class="games-eyebrow">ECAT · LEARN BY PLAYING</span>
+    <h1>Play. Practise. <span>Progress.</span></h1>
+    <p>Short, friendly challenges to help students practise key ideas, check what they know and learn from every answer.</p>
+    <div class="games-hero-tags"><span>Mathematics</span><span>English</span><span>Science</span><span>General Knowledge</span></div>
+  </div>
+</section>
+
+<main class="games-main">
+  <section class="games-section" aria-labelledby="choose-challenge-title">
+    <div class="games-section-heading">
+      <span class="games-kicker">CHOOSE YOUR CHALLENGE</span>
+      <h2 id="choose-challenge-title">What would you like to explore today?</h2>
+      <p>Choose a subject to begin a five-question round. Each answer includes a short explanation, so the activity is about understanding—not just getting a score.</p>
+    </div>
+
+    <div class="quiz-language" role="group" aria-label="Choose quiz language">
+      <span>Quiz language</span>
+      <button type="button" data-quiz-language="bi" aria-pressed="true">বাংলা + English</button>
+      <button type="button" data-quiz-language="bn" aria-pressed="false">বাংলা</button>
+      <button type="button" data-quiz-language="en" aria-pressed="false">English</button>
+    </div>
+
+    <div class="game-category-grid" id="gameCategories">
+      <button class="game-category maths-category" type="button" data-game-topic="mathematics">
+        <span class="category-symbol" aria-hidden="true">∑</span>
+        <span class="category-label">MATHS CHALLENGE</span>
+        <strong>Number sense &amp; problem-solving</strong>
+        <small>Patterns · Fractions · Everyday maths</small>
+        <span class="category-play">Start challenge <span aria-hidden="true">→</span></span>
+      </button>
+      <button class="game-category english-category" type="button" data-game-topic="english">
+        <span class="category-symbol" aria-hidden="true">Aa</span>
+        <span class="category-label">ENGLISH QUEST</span>
+        <strong>Words &amp; grammar</strong>
+        <small>Vocabulary · Grammar · Usage</small>
+        <span class="category-play">Start challenge <span aria-hidden="true">→</span></span>
+      </button>
+      <button class="game-category science-category" type="button" data-game-topic="science">
+        <span class="category-symbol" aria-hidden="true">⚛</span>
+        <span class="category-label">SCIENCE EXPLORER</span>
+        <strong>Discover how things work</strong>
+        <small>Biology · Physics · Everyday science</small>
+        <span class="category-play">Start challenge <span aria-hidden="true">→</span></span>
+      </button>
+      <button class="game-category gk-category" type="button" data-game-topic="general">
+        <span class="category-symbol" aria-hidden="true">🌍</span>
+        <span class="category-label">KNOWLEDGE TRAIL</span>
+        <strong>General knowledge</strong>
+        <small>India · Geography · The world around us</small>
+        <span class="category-play">Start challenge <span aria-hidden="true">→</span></span>
+      </button>
+    </div>
+  </section>
+
+  <section class="quiz-panel" id="quizPanel" aria-labelledby="quizTitle" hidden>
+    <div class="quiz-panel-top">
+      <div>
+        <span class="games-kicker" id="quizCategoryLabel">YOUR CHALLENGE</span>
+        <h2 id="quizTitle">Ready to begin?</h2>
+      </div>
+      <button type="button" class="quiz-text-button" id="changeTopicButton">Choose another subject</button>
+    </div>
+    <div class="quiz-status-row">
+      <span id="questionCounter">Question 1 of 5</span>
+      <span id="scoreCounter">Score: 0</span>
+    </div>
+    <div class="quiz-progress" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" id="quizProgress">
+      <span id="quizProgressFill"></span>
+    </div>
+    <div class="quiz-question-card" id="questionCard">
+      <p class="question-bengali" id="questionBengali"></p>
+      <p class="question-english" id="questionEnglish"></p>
+      <div class="quiz-options" id="quizOptions"></div>
+    </div>
+    <div class="quiz-feedback" id="quizFeedback" role="status" aria-live="polite" hidden>
+      <strong id="feedbackTitle"></strong>
+      <p id="feedbackExplanation"></p>
+    </div>
+    <div class="quiz-actions">
+      <button type="button" class="quiz-primary-button" id="nextQuestionButton" disabled>Check your answer first</button>
+      <button type="button" class="quiz-secondary-button" id="restartQuizButton">Restart round</button>
+    </div>
+    <div class="quiz-result" id="quizResult" hidden>
+      <span class="result-spark" aria-hidden="true">✦</span>
+      <p class="games-kicker">ROUND COMPLETE</p>
+      <h3 id="resultTitle">Well done!</h3>
+      <p id="resultSummary"></p>
+      <div class="result-score" id="resultScore">0 / 5</div>
+      <p id="resultEncouragement"></p>
+      <button type="button" class="quiz-primary-button" id="playAgainButton">Play this subject again</button>
+      <button type="button" class="quiz-secondary-button" id="chooseNewSubjectButton">Choose another subject</button>
+    </div>
+  </section>
+
+  <section class="games-note" aria-label="Learning note">
+    <span class="games-note-icon" aria-hidden="true">✦</span>
+    <div><strong>Small steps make strong learners.</strong><p>These short practice rounds are designed for revision and curiosity. They are not formal tests or a substitute for a student's current school syllabus.</p></div>
+  </section>
+
+  <section class="games-next-step">
+    <div><span class="games-kicker">LEARN WITH ECAT</span><h2>Want guided support with a school subject?</h2><p>Explore ECAT's classes and learning approach, or send an enquiry to the team.</p></div>
+    <div class="games-next-actions">
+      <a class="game-link-primary" href="index.html#classes">Explore ECAT classes</a>
+      <a class="game-link-secondary" href="index.html#enquiry">Ask about learning support</a>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <p><strong>ECAT · Excellence Centre for Academic Transformation</strong></p>
+    <p>One Destination. Every Academic Dream. · Danrpur &amp; Puinan, Hooghly, West Bengal.</p>
+    <div class="games-footer-contacts" aria-label="ECAT contact directory">
+      <span>Main call line: <a href="tel:+917003818850">7003818850</a></span>
+      <span>Coaching WhatsApp: <a href="https://wa.me/918101375578">8101375578</a></span>
+      <span>Counselling WhatsApp: <a href="https://wa.me/918900032981">8900032981</a></span>
+      <span>Additional phone: <a href="tel:+919800487785">9800487785</a></span>
+    </div>
+    <p><a href="index.html">Main website</a> · <a href="about-ecat.html">About ECAT</a> · <a href="boards-and-classes.html">Boards &amp; classes</a> · <a href="coaching-danrpur-hooghly.html">Our centres</a></p>
+    <p class="games-privacy-note">Quiz answers and scores stay in this browser session. No account or student profile is required.</p>
+  </div>
+</footer>
+<script src="assets/learning-games.js" defer></script>
+</body>
+</html>
