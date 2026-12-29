@@ -1,0 +1,141 @@
+import assert from "node:assert/strict";
+import fs from "node:fs/promises";
+import { chromium } from "playwright";
+
+const base = process.env.ECAT_PREVIEW_URL || "http://127.0.0.1:4173/";
+const pages = [
+  "index.html",
+  "about-ecat.html",
+  "boards-and-classes.html",
+  "coaching-danrpur-hooghly.html",
+  "learning-games.html",
+  "privacy-policy.html"
+];
+const failures = [];
+const passed = [];
+const artifacts = "browser-artifacts";
+await fs.mkdir(artifacts, { recursive: true });
+const record = (ok, message) => (ok ? passed : failures).push(message);
+const browser = await chromium.launch({ headless: true });
+
+async function openPage(path, viewport, name) {
+  const page = await browser.newPage({ viewport, deviceScaleFactor: 1, reducedMotion: "no-preference" });
+  const runtimeErrors = [];
+  const assetErrors = [];
+  page.on("pageerror", error => runtimeErrors.push(error.message));
+  page.on("response", response => {
+    if (response.url().startsWith(base) && response.status() >= 400) {
+      assetErrors.push(response.status() + " " + response.url());
+    }
+  });
+  const response = await page.goto(new URL(path, base).href, { waitUntil: "domcontentloaded" });
+  record(Boolean(response && response.status() === 200), name + ": HTTP 200");
+  await page.waitForTimeout(350);
+  const title = await page.title();
+  record(title.length > 10, name + ": document title exists");
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+  record(!overflow, name + ": no horizontal overflow at " + viewport.width + "px");
+  if (path !== "index.html") {
+    const homeLink = page.locator('a[aria-label="Return to ECAT homepage"]').first();
+    record(await homeLink.count() > 0 && await homeLink.isVisible().catch(() => false), name + ": visible return-to-home link");
+  }
+  await page.screenshot({ path: artifacts + "/" + name + ".png", animations: "disabled" });
+  record(runtimeErrors.length === 0, name + ": no uncaught JavaScript errors" + (runtimeErrors.length ? " (" + runtimeErrors.join("; ") + ")" : ""));
+  record(assetErrors.length === 0, name + ": no missing same-origin assets" + (assetErrors.length ? " (" + assetErrors.join("; ") + ")" : ""));
+  return page;
+}
+
+try {
+  // Every public page is checked at both desktop and mobile widths.
+  for (const [label, viewport] of [
+    ["desktop", { width: 1440, height: 960 }],
+    ["mobile", { width: 390, height: 844 }]
+  ]) {
+    for (const path of pages) {
+      const name = path.replace(".html", "") + "-" + label;
+      const page = await openPage(path, viewport, name);
+      if (path === "index.html") {
+        record(await page.locator("#method .method-step").count() === 5, label + ": teaching approach has exactly five steps");
+        record(await page.locator("#method .method-next-panel").isVisible(), label + ": teaching approach next-step panel is visible");
+        record(await page.locator(".ecat-vector-card .gallery-card-action").count() === 3, label + ": all learning illustrations have a useful action link");
+        record(await page.locator("#showcaseAutoLabel").innerText() === "AUTO · 5 SEC", label + ": Explore ECAT advertises the five-second interval");
+        record(await page.locator("#programmeAutoLabel").innerText() === "AUTO · 5 SEC", label + ": Learning at Every Stage advertises the five-second interval");
+        const columns = await page.locator("#method .method-step").evaluateAll(items => [...new Set(items.slice(0, 3).map(el => Math.round(el.getBoundingClientRect().left)))].length);
+        record(columns === (label === "mobile" ? 1 : 3), label + ": teaching cards use the intended responsive grid");
+        await page.locator("#method").scrollIntoViewIfNeeded();
+        await page.screenshot({ path: artifacts + "/method-" + label + ".png", animations: "disabled" });
+
+        const language = page.locator("#siteLanguage");
+        await language.selectOption("en");
+        const enTitle = await page.locator("#method-title").innerText();
+        record(enTitle.includes("Understand first"), label + ": English teaching copy switches correctly");
+        await language.selectOption("hi");
+        const hiTitle = await page.locator("#method-title").innerText();
+        record(hiTitle.includes("समझकर"), label + ": Hindi teaching copy switches correctly");
+        await language.selectOption("bi");
+        const bnTitle = await page.locator("#method-title").innerText();
+        record(bnTitle.includes("বুঝে শেখা"), label + ": Bengali default copy restores correctly");
+
+        await page.locator("#methodMitraOpen").click();
+        const expanded = await page.locator("#ab").getAttribute("aria-expanded");
+        record(expanded === "true", label + ": teaching section opens the existing Mitra panel");
+
+        if (label === "desktop") {
+          await page.locator("#campus-gallery").scrollIntoViewIfNeeded();
+          const photoBefore = await page.locator(".program-photo.is-active").getAttribute("data-slide-label");
+          await page.waitForTimeout(5200);
+          const photoAfter = await page.locator(".program-photo.is-active").getAttribute("data-slide-label");
+          record(Boolean(photoBefore && photoAfter && photoBefore !== photoAfter), "Learning at Every Stage: photo carousel advances after five seconds");
+
+          await page.locator("#showcase").scrollIntoViewIfNeeded();
+          const showcaseBefore = await page.locator("#ecatCarousel .ad-slide.active").getAttribute("data-slide");
+          await page.waitForTimeout(5200);
+          const showcaseAfter = await page.locator("#ecatCarousel .ad-slide.active").getAttribute("data-slide");
+          record(showcaseBefore !== showcaseAfter, "Explore ECAT: showcase advances after five seconds");
+        }
+      }
+      await page.close();
+    }
+  }
+
+  // Exercise the complete quiz result path, local history and explicit WhatsApp hand-off.
+  const quiz = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await quiz.addInitScript(() => {
+    window.__ecatSharedUrls = [];
+    window.open = (url) => {
+      window.__ecatSharedUrls.push(String(url));
+      return { opener: null };
+    };
+  });
+  const quizResponse = await quiz.goto(new URL("learning-games.html?topic=mathematics", base).href, { waitUntil: "domcontentloaded" });
+  record(Boolean(quizResponse && quizResponse.status() === 200), "Prep Arcade: maths challenge opens");
+  await quiz.locator("#quizPanel").waitFor({ state: "visible" });
+  for (let index = 0; index < 5; index += 1) {
+    await quiz.locator("#quizOptions .quiz-option").first().click();
+    await quiz.locator("#nextQuestionButton").click();
+  }
+  await quiz.locator("#quizResult").waitFor({ state: "visible" });
+  record(await quiz.locator("#resultScore").innerText().then(value => /\d+\s*\/\s*5/.test(value)), "Prep Arcade: result shows marks out of five");
+  await quiz.locator("#studentResultName").fill("ECAT Browser Test");
+  await quiz.locator("#studentResultClass").fill("Class VII");
+  await quiz.locator("#shareResultButton").click();
+  const shared = await quiz.evaluate(() => window.__ecatSharedUrls[0] || "");
+  let sharedText = "";
+  try { sharedText = new URL(shared).searchParams.get("text") || ""; } catch {}
+  record(shared.startsWith("https://wa.me/918101375578?"), "Prep Arcade: result hand-off is addressed to the coaching WhatsApp number");
+  record(sharedText.includes("ECAT Browser Test") && sharedText.includes("Class: Class VII") && sharedText.includes("Score:"), "Prep Arcade: WhatsApp message contains student, class and marks");
+  const history = await quiz.evaluate(() => JSON.parse(localStorage.getItem("ecatQuizHistory") || "[]"));
+  record(Array.isArray(history) && history.length === 1 && history[0].studentName === "ECAT Browser Test", "Prep Arcade: result and entered student details are saved locally");
+  const quizOverflow = await quiz.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+  record(!quizOverflow, "Prep Arcade mobile quiz: no horizontal overflow");
+  await quiz.screenshot({ path: artifacts + "/quiz-result-mobile.png", animations: "disabled" });
+  await quiz.close();
+
+  console.log("\nBROWSER CHECKS");
+  for (const item of passed) console.log("PASS  " + item);
+  for (const item of failures) console.error("FAIL  " + item);
+  console.log("\n" + passed.length + " passed; " + failures.length + " failed.");
+  assert.equal(failures.length, 0, "Rendered browser checks failed");
+} finally {
+  await browser.close();
+}
