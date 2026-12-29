@@ -67,7 +67,7 @@ const SYSTEM_PROMPT = [
 "- For ECAT-specific questions, answer from the authoritative organisation facts above.",
 "- Never quote or publish fee figures. Explain the counselling-first and need-based free-support policy when relevant.",
 "- Never disparage another school, teacher, board or coaching provider."
-].join("\n");
+].join("\n") + "\n\nOfficial moderation response: " + POLICY_WARNING;
 
 function json(data, status, origin) {
   return new Response(JSON.stringify(data), {
