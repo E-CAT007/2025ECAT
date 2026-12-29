@@ -141,7 +141,7 @@
     function updatePause(){
       carousel.classList.toggle('is-paused',paused);
       if(pauseButton){pauseButton.textContent=paused?'▶ Play':'Ⅱ Pause';pauseButton.setAttribute('aria-pressed',String(paused));}
-      if(autoLabel){autoLabel.textContent=paused?'PAUSED · PRESS PLAY':'AUTO · 6.5 SEC';autoLabel.classList.toggle('is-paused',paused);}
+      if(autoLabel){autoLabel.textContent=paused?'PAUSED · PRESS PLAY':'AUTO · 5 SEC';autoLabel.classList.toggle('is-paused',paused);}
       if(paused)stop();else{showSlide(current);start();}
     }
     byId('slidePrev')?.addEventListener('click',()=>{showSlide(current-1);restart();});
