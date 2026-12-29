@@ -23,7 +23,7 @@ The connected GitHub access can read the public repository and some settings, bu
 1. Create a free Cloudflare account at https://dash.cloudflare.com/.
 2. Deploy `mitra-worker/src/index.js` as Worker `ecat-mitra-api`.
 3. Add Workers AI binding named `AI`.
-4. Add the Rate Limiting binding from `mitra-worker/wrangler.toml` (20 requests per IP per 60 seconds). Keep the Worker configured to fail closed if the binding is missing.
+4. Add the Rate Limiting binding from `mitra-worker/wrangler.toml` (120 requests per IP per 60 seconds). Keep the Worker configured to fail closed if the binding is missing.
 5. Create a free Turnstile widget for hostname `e-cat007.github.io`, using Managed or Invisible mode and action `mitra-chat`.
 6. Store the Turnstile secret as Worker Secret `TURNSTILE_SECRET_KEY`. Never put the secret in GitHub.
 7. Create a Tavily account on its free Researcher plan and store the API key as Worker Secret `TAVILY_API_KEY`. Do not commit it or paste it into chat. Keep pay-as-you-go disabled if you intend to stay on the free plan.
