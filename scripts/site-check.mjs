@@ -655,3 +655,6 @@ if (homeSource.includes("Mitra · Student Learning Assistant") || homeSource.inc
 else pass("Mitra UI is clearly branded as ECAT information help");
 if (!read("assets/homepage-overrides.css").includes(".mitra-launch{display:grid!important") || !read("assets/homepage-overrides.css").includes(".mitra-launch-copy{display:none!important")) fail("Mitra launcher must remain compact and not obstruct page text");
 else pass("Mitra launcher is compact and avoids covering important content");
+
+if (!html.includes('id="barMitraOpen"') || !read("assets/ecat-core.js").includes("byId('barMitraOpen')?.addEventListener('click',openHelp)") || !read("assets/homepage-overrides.css").includes(".mitra-bar-button")) fail("mobile contact bar must provide an accessible Mitra action without a separate obstructive bubble");
+else pass("mobile quick-access bar includes the Mitra information assistant without obscuring reading content");
