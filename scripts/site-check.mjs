@@ -208,6 +208,18 @@ if (homepage.includes("Live sources")) fail("Mitra launcher must not claim live 
 else pass("Mitra launcher does not promise unavailable live sources");
 if (!homepage.includes("ECAT · Puinan (Babnan More)")) fail("Puinan coaching point name should include both Puinan and Babnan More");
 else pass("Puinan centre is named consistently with its Babnan More landmark");
+if (!mitraCore.includes("quickLabels={bi:['Admission / ভর্তি'") || !mitraCore.includes("'Study help'")) {
+  fail("Mitra quick questions should include admission and study-help shortcuts");
+} else pass("Mitra offers admission and study-help quick questions");
+for (const [label, pattern] of [
+  ["admission intent", "apply|application|register|join"],
+  ["centre intent", "centre|center|danrpur|puinan|babnan"],
+  ["counselling intent", "counselling|counseling"],
+  ["study-help intent", "study help|study support|subject help"]
+]) {
+  if (!mitraCore.includes(pattern)) fail("Mitra is missing common student wording for " + label);
+  else pass("Mitra recognises common wording for " + label);
+}
 
 const front = read("assets/mitra-ai.js");
 if (!front.includes("MITRA_API_ENDPOINT")) fail("Mitra endpoint configuration missing");
