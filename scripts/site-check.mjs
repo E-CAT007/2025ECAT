@@ -66,6 +66,25 @@ for (const [label, needle] of [
   if (count !== 1) fail("homepage should contain exactly one " + label + " meta tag (found " + count + ")");
   else pass("homepage has one " + label + " meta tag");
 }
+const programSlide = html.match(/<article[^>]*class="ad-slide program-feature"[^>]*>[\\s\\S]*?<\\/article>/i)?.[0] || "";
+if (!programSlide) fail("programme showcase slide is missing");
+else {
+  for (const photoId of ["8363040", "3231358", "4622108"]) {
+    const imageTag = programSlide.match(new RegExp("<img\\\\b[^>]*photos/" + photoId + "/[^>]*>", "i"))?.[0];
+    if (!imageTag) fail("programme stock photo " + photoId + " is missing");
+    else {
+      if (!/\\\\balt="[^"]+"/i.test(imageTag)) fail("programme photo " + photoId + " is missing descriptive alt text");
+      if (!/\\\\bloading="lazy"/i.test(imageTag)) fail("programme photo " + photoId + " should be lazy-loaded");
+      if (!/\\\\bdecoding="async"/i.test(imageTag)) fail("programme photo " + photoId + " should decode asynchronously");
+    }
+  }
+  if (!programSlide.includes("Illustrative stock photos:")) fail("programme stock-photo attribution is missing");
+  else pass("programme stock-photo credits are present");
+}
+if (!html.includes(".program-photo-early,.program-photo-school,.program-photo-entrance{animation:none!important}")) {
+  fail("programme photo reveal animation needs a reduced-motion fallback");
+} else pass("programme photo motion respects reduced-motion preferences");
+
 const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
 if (duplicates.length) fail("duplicate HTML IDs: " + [...new Set(duplicates)].join(", "));
 else pass("no duplicate HTML IDs");
