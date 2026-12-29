@@ -38,6 +38,10 @@ async function openPage(path, viewport, name) {
   if (path !== "index.html") {
     const homeLink = page.locator('a[aria-label="Return to ECAT homepage"]').first();
     record(await homeLink.count() > 0 && await homeLink.isVisible().catch(() => false), name + ": visible return-to-home link");
+    if (viewport.width <= 760) {
+      const navHeight = await page.locator(".site-nav").evaluate(el => el.getBoundingClientRect().height);
+      record(navHeight <= 60, name + ": standalone navigation stays on one compact horizontal row");
+    }
   }
   await page.screenshot({ path: artifacts + "/" + name + ".png", animations: "disabled" });
   record(runtimeErrors.length === 0, name + ": no uncaught JavaScript errors" + (runtimeErrors.length ? " (" + runtimeErrors.join("; ") + ")" : ""));
@@ -57,12 +61,30 @@ try {
       if (path === "index.html") {
         record(await page.locator("#method .method-step").count() === 5, label + ": teaching approach has exactly five steps");
         record(await page.locator("#method .method-next-panel").isVisible(), label + ": teaching approach next-step panel is visible");
+        const headlineLines = await page.locator("#heroTitleText").evaluate(el => el.getClientRects().length);
+        record(headlineLines <= 2, label + ": homepage headline stays compact");
+        if (label === "mobile") {
+          const mobileNavHeight = await page.locator("nav.top.desk").evaluate(el => el.getBoundingClientRect().height);
+          const navColor = await page.locator("nav.top.desk a").first().evaluate(el => getComputedStyle(el).color);
+          record(mobileNavHeight <= 60, "mobile: homepage navigation stays on one compact row");
+          record(navColor === "rgb(245, 247, 255)" || navColor === "rgb(255, 255, 255)", "mobile: homepage navigation labels have high contrast");
+        }
         record(await page.locator(".ecat-vector-card .gallery-card-action").count() === 3, label + ": all learning illustrations have a useful action link");
         record(await page.locator("#showcaseAutoLabel").innerText() === "AUTO · 5 SEC", label + ": Explore ECAT advertises the five-second interval");
         record(await page.locator("#programmeAutoLabel").innerText() === "AUTO · 5 SEC", label + ": Learning at Every Stage advertises the five-second interval");
         const columns = await page.locator("#method .method-step").evaluateAll(items => [...new Set(items.slice(0, 3).map(el => Math.round(el.getBoundingClientRect().left)))].length);
         record(columns === (label === "mobile" ? 1 : 3), label + ": teaching cards use the intended responsive grid");
-        await page.locator("#method").scrollIntoViewIfNeeded();
+        await page.evaluate(() => {
+          const section = document.querySelector("#method");
+          const top = section.getBoundingClientRect().top + window.scrollY;
+          window.scrollTo(0, top - (window.innerWidth <= 760 ? 66 : 70));
+        });
+        await page.waitForTimeout(750);
+        const methodHeadingTop = await page.locator("#method .method-platform-heading").evaluate(el => el.getBoundingClientRect().top);
+        const stickyNavHeight = await page.locator("nav.top.desk").evaluate(el => el.getBoundingClientRect().height);
+        const headingOpacity = await page.locator("#method .method-platform-heading").evaluate(el => Number(getComputedStyle(el).opacity));
+        record(methodHeadingTop >= stickyNavHeight + 6, label + ": teaching approach heading clears the sticky navigation");
+        record(headingOpacity > 0.9, label + ": teaching approach reveal animation completes visibly");
         await page.screenshot({ path: artifacts + "/method-" + label + ".png", animations: "disabled" });
 
         const language = page.locator("#siteLanguage");
