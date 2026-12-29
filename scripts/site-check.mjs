@@ -176,8 +176,8 @@ const homepageCsp = html.match(/http-equiv="Content-Security-Policy"\s+content="
 if (homepageCsp.includes("https://*.workers.dev") || /style-src[^;]*unsafe-inline/.test(homepageCsp) || !homepageCsp.includes("style-src-elem 'self'") || !homepageCsp.includes("style-src-attr 'none'") || !homepageCsp.includes("img-src 'self' data: https://images.pexels.com") || !homepageCsp.includes("connect-src 'self' https://challenges.cloudflare.com")) {
   fail("homepage CSP must deny inline styles and wildcard Worker origins while allowing only the required Pexels image CDN");
 } else pass("homepage CSP denies inline styles and wildcard Worker origins, with a single approved stock-image CDN");
-if ((html.match(/alt="Mitra AI student learning assistant at ECAT Danrpur and Puinan, Hooghly"/g)||[]).length !== 2) fail("both Mitra images need meaningful alternative text");
-else pass("both Mitra images have meaningful alternative text");
+if ((html.match(/alt="Mitra, ECAT’s information assistant for classes, admission and centre details"/g)||[]).length !== 2) fail("both Mitra images need accurate alternative text describing the information-assistant role");
+else pass("both Mitra images describe ECAT information help accurately for screen readers");
 if (!/id="n" type="text"[^>]*minlength="2"[^>]*maxlength="80"[^>]*pattern=/.test(html)) fail("admission name input needs safe text pattern and length bounds");
 else pass("admission name input has type, pattern and length validation");
 if (!/id="ci" name="chat-question" minlength="2" maxlength="300"/.test(html) || !/id="cf" class="mitra-compose" autocomplete="off"/.test(html)) fail("Mitra question field needs required 2–300 character limits and autocomplete disabled");
