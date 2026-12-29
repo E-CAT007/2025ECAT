@@ -483,3 +483,5 @@ if (failures.length) {
 } else {
   console.log("\nAll ECAT website checks passed.");
 }
+
+// Gallery artwork paths are validated here; the PNG binaries are supplied by the site owner.
