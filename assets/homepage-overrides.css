@@ -76,3 +76,13 @@
   .mitra-launch>i{order:3}
   :target{scroll-margin-top:calc(62px + env(safe-area-inset-top,0px))}
 }
+
+/* Keep Mitra available without obscuring lesson text or admissions information. */
+.mitra-launch{display:grid!important;place-items:center!important;width:56px!important;height:56px!important;min-width:56px!important;max-width:56px!important;padding:5px!important;gap:0!important;border-radius:50%!important;right:16px!important;bottom:18px!important}
+.mitra-launch-copy{display:none!important}
+.mitra-launch:after{content:none!important}
+.mitra-launch>i{display:none!important}
+.mitra-bot-icon{width:44px!important;height:44px!important;flex:0 0 44px!important}
+@media(max-width:760px){
+  .mitra-launch{right:10px!important;bottom:calc(86px + env(safe-area-inset-bottom,0px))!important}
+}
