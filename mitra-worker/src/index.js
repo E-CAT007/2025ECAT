@@ -160,7 +160,7 @@ async function readJsonLimited(request) {
 }
 
 async function verifyTurnstile(token, secret, ip, expectedHostname) {
-  if (!secret) return true;
+  if (!secret || !token) return false;
   if (!token) return false;
   try {
     const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
@@ -242,18 +242,27 @@ export default {
 
     let sources = [];
     let searched = false;
-    if (env.JINA_API_KEY) {
+    if (env.TAVILY_API_KEY) {
       try {
         const q = searchQuery(stripPersonalData(question), board, classLevel, subject, language);
-        const searchResponse = await fetch("https://s.jina.ai/?q=" + encodeURIComponent(q), {
-          method: "GET",
+        const searchResponse = await fetch("https://api.tavily.com/search", {
+          method: "POST",
           headers: {
-            "Authorization": "Bearer " + env.JINA_API_KEY,
-            "Accept": "application/json",
-            "X-Token-Budget": "12000",
-            "X-Timeout": "20"
+            "Authorization": "Bearer " + env.TAVILY_API_KEY,
+            "Content-Type": "application/json",
+            "Accept": "application/json"
           },
-          signal: AbortSignal.timeout(22_000)
+          body: JSON.stringify({
+            query: q,
+            search_depth: "basic",
+            topic: /(current affairs|latest|today|recent|news|সাম্প্রতিক|আজকের|ताज़ा|समाचार)/i.test(question) ? "news" : "general",
+            max_results: 5,
+            include_answer: false,
+            include_raw_content: false,
+            include_images: false,
+            safe_search: true
+          }),
+          signal: AbortSignal.timeout(18_000)
         });
         if (searchResponse.ok) {
           const searchPayload = await searchResponse.json();
