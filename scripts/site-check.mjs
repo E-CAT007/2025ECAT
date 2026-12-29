@@ -71,6 +71,7 @@ if (duplicates.length) fail("duplicate HTML IDs: " + [...new Set(duplicates)].jo
 else pass("no duplicate HTML IDs");
 
 
+const readme = read("README.md");
 const coreJs = read("assets/ecat-core.js");
 const publicGoogleLinkSources = html + "\\n" + coreJs + " " + readme;
 if (publicGoogleLinkSources.includes("https://share.google/VwIIbLHQxvUFkw81a4")) {
