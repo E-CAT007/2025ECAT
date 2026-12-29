@@ -145,6 +145,7 @@
   pauseButton?.addEventListener("click", () => {
     if (motionQuery.matches) return;
     userPaused = !userPaused;
+    if (!userPaused) focusWithin = false;
     syncPlayback();
   });
 
@@ -165,11 +166,21 @@
     syncPlayback();
   });
 
+  root.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+      event.preventDefault();
+      event.stopPropagation();
+      showSlide(current + (event.key === "ArrowRight" ? 1 : -1), true);
+    }
+  });
+
   viewport.addEventListener("touchstart", (event) => {
+    event.stopPropagation();
     touchStartX = event.changedTouches[0].clientX;
   }, { passive: true });
 
   viewport.addEventListener("touchend", (event) => {
+    event.stopPropagation();
     if (touchStartX === null) return;
     const delta = event.changedTouches[0].clientX - touchStartX;
     touchStartX = null;

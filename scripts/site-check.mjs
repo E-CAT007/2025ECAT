@@ -107,9 +107,11 @@ else {
   if (!programmeJs.includes("IntersectionObserver") || !programmeJs.includes("visibilitychange")) {
     fail("programme slideshow must pause and resume based on visibility");
   } else pass("programme slideshow observes viewport and browser-tab visibility");
-  if (!programmeJs.includes("2600") || !programmeJs.includes("focusin") || !programmeJs.includes("touchend")) {
-    fail("programme slideshow autoplay interval or interaction handling is missing");
-  } else pass("programme slideshow has a 2.6-second interval, keyboard focus pause and touch navigation");
+  if (!programmeJs.includes("2600") || !programmeJs.includes("focusin") ||
+      !programmeJs.includes("touchend") || !programmeJs.includes("ArrowRight") ||
+      !programmeJs.includes("event.stopPropagation()")) {
+    fail("programme slideshow autoplay, keyboard/touch navigation or nested-event isolation is missing");
+  } else pass("programme slideshow supports 2.6-second autoplay, keyboard/touch navigation and isolated nested gestures");
   if (!programmeCss.includes("object-fit: cover") || !programmeCss.includes("max-width: 760px") ||
       !programmeCss.includes("prefers-reduced-motion: reduce") || !programmeCss.includes("height: clamp")) {
     fail("programme slideshow needs responsive sizing, image cropping and reduced-motion styling");
