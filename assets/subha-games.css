@@ -120,3 +120,8 @@ button{font:inherit}
 @media(max-width:720px){.subha-topbar-inner{width:calc(100% - 28px);gap:12px}.subha-language{margin-left:auto}.subha-nav{overflow-x:auto;flex-wrap:nowrap;padding:2px 0 5px}.subha-nav a{white-space:nowrap}.subha-hero{padding:48px 18px}.subha-hero-inner{grid-template-columns:1fr}.subha-hero-panel{min-height:0}.subha-main{padding:38px 16px 60px}.subha-game-grid{grid-template-columns:1fr}.subha-game-card{min-height:215px}.subha-options{grid-template-columns:1fr}.subha-existing-callout{align-items:flex-start;flex-direction:column}}
 @media(max-width:430px){.subha-topbar-inner{justify-content:flex-start}.subha-brand{min-width:0}.subha-brand img{width:50px;height:38px}.subha-brand span strong{font-size:1rem}.subha-brand span small{font-size:.56rem}.subha-language{gap:2px}.subha-language button{padding:7px 8px;font-size:.65rem}.subha-hero h1{font-size:clamp(2.3rem,11vw,3.3rem)}.subha-round-header{flex-direction:column}.subha-round-meta{font-size:.8rem}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.subha-game-card,.subha-primary-button,.subha-secondary-button,.subha-existing-button,.subha-option,.subha-progress span{transition:none}.subha-game-card:hover,.subha-primary-button:hover,.subha-secondary-button:hover,.subha-existing-button:hover{transform:none}}
+
+.subha-breadcrumb{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin:0 0 28px;color:#79849a;font-size:.85rem}
+.subha-breadcrumb a{color:#294d9a;font-weight:850;text-decoration:none}
+.subha-breadcrumb a:hover{text-decoration:underline;text-underline-offset:3px}
+.subha-breadcrumb [aria-current="page"]{color:#43516c;font-weight:750}
