@@ -192,7 +192,6 @@ if (homepage.includes('<svg viewBox="0 0 64 64" fill="none">')) {
 } else pass("Old robot-face SVG removed from Mitra UI");
 
 const mitraCore = read("assets/ecat-core.js");
-const mitraFront = read("assets/mitra-ai.js");
 if (!mitraCore.includes("const quickLabels={bi:['Admission / ভর্তি'") || !mitraCore.includes("en:['Admission','Fees'")) {
   fail("Mitra quick questions must include an admission option in Bengali, English and Hindi");
 } else pass("Mitra quick questions include a multilingual admission option");
