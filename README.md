@@ -7,6 +7,10 @@
 
 https://e-cat007.github.io/2025ECAT/
 
+- **ECAT Subha Games:** https://e-cat007.github.io/2025ECAT/subha-games.html
+- **Original Learning Games & Quizzes:** https://e-cat007.github.io/2025ECAT/learning-games.html
+- **Privacy policy:** https://e-cat007.github.io/2025ECAT/privacy-policy.html
+
 This existing address is the canonical public website. Keep using it until a separately configured custom domain or short URL is verified and redirected.
 
 ## What ECAT does

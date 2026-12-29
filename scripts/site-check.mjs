@@ -9,7 +9,7 @@ for (const file of [
   "index.html","about-ecat.html","boards-and-classes.html","coaching-danrpur-hooghly.html","learning-games.html","privacy-policy.html",
   "google560e3f82636d23c8.html",
   "assets/ecat-core.js","assets/ecat-security.js","assets/ecat-premium.js","assets/mitra-ai.js","assets/ecat-icon.svg","assets/ecat-logo-original.jpg","assets/mitra-human-teacher.webp",
-  "assets/landing-pages.css","assets/programme-slideshow.css","assets/programme-slideshow.js","assets/ecat-vector-foundation.svg","assets/ecat-vector-mentoring.svg","assets/ecat-vector-science.svg","assets/ecat-brand-promo.svg","assets/learning-games.css","assets/learning-games.js","assets/homepage.css","assets/homepage-overrides.css","assets/privacy-policy.css","assets/ecat-gallery.js","robots.txt","sitemap.xml","SECURITY.md"
+  "assets/landing-pages.css","assets/programme-slideshow.css","assets/programme-slideshow.js","assets/ecat-vector-foundation.svg","assets/ecat-vector-mentoring.svg","assets/ecat-vector-science.svg","assets/ecat-brand-promo.svg","assets/learning-games.css","assets/learning-games.js","subha-games.html","assets/subha-games.css","assets/subha-games.js","assets/homepage.css","assets/homepage-overrides.css","assets/privacy-policy.css","assets/ecat-gallery.js","robots.txt","sitemap.xml","SECURITY.md"
 ]) {
   if (fs.existsSync(file)) pass("required file exists: " + file);
   else fail("missing required file: " + file);
@@ -28,7 +28,8 @@ const pageFiles = [
   "boards-and-classes.html",
   "coaching-danrpur-hooghly.html",
   "learning-games.html",
-  "privacy-policy.html"
+  "privacy-policy.html",
+  "subha-games.html"
 ];
 const expectedCanonicals = {
   "index.html": "https://e-cat007.github.io/2025ECAT/",
@@ -36,7 +37,8 @@ const expectedCanonicals = {
   "boards-and-classes.html": "https://e-cat007.github.io/2025ECAT/boards-and-classes.html",
   "coaching-danrpur-hooghly.html": "https://e-cat007.github.io/2025ECAT/coaching-danrpur-hooghly.html",
   "learning-games.html": "https://e-cat007.github.io/2025ECAT/learning-games.html",
-  "privacy-policy.html": "https://e-cat007.github.io/2025ECAT/privacy-policy.html"
+  "privacy-policy.html": "https://e-cat007.github.io/2025ECAT/privacy-policy.html",
+  "subha-games.html": "https://e-cat007.github.io/2025ECAT/subha-games.html"
 };
 for (const file of pageFiles) {
   const page = read(file);
@@ -68,6 +70,20 @@ for (const file of pageFiles) {
   if (title && description && canonical === expectedCanonicals[file] && pageCsp.includes("object-src 'none'")) {
     pass(file + ": title, description, canonical URL and CSP present");
   }
+}
+
+
+// Every indexed inner page must stand on its own and give a clear route back to the ECAT home page.
+for (const file of pageFiles.filter(name => name !== "index.html")) {
+  const page = read(file);
+  const header = page.match(/<header\b[\s\S]*?<\/header>/i)?.[0] || "";
+  const footer = page.match(/<footer\b[\s\S]*?<\/footer>/i)?.[0] || "";
+  if (!header.includes('href="index.html"') || !footer.includes('href="index.html"')) {
+    fail(file + " must provide clear header and footer routes back to ECAT Home");
+  } else pass(file + " offers visible return paths to ECAT Home");
+  if (!/class=["'][^"']*\bbreadcrumb\b[^"']*["']/.test(page)) {
+    fail(file + " must show a breadcrumb for visitors arriving directly from Google");
+  } else pass(file + " provides a direct-entry breadcrumb");
 }
 
 const namingFiles = pageFiles.map(read).join("\n") + "\n" + read("assets/ecat-core.js");
@@ -307,11 +323,17 @@ if (!robots.includes("https://e-cat007.github.io/2025ECAT/sitemap.xml")) fail("r
 else pass("robots.txt points to the canonical sitemap");
 if (/https:\/\/e-cat007\.github\.io\/ecat\//.test(sitemap)) fail("sitemap contains the old short URL");
 const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-if (sitemapUrls.length !== 6) fail("sitemap should list the homepage, four useful pages and the privacy page");
+if (sitemapUrls.length !== 7) fail("sitemap must list all seven canonical ECAT public pages, including privacy and Subha Games");
 const requiredSitemapUrls = Object.values(expectedCanonicals);
 if (requiredSitemapUrls.some((url) => !sitemapUrls.includes(url))) fail("sitemap is missing one or more of the five canonical ECAT pages");
 if (sitemapUrls.some((url) => !url.startsWith("https://e-cat007.github.io/2025ECAT/"))) fail("sitemap contains a non-canonical URL");
-else pass("sitemap lists all five canonical ECAT pages");
+else pass("sitemap lists every canonical ECAT public page");
+
+
+const mentorText = pageFiles.map(read).join("\\n") + "\\n" + read("assets/ecat-core.js") + "\\n" + read("README.md");
+if (mentorText.includes("Hiranmoy Chatterjee")) fail("mentor name contains the incorrect Hiranmoy spelling; use Hiranyamoy Chatterjee");
+else if (!mentorText.includes("Hiranyamoy Chatterjee")) fail("correct mentor name Hiranyamoy Chatterjee is missing from public site content");
+else pass("mentor name uses the confirmed spelling: Hiranyamoy Chatterjee");
 
 const feeScan = ["index.html", "assets/ecat-core.js"].map(read).join("\n");
 if (/no admission fee|ভর্তি ফি নেই|कोई Admission Fee नहीं/i.test(feeScan)) fail("old no-admission-fee promise remains");
@@ -503,6 +525,54 @@ if (!gamesCss.includes("prefers-reduced-motion:reduce") || !gamesCss.includes("@
   fail("learning games styles need reduced-motion and mobile layouts");
 } else pass("learning games styles cover mobile layouts and reduced-motion preferences");
 
+
+const subhaHtml = read("subha-games.html");
+const subhaJs = read("assets/subha-games.js");
+const subhaCss = read("assets/subha-games.css");
+
+const subhaCopyKeys = [...new Set([...subhaHtml.matchAll(/data-copy="([^"]+)"/g)].map(match => match[1]))];
+const subhaCopyStart = subhaJs.indexOf("const copy = {");
+for (const language of ["bi","bn","en"]) {
+  const languageStart = subhaJs.indexOf(language + ": {", subhaCopyStart);
+  const nextStarts = ["bi","bn","en"].filter(other => other !== language)
+    .map(other => subhaJs.indexOf(other + ": {", subhaCopyStart))
+    .filter(position => position > languageStart);
+  const languageEnd = nextStarts.length ? Math.min(...nextStarts) : subhaJs.indexOf("\n  };", languageStart);
+  const dictionary = languageStart >= 0 && languageEnd > languageStart ? subhaJs.slice(languageStart, languageEnd) : "";
+  const availableKeys = new Set([...dictionary.matchAll(/([A-Za-z][A-Za-z0-9]*):"/g)].map(match => match[1]));
+  const missingCopyKeys = subhaCopyKeys.filter(key => !availableKeys.has(key));
+  if (missingCopyKeys.length) fail("Subha Games " + language + " copy is missing page labels: " + missingCopyKeys.join(", "));
+  else pass("Subha Games " + language + " copy covers all " + subhaCopyKeys.length + " page labels");
+}
+if (/No data collection|তথ্য সংগ্রহ নয়/.test(subhaJs)) fail("Subha Games must not make a broad no-data-collection claim");
+else if (!read("privacy-policy.html").includes("Quiz answers and scores are held only in the active page session")) fail("Privacy policy must explain that game answers and scores remain in the active page session");
+else pass("Subha Games uses precise session-only score wording and the privacy policy explains quiz data handling");
+
+if (!html.includes('href="subha-games.html"') || !html.includes('href="learning-games.html" data-i18n="gamesAll"')) fail("homepage must link to Subha Games separately without replacing the original Learning Games & Quizzes collection");
+else pass("homepage promotes Subha Games separately and preserves the original quiz destination");
+if (!subhaHtml.includes('href="learning-games.html"') || !subhaHtml.includes('href="index.html"')) fail("Subha Games must link back to the original quiz hub and ECAT home");
+else pass("Subha Games links back to the original quiz hub and ECAT home");
+for (const topic of ["maths","words","science","knowledge"]) {
+  if (!subhaHtml.includes('data-subha-topic="' + topic + '"') || !subhaJs.includes(topic + ": [")) fail("Subha Games is missing the " + topic + " challenge");
+}
+const subhaQuestionCount = (subhaJs.match(/answer:\s*\d+/g) || []).length;
+if (subhaQuestionCount < 20) fail("Subha Games must include at least 20 answer-checked questions");
+else pass("Subha Games includes 20 answer-checked questions across four challenges");
+if (!["bi","bn","en"].every(lang => subhaHtml.includes('data-game-language="' + lang + '"'))) fail("Subha Games must offer bilingual, Bengali and English language controls");
+else pass("Subha Games has bilingual, Bengali and English display modes");
+if (/\bfetch\s*\(|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|innerHTML\s*=|outerHTML\s*=|\.style\./i.test(subhaJs)) fail("Subha Games must remain local-only, avoid score storage and comply with the strict style CSP");
+else pass("Subha Games has no network score submission, persistent score storage, unsafe HTML sink or inline-style mutation");
+if (!subhaJs.includes("state.selectedAnswer=selected") || !subhaJs.includes("if(state.answered)restoreAnsweredState()") || !subhaJs.includes("if(!byId(\"roundResult\").hidden)renderResult()")) fail("Subha Games must preserve answered feedback and completed results when learners switch language");
+else pass("Subha Games preserves answer feedback, scores and completed results across language changes");
+if ((subhaHtml.match(/class="subha-game-start"><span data-copy="startRound">/g) || []).length !== 4 || (subhaHtml.match(/<b aria-hidden="true">↗<\/b>/g) || []).length < 4) fail("Subha Games language switching must preserve the four decorative launch arrows");
+else pass("Subha Games keeps launch icons intact when translated labels update");
+if (!subhaJs.includes("aria-valuenow") || !subhaCss.includes("prefers-reduced-motion:reduce") || !subhaCss.includes("progress-100")) fail("Subha Games needs accessible progress and reduced-motion support");
+else pass("Subha Games has accessible progress states and reduced-motion support");
+const pagesBuild = read("scripts/prepare-pages.mjs");
+if (!pagesBuild.includes('"privacy-policy.html"') || !pagesBuild.includes('"subha-games.html"') ||
+    !pagesBuild.includes('"privacy-policy.html", "subha-games.html"')) fail("GitHub Pages build allowlist must publish both privacy-policy and Subha Games pages");
+else pass("GitHub Pages build allowlist publishes privacy and Subha Games");
+
 // Search visibility and homepage performance safeguards.
 const performanceHomepage = read("index.html");
 const advertisementAsset = "assets/ecat-advertisement.webp";
@@ -550,7 +620,9 @@ const breadcrumbPages = {
   "about-ecat.html": {name: "About ECAT", canonical: "https://e-cat007.github.io/2025ECAT/about-ecat.html"},
   "boards-and-classes.html": {name: "Boards & classes", canonical: "https://e-cat007.github.io/2025ECAT/boards-and-classes.html"},
   "coaching-danrpur-hooghly.html": {name: "Our learning centres", canonical: "https://e-cat007.github.io/2025ECAT/coaching-danrpur-hooghly.html"},
-  "learning-games.html": {name: "Learning games & quizzes", canonical: "https://e-cat007.github.io/2025ECAT/learning-games.html"}
+  "learning-games.html": {name: "Learning games & quizzes", canonical: "https://e-cat007.github.io/2025ECAT/learning-games.html"},
+  "privacy-policy.html": {name: "Privacy Policy", canonical: "https://e-cat007.github.io/2025ECAT/privacy-policy.html"},
+  "subha-games.html": {name: "ECAT Subha Games", canonical: "https://e-cat007.github.io/2025ECAT/subha-games.html"}
 };
 for (const [file, expected] of Object.entries(breadcrumbPages)) {
   const page = read(file);
@@ -567,7 +639,7 @@ for (const [file, expected] of Object.entries(breadcrumbPages)) {
       items[1]?.name !== expected.name || items[1]?.item !== expected.canonical) {
     fail(file + " has missing or incorrect breadcrumb structured data");
   } else pass(file + " has valid two-step breadcrumb structured data");
-  if (!page.includes('class="breadcrumb"') || !page.includes(expected.name.replace("&", "&amp;"))) {
+  if (!/class=["'][^"']*\bbreadcrumb\b[^"']*["']/.test(page) || !page.includes(expected.name.replace("&", "&amp;"))) {
     fail(file + " must show the same breadcrumb to visitors");
   } else pass(file + " displays its breadcrumb to visitors");
 }
