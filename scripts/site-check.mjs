@@ -109,7 +109,7 @@ if (!programmeJs.includes("2600") || !programmeJs.includes("focusin") || !progra
 else pass("programme slideshow supports 2.6-second autoplay, keyboard/touch navigation and isolated nested gestures");
 if (!programmeCss.includes("object-fit: cover") || !programmeCss.includes("max-width: 760px") || !programmeCss.includes("prefers-reduced-motion: reduce") || !programmeCss.includes("height: clamp")) fail("programme slideshow needs responsive sizing, image cropping and reduced-motion styling");
 else pass("programme slideshow CSS supports responsive sizing and reduced-motion preferences");
-if (!html.includes('href="#learning-gallery">Photos</a>')) fail("quick-access Photos navigation link is missing");
+if (!html.includes('href="#learning-gallery" data-i18n="navPhotos">Photos</a>')) fail("quick-access Photos navigation link is missing");
 else pass("Photos is directly accessible from the main navigation");
 if (!html.includes(".program-photo-early,.program-photo-school,.program-photo-entrance{animation:none!important}")) fail("programme photo reveal animation needs a reduced-motion fallback");
 else pass("programme photo motion respects reduced-motion preferences");
@@ -290,20 +290,20 @@ else pass("Mitra endpoint setting exists in front-end");
 
 
 // ECAT homepage: announcement, shared contacts and cross-linked learning games.
-const batchSection = html.match(/<aside[^>]*id="danrpurMorningBatch"[^>]*>[\\s\\S]*?<\\/aside>/i)?.[0] || "";
+const batchSection = html.match(/<aside[^>]*id="danrpurMorningBatch"[^>]*>[\s\S]*?<\/aside>/i)?.[0] || "";
 if (!batchSection || !batchSection.includes("২ জানুয়ারি ২০২৭") || !batchSection.includes("Bengali-medium")) {
   fail("Danrpur Bengali-medium morning batch must show the 2 January 2027 start date");
 } else pass("Danrpur Bengali-medium morning batch and 2 January 2027 start date are visible");
 if (html.includes("শীঘ্রই শুরু")) fail("outdated 'starting soon' morning-batch wording remains");
 else pass("outdated 'starting soon' wording removed from the homepage");
-const contactDirectory = html.match(/<section[^>]*id="contact-directory"[^>]*>[\\s\\S]*?<\\/section>/i)?.[0] || "";
+const contactDirectory = html.match(/<section[^>]*id="contact-directory"[^>]*>[\s\S]*?<\/section>/i)?.[0] || "";
 for (const number of ["7003818850","8101375578","8900032981","9800487785"]) {
   if (!contactDirectory.includes(number)) fail("ECAT contact directory is missing " + number);
 }
 if (contactDirectory && ["7003818850","8101375578","8900032981","9800487785"].every(number => contactDirectory.includes(number))) {
   pass("all four ECAT phone numbers are organised in the homepage contact directory");
 }
-const mainNav = html.match(/<nav aria-label="Sections" class="top desk">([\\s\\S]*?)<\\/nav>/i)?.[1] || "";
+const mainNav = html.match(/<nav aria-label="Sections" class="top desk">([\s\S]*?)<\/nav>/i)?.[1] || "";
 if ((mainNav.match(/Call 7003818850/g) || []).length !== 1) fail("main navigation must keep one direct Call 7003818850 shortcut");
 else pass("main navigation has one clearly identified main call shortcut");
 if (!html.includes('href="learning-games.html"') || !html.includes('id="games"')) fail("homepage learning games section is not connected to its quiz hub");
@@ -324,7 +324,7 @@ for (const topic of ["mathematics","english","science","general"]) {
 if (["mathematics","english","science","general"].every(topic => gamesHtml.includes('data-game-topic="' + topic + '"') && gamesJs.includes(topic + ": ["))) {
   pass("four interactive subject challenges are available");
 }
-const questionCount = (gamesJs.match(/answer:\\s*\\d+/g) || []).length;
+const questionCount = (gamesJs.match(/answer:\s*\d+/g) || []).length;
 if (questionCount < 20) fail("learning games should include at least 20 answer-checked questions");
 else pass("learning games includes 20 answer-checked questions with explanations");
 if (!gamesHtml.includes('data-quiz-language="bn"') || !gamesHtml.includes('data-quiz-language="en"') ||
@@ -333,7 +333,7 @@ else pass("quiz supports Bengali, English and bilingual display");
 if (!gamesJs.includes("paintAnsweredState") || !gamesJs.includes("aria-valuenow") || !gamesJs.includes("prefers-reduced-motion")) {
   fail("quiz progress, feedback or reduced-motion behaviour is missing");
 } else pass("quiz includes accessible progress, answer feedback and reduced-motion behaviour");
-if (/\\bfetch\\s*\\(|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|innerHTML\\s*=|outerHTML\\s*=/i.test(gamesJs)) {
+if (/\bfetch\s*\(|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|innerHTML\s*=|outerHTML\s*=/i.test(gamesJs)) {
   fail("quiz must not send student data, store scores or write answers as HTML");
 } else pass("quiz runs locally without network requests, score storage or unsafe HTML sinks");
 if (!gamesHtml.includes('href="index.html#classes"') || !gamesHtml.includes('href="index.html#enquiry"')) {
