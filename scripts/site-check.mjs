@@ -66,16 +66,16 @@ for (const [label, needle] of [
   if (count !== 1) fail("homepage should contain exactly one " + label + " meta tag (found " + count + ")");
   else pass("homepage has one " + label + " meta tag");
 }
-const programSlide = html.match(/<article[^>]*class="ad-slide program-feature"[^>]*>[\\s\\S]*?<\\/article>/i)?.[0] || "";
+const programSlide = html.match(/<article[^>]*class="ad-slide program-feature"[^>]*>[\s\S]*?<\/article>/i)?.[0] || "";
 if (!programSlide) fail("programme showcase slide is missing");
 else {
   for (const photoId of ["8363040", "3231358", "4622108"]) {
-    const imageTag = programSlide.match(new RegExp("<img\\\\b[^>]*photos/" + photoId + "/[^>]*>", "i"))?.[0];
+    const imageTag = programSlide.match(new RegExp("<img\\b[^>]*photos/" + photoId + "/[^>]*>", "i"))?.[0];
     if (!imageTag) fail("programme stock photo " + photoId + " is missing");
     else {
-      if (!/\\\\balt="[^"]+"/i.test(imageTag)) fail("programme photo " + photoId + " is missing descriptive alt text");
-      if (!/\\\\bloading="lazy"/i.test(imageTag)) fail("programme photo " + photoId + " should be lazy-loaded");
-      if (!/\\\\bdecoding="async"/i.test(imageTag)) fail("programme photo " + photoId + " should decode asynchronously");
+      if (!/\balt="[^"]+"/i.test(imageTag)) fail("programme photo " + photoId + " is missing descriptive alt text");
+      if (!/\bloading="lazy"/i.test(imageTag)) fail("programme photo " + photoId + " should be lazy-loaded");
+      if (!/\bdecoding="async"/i.test(imageTag)) fail("programme photo " + photoId + " should decode asynchronously");
     }
   }
   if (!programSlide.includes("Illustrative stock photos:")) fail("programme stock-photo attribution is missing");
