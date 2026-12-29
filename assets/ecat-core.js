@@ -335,6 +335,10 @@
     contactExtraAction:'इस नंबर पर कॉल करें ↗'
   });
 
+  Object.assign(translations.bn,{navPhotos:'ছবি'});
+  Object.assign(translations.en,{navPhotos:'Photos'});
+  Object.assign(translations.hi,{navPhotos:'तस्वीरें'});
+
   const heroTitleElement = document.querySelector('[data-i18n-html="heroTitle"]');
   const defaultHeroTitleNodes = heroTitleElement
     ? Array.from(heroTitleElement.childNodes).map((node) => node.cloneNode(true))
