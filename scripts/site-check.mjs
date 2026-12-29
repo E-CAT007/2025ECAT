@@ -174,31 +174,31 @@ const premiumSource = read("assets/ecat-premium.js");
 if (!premiumSource.includes("#campus-gallery .gallery-heading") || premiumSource.includes("#learning-gallery")) fail("premium scroll-reveal must target the restored gallery ID");
 else pass("premium scroll-reveal targets the restored gallery ID");
 
-const heroHeading = html.match(/<h1 lang="en-IN">([\\s\\S]*?)<\\/h1>/)?.[1] || "";
+const heroStart = html.indexOf('<h1 lang="en-IN">');
+const heroEnd = html.indexOf("</h1>", heroStart);
+const heroHeading = heroStart >= 0 && heroEnd >= 0 ? html.slice(heroStart, heroEnd + 5) : "";
 if (!heroHeading.includes('data-i18n="heroTitle"') || !heroHeading.includes('class="hero-sub" data-i18n="heroSubtitle"')) fail("hero title and board subtitle must be separate semantic translation nodes");
 else pass("hero heading uses separate, safe title and board-subtitle translation nodes");
 if (html.includes("data-i18n-html")) fail("homepage must not inject translated markup through data-i18n-html");
 else pass("homepage does not use HTML-bearing translation attributes");
 
 const coreSource = read("assets/ecat-core.js");
-
-function extractBalancedObject(source, searchFrom) {
-  const start = source.indexOf("{", searchFrom);
-  if (start < 0) return "";
+function extractBalancedObject(source, openingBraceIndex) {
+  if (source[openingBraceIndex] !== "{") return "";
   let depth = 0;
   let quote = null;
   let escaped = false;
-  for (let i = start; i < source.length; i++) {
+  for (let i = openingBraceIndex; i < source.length; i++) {
     const char = source[i];
     if (quote) {
       if (escaped) escaped = false;
-      else if (char === "\\\\") escaped = true;
+      else if (char === "\\") escaped = true;
       else if (char === quote) quote = null;
       continue;
     }
-    if (char === "'" || char === '"' || char === "`") quote = char;
+    if (char === "'" || char === '"' || char === "\`") quote = char;
     else if (char === "{") depth++;
-    else if (char === "}" && --depth === 0) return source.slice(start, i + 1);
+    else if (char === "}" && --depth === 0) return source.slice(openingBraceIndex, i + 1);
   }
   return "";
 }
@@ -206,28 +206,36 @@ function getLanguageDictionarySource(language) {
   const declaration = coreSource.indexOf("const translations={");
   const languageMarker = declaration >= 0 ? coreSource.indexOf(language + ":{", declaration) : -1;
   if (languageMarker < 0) return "";
-  let combined = extractBalancedObject(coreSource, languageMarker + language.length);
+  let combined = extractBalancedObject(coreSource, languageMarker + language.length + 1);
   const marker = "Object.assign(translations." + language + ",{";
-  let cursor = 0;
+  let cursor = declaration;
   while (true) {
     const assignment = coreSource.indexOf(marker, cursor);
     if (assignment < 0) break;
-    const object = extractBalancedObject(coreSource, assignment + marker.length - 1);
+    const openingBrace = assignment + marker.length - 1;
+    const object = extractBalancedObject(coreSource, openingBrace);
     if (!object) break;
-    combined += "\\n" + object;
-    cursor = assignment + marker.length + object.length;
+    combined += "\n" + object;
+    cursor = openingBrace + object.length;
   }
   return combined;
 }
-const homepageTranslationKeys = [...new Set([...html.matchAll(/\\bdata-i18n="([^"]+)"/g)].map(match => match[1]))];
+const homepageTranslationKeys = [...new Set([...html.matchAll(/data-i18n="([^"]+)"/g)].map(match => match[1]))];
 for (const language of ["bn", "en", "hi"]) {
   const dictionary = getLanguageDictionarySource(language);
-  const missingKeys = homepageTranslationKeys.filter(key =>
-    !new RegExp("(^|[,{\\\\s])" + key + ":\\\\s*['\\\\\"\\\\x60]", "m").test(dictionary)
-  );
+  const dictionaryKeys = new Set([...dictionary.matchAll(/([A-Za-z][A-Za-z0-9]*):\s*['"\x60]/g)].map(match => match[1]));
+  const missingKeys = homepageTranslationKeys.filter(key => !dictionaryKeys.has(key));
   if (missingKeys.length) fail(language + " translation dictionary is missing homepage keys: " + missingKeys.join(", "));
   else pass(language + " translation dictionary covers all " + homepageTranslationKeys.length + " homepage text fields");
 }
+const translatedHeroTitles = [...coreSource.matchAll(/heroTitle:'([^']*)'/g)].map(match => match[1]);
+const translatedHeroSubtitles = [...coreSource.matchAll(/heroSubtitle:'([^']*)'/g)].map(match => match[1]);
+if (translatedHeroTitles.length < 6 || translatedHeroTitles.some(value => /[<>]/.test(value))) fail("hero title translations must be plain text in Bengali, English and Hindi dictionaries");
+else pass("hero title dictionary values are plain text; no HTML tags can leak into the page");
+if (translatedHeroSubtitles.length < 6 || translatedHeroSubtitles.some(value => /[<>]/.test(value)) || !translatedHeroSubtitles.every(value => ["CBSE", "ICSE/CISCE", "WBBSE", "WBCHSE"].every(board => value.includes(board)))) fail("all language dictionaries must provide the complete plain-text board subtitle");
+else pass("all language dictionaries preserve the complete board subtitle as plain text");
+if (coreSource.includes("renderHeroTitle") || coreSource.includes("restoreHeroTitle")) fail("legacy HTML-parsing hero renderer must be removed");
+else pass("legacy fragile HTML parser is removed from language switching");
 
 if (/\b(?:innerHTML|outerHTML)\s*=|insertAdjacentHTML\s*\(|document\.write\s*\(/i.test(coreSource)) {
   fail("ECAT core must not write translated content through HTML sinks");
