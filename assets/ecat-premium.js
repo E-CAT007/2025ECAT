@@ -20,7 +20,7 @@
   if(topBtn)topBtn.addEventListener('click',()=>scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
 
   // Reveal sections and learning cards as they enter the viewport.
-  const revealTargets=[...document.querySelectorAll('#classes h2,#classes .card,#method h2,#method ol li,#route h2,#connect .connect-heading,#connect .connect-card,#connect .review-highlight,#connect .connect-address,#enquiry h2,#enquiry form,footer h2,footer p,.trust-item,.learning-point-card,.mentor-profile-card,.share-shell')];
+  const revealTargets=[...document.querySelectorAll('#learning-gallery .gallery-heading,#learning-gallery .programme-slideshow,#showcase .showcase-heading,#showcase .ad-carousel,#classes h2,#classes .card,#classes .grid,#method h2,#method ol li,#route h2,#connect .connect-heading,#connect .connect-card,#connect .review-highlight,#connect .connect-address,#enquiry h2,#enquiry form,footer h2,footer p,.trust-item,.learning-point-card,.mentor-profile-card,.share-shell')];
   revealTargets.forEach((el,i)=>{el.classList.add('reveal');el.classList.add('reveal-delay-'+(i%5));});
   if('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches){
     root.classList.add('reveal-ready');
