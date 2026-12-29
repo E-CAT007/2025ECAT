@@ -237,7 +237,7 @@
     routeTitle:'ECAT-এ পৌঁছনোর রাস্তা খুঁজুন',
     routeIntro:'Danrpur Main Centre পর্যন্ত আনুমানিক দূরত্ব ও সময় জানতে স্কুল বা পরিচিত স্থান বেছে নিন।',
     contactDirectoryTitle:'প্রয়োজন অনুযায়ী যোগাযোগ করুন',
-    contactDirectoryIntro:'সাধারণ তথ্য, ক্লাস, ব্যাচ বা শিক্ষামূলক পরামর্শের জন্য সঠিক নম্বরে যোগাযোগ করুন।',centresIntro:'Danrpur হলো Main Centre। যাঁদের Danrpur-এ আসতে অসুবিধা হয়, তাঁদের জন্য ECAT · Puinan (Babnan More)-এ আলাদা Coaching Point রয়েছে।',mitraNote:'Mitra-কে ECAT-এর ক্লাস, ভর্তি, ফি, ব্যাচ, শিক্ষাকেন্দ্র ও যোগাযোগের তথ্য জিজ্ঞাসা করুন। স্কুলের বিষয় বোঝা, পরীক্ষার উত্তর, প্রজেক্ট বা হোমওয়ার্কেও সাহায্য চাইতে পারেন। ব্যক্তিগত তথ্য দেবেন না।'
+    contactDirectoryIntro:'সাধারণ তথ্য, ক্লাস, ব্যাচ বা শিক্ষামূলক পরামর্শের জন্য সঠিক নম্বরে যোগাযোগ করুন।',centresIntro:'Danrpur হলো Main Centre। যাঁদের Danrpur-এ আসতে অসুবিধা হয়, তাঁদের জন্য ECAT · Puinan (Babnan More)-এ আলাদা Coaching Point রয়েছে।',mitraNote:'Mitra-কে ECAT-এর ক্লাস, ভর্তি, ব্যাচ, শিক্ষাকেন্দ্র, ফি ও যোগাযোগের তথ্য জিজ্ঞাসা করুন। ব্যক্তিগত শিক্ষামূলক পরামর্শের জন্য Coaching বা Counselling টিমের সঙ্গে সরাসরি যোগাযোগ করুন। নিজের ব্যক্তিগত তথ্য দেবেন না।'
   });
   Object.assign(translations.en,{
     heroTitle:'Do more than teach—<span>help your child learn with understanding and care.</span>',
@@ -263,7 +263,7 @@
     routeTitle:'Find your way to ECAT',
     routeIntro:'Choose a school or landmark to see the approximate distance and travel time to our Danrpur Main Centre.',
     contactDirectoryTitle:'Choose the right contact',
-    contactDirectoryIntro:'For general information, classes, batches or educational guidance, use the relevant contact number.',centresIntro:'Danrpur is the main centre. ECAT · Puinan (Babnan More) is a separate coaching point for students who find travel to Danrpur difficult.',mitraNote:'Ask Mitra about ECAT classes, admission, fees, batches, centres and contact details. You can also ask for help with school subjects, exam answers, projects and homework. Do not share private personal information.'
+    contactDirectoryIntro:'For general information, classes, batches or educational guidance, use the relevant contact number.',centresIntro:'Danrpur is the main centre. ECAT · Puinan (Babnan More) is a separate coaching point for students who find travel to Danrpur difficult.',mitraNote:'Ask Mitra about ECAT classes, admission, batches, learning centres, fees and contacts. For personal academic guidance, contact the Coaching or Counselling team directly. Do not share private information.'
   });
   Object.assign(translations.hi,{
     heroTitle:'सिर्फ पढ़ाएँ नहीं—<span>अपने बच्चे को समझ और देखभाल के साथ सीखने में मदद करें।</span>',
@@ -289,7 +289,7 @@
     routeTitle:'ECAT तक पहुँचने का रास्ता देखें',
     routeIntro:'Danrpur Main Centre तक अनुमानित दूरी और समय देखने के लिए अपना स्कूल या landmark चुनें।',
     contactDirectoryTitle:'सही संपर्क चुनें',
-    contactDirectoryIntro:'सामान्य जानकारी, कक्षाओं, बैच या शैक्षिक मार्गदर्शन के लिए संबंधित नंबर पर संपर्क करें।',centresIntro:'Danrpur मुख्य केंद्र है। जिन्हें Danrpur आने में कठिनाई होती है, उनके लिए ECAT · Puinan (Babnan More) में अलग Coaching Point है।',mitraNote:'Mitra से ECAT की कक्षाओं, प्रवेश, फीस, बैच, केंद्र और संपर्क जानकारी पूछें। स्कूल के विषय, परीक्षा के उत्तर, प्रोजेक्ट और होमवर्क में भी सहायता माँग सकते हैं। अपनी निजी जानकारी साझा न करें।'
+    contactDirectoryIntro:'सामान्य जानकारी, कक्षाओं, बैच या शैक्षिक मार्गदर्शन के लिए संबंधित नंबर पर संपर्क करें।',centresIntro:'Danrpur मुख्य केंद्र है। जिन्हें Danrpur आने में कठिनाई होती है, उनके लिए ECAT · Puinan (Babnan More) में अलग Coaching Point है।',mitraNote:'Mitra से ECAT की कक्षाओं, प्रवेश, बैच, केंद्र, फीस और संपर्क जानकारी पूछें। व्यक्तिगत शैक्षिक मार्गदर्शन के लिए Coaching या Counselling टीम से सीधे संपर्क करें। अपनी निजी जानकारी साझा न करें।'
   });
 
   Object.assign(translations.bn,{
