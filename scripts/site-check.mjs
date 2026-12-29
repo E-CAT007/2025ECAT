@@ -602,9 +602,11 @@ else pass("quiz supports Bengali, English and bilingual display");
 if (!gamesJs.includes("paintAnsweredState") || !gamesJs.includes("aria-valuenow") || !gamesJs.includes("prefers-reduced-motion")) {
   fail("quiz progress, feedback or reduced-motion behaviour is missing");
 } else pass("quiz includes accessible progress, answer feedback and reduced-motion behaviour");
-if (/\bfetch\s*\(|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|innerHTML\s*=|outerHTML\s*=/i.test(gamesJs)) {
-  fail("quiz must not send student data, store scores or write answers as HTML");
-} else pass("quiz runs locally without network requests, score storage or unsafe HTML sinks");
+if (/\bfetch\s*\(|XMLHttpRequest|sendBeacon|sessionStorage|innerHTML\s*=|outerHTML\s*=/i.test(gamesJs)) {
+  fail("quiz must not make network requests or write answers as HTML");
+} else if (!gamesJs.includes('localStorage.getItem("ecatQuizHistory")') || !gamesJs.includes('localStorage.setItem("ecatQuizHistory"')) {
+  fail("quiz must store completed attempts locally on the student's device");
+} else pass("quiz stores only local attempt history, makes no background network requests and avoids unsafe HTML sinks");
 if (!gamesHtml.includes('href="index.html#classes"') || !gamesHtml.includes('href="index.html#enquiry"')) {
   fail("learning games page must link back to ECAT classes and enquiries");
 } else pass("learning games links back to ECAT classes and enquiries");
