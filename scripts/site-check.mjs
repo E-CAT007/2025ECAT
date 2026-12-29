@@ -8,7 +8,7 @@ const read = (file) => fs.readFileSync(file, "utf8");
 for (const file of [
   "index.html","about-ecat.html","boards-and-classes.html","coaching-danrpur-hooghly.html",
   "assets/ecat-core.js","assets/ecat-premium.js","assets/mitra-ai.js","assets/ecat-icon.svg","assets/mitra-human-teacher.webp",
-  "assets/landing-pages.css","robots.txt","sitemap.xml","SECURITY.md"
+  "assets/landing-pages.css","assets/programme-slideshow.css","assets/programme-slideshow.js","robots.txt","sitemap.xml","SECURITY.md"
 ]) {
   if (fs.existsSync(file)) pass("required file exists: " + file);
   else fail("missing required file: " + file);
@@ -78,8 +78,40 @@ else {
       if (!/\bdecoding="async"/i.test(imageTag)) fail("programme photo " + photoId + " should decode asynchronously");
     }
   }
-  if (!programSlide.includes("Illustrative stock photos:")) fail("programme stock-photo attribution is missing");
-  else pass("programme stock-photo credits are present");
+  if (programSlide.includes("Illustrative stock photos:") || programSlide.includes('class="program-photo-credit"')) {
+    fail("programme photo attribution should not be displayed inside the showcase slide");
+  } else pass("programme showcase has no prominent stock-photo attribution line");
+
+  const footerStart = html.indexOf("<footer>");
+  const footerEnd = html.indexOf("</footer>", footerStart);
+  const footer = footerStart >= 0 && footerEnd >= 0 ? html.slice(footerStart, footerEnd + 9) : "";
+  if (!footer.includes('class="footer-photo-credits"')) fail("collapsed educational photo credits are missing from the footer");
+  else if (["8363040", "3231358", "4622108"].some((id) => !footer.includes(id))) {
+    fail("footer photo credits must identify all three Pexels images");
+  } else pass("all three educational photo credits are available in the collapsed footer disclosure");
+
+  const programmeImages = programSlide.split("<img").slice(1).map((part) => "<img" + part.split(">")[0] + ">");
+  for (const photoId of ["8363040", "3231358", "4622108"]) {
+    const imageTag = programmeImages.find((tag) => tag.includes("/photos/" + photoId + "/")) || "";
+    if (!imageTag.includes('srcset="') || !imageTag.includes('sizes="')) {
+      fail("programme photo " + photoId + " needs responsive image candidates");
+    }
+  }
+  if (!programSlide.includes('fetchpriority="high"')) fail("first programme photo should receive high fetch priority");
+  else pass("programme slideshow uses responsive image sizing and prioritises its first image");
+
+  const programmeJs = read("assets/programme-slideshow.js");
+  const programmeCss = read("assets/programme-slideshow.css");
+  if (!programmeJs.includes("IntersectionObserver") || !programmeJs.includes("visibilitychange")) {
+    fail("programme slideshow must pause and resume based on visibility");
+  } else pass("programme slideshow observes viewport and browser-tab visibility");
+  if (!programmeJs.includes("2600") || !programmeJs.includes("focusin") || !programmeJs.includes("touchend")) {
+    fail("programme slideshow autoplay interval or interaction handling is missing");
+  } else pass("programme slideshow has a 2.6-second interval, keyboard focus pause and touch navigation");
+  if (!programmeCss.includes("object-fit: cover") || !programmeCss.includes("max-width: 760px") ||
+      !programmeCss.includes("prefers-reduced-motion: reduce") || !programmeCss.includes("height: clamp")) {
+    fail("programme slideshow needs responsive sizing, image cropping and reduced-motion styling");
+  } else pass("programme slideshow CSS supports responsive sizing and reduced-motion preferences");
 }
 if (!html.includes(".program-photo-early,.program-photo-school,.program-photo-entrance{animation:none!important}")) {
   fail("programme photo reveal animation needs a reduced-motion fallback");
