@@ -14,5 +14,5 @@ name = "MITRA_RATE_LIMITER"
 namespace_id = "20261229"
 
 [ratelimits.simple]
-limit = 20
+limit = 120
 period = 60
