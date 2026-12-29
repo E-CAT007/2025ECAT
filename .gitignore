@@ -16,3 +16,6 @@ dist/
 build/
 .DS_Store
 Thumbs.db
+
+# Generated public Pages staging directory
+_site/
