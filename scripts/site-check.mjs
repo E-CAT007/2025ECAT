@@ -514,41 +514,52 @@ if (/not-for-profit|best local coaching and guidance destination/i.test(read("ab
   fail("About ECAT contains an unsupported not-for-profit or superlative claim");
 } else pass("About ECAT avoids unverified organisation-status and superlative claims");
 
-// Teaching-method section: clarity, student actions, language switching and restrained motion.
+// Teaching-method section: structured learning journey, clear actions and language safety.
 const methodMarkup = html.match(/<section class="method-section" id="method"[\s\S]*?<\/section>/i)?.[0] || "";
 const methodSteps = (methodMarkup.match(/class="method-step"/g) || []).length;
-if (!methodMarkup || methodSteps !== 5) fail("teaching-method section must contain one accessible section with five distinct steps");
-else pass("teaching-method section contains five clearly structured learning steps");
+if (!methodMarkup || methodSteps !== 5 ||
+    !methodMarkup.includes('class="method-heading"') ||
+    !methodMarkup.includes('class="method-step-list"') ||
+    !methodMarkup.includes('class="method-support"')) {
+  fail("teaching-method section must present five steps, a clear heading and a separate student-support area");
+} else pass("teaching-method section contains five learning steps and a clearly separated support area");
 if (!methodMarkup.includes('href="learning-games.html"') ||
     !methodMarkup.includes('id="methodMitraOpen"') ||
     !methodMarkup.includes('href="https://wa.me/918101375578') ||
     !methodMarkup.includes('rel="noopener noreferrer"')) {
-  fail("teaching-method section must link to Prep Arcade, open Mitra and reach the coaching WhatsApp safely");
+  fail("teaching-method section must link to Prep Arcade, open Mitra and reach the teaching team safely");
 } else pass("teaching-method actions connect to Prep Arcade, Mitra and the teaching team");
 const methodCss = read("assets/method-section.css");
 const methodCore = read("assets/ecat-core.js");
 if (!html.includes('href="assets/method-section.css"') ||
+    !methodCss.includes("grid-template-columns:repeat(6,minmax(0,1fr))") ||
     !methodCss.includes("@media(max-width:600px)") ||
     !methodCss.includes("@media(prefers-reduced-motion:reduce)") ||
     !methodCss.includes("@media(forced-colors:active)") ||
     !methodCss.includes(":focus-visible")) {
-  fail("teaching-method design must load external styles and support mobile, reduced-motion, forced-colour and keyboard focus");
-} else pass("teaching-method styling supports responsive layouts, keyboard focus and reduced-motion settings");
+  fail("teaching-method styling must provide the desktop card grid, mobile layout, keyboard focus and motion/accessibility support");
+} else pass("teaching-method styling supports balanced cards, mobile layouts and accessibility preferences");
 if (!methodCore.includes("byId('methodMitraOpen')?.addEventListener('click',openHelp)") ||
     !methodCore.includes("methodSection.lang=lang==='bn'") ||
     !methodCore.includes("methodSection.lang='bn'")) {
   fail("teaching-method Mitra button or section language handling is not connected");
 } else pass("teaching-method Mitra button opens the existing assistant and language semantics follow the selected language");
-for (const key of ["methodKicker","methodIntro","methodStep1Desc","methodStep2Desc","methodStep3Desc","methodStep4Desc","methodStep5Desc","methodGamesCta","methodMitraCta","methodContactCta"]) {
+for (const key of ["methodKicker","methodIntro","methodSupportTitle","methodSupportDesc","methodStep1Desc","methodStep2Desc","methodStep3Desc","methodStep4Desc","methodStep5Desc","methodGamesCta","methodMitraCta","methodContactCta"]) {
   if (!methodCore.includes(key + ":")) fail("teaching-method language copy is missing " + key);
 }
 if (["translations.bn","translations.en","translations.hi"].every(lang =>
   methodCore.includes("Object.assign(" + lang) && methodCore.includes("methodStep5Desc:"))) {
   pass("teaching-method content has Bengali, English and Hindi translations");
 } else fail("teaching-method content must be translated into Bengali, English and Hindi");
-if (methodMarkup.includes('data-i18n="methodNote"') && /Mitra.{0,100}(solv|সমাধান করে দেয়|हल कर)/i.test(methodMarkup)) {
-  fail("teaching-method note must not overstate Mitra's current subject-solving capability");
-} else pass("teaching-method copy avoids promising unavailable automated subject tutoring");
+if (!methodCore.includes("প্রতিটি পাঠে শিক্ষার্থী যেন বিষয়টি বুঝতে পারে") ||
+    !methodCore.includes("Each lesson should help a learner understand a topic") ||
+    !methodCore.includes("हर पाठ में विद्यार्थी विषय को समझें")) {
+  fail("teaching-method translations must use the revised Bengali, English and Hindi copy");
+} else pass("Bengali, English and Hindi teaching-method introductions use the revised copy");
+if (!methodMarkup.includes('data-i18n="methodNote"') ||
+    !methodCore.includes("Mitra provides general information about ECAT")) {
+  fail("teaching-method note must accurately describe Mitra's current information-only scope");
+} else pass("teaching-method copy accurately describes Mitra's current information-only scope");
 
 // Interactive learning-games hub: page metadata, subject access, local-only quiz logic and accessibility.
 const gamesHtml = read("learning-games.html");
