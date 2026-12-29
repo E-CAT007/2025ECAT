@@ -3,41 +3,56 @@
 **Excellence Centre for Academic Transformation**  
 *One Destination. Every Academic Dream.*
 
-## Recommended share link
-https://e-cat007.github.io/ecat/
+## Official website
 
-## Existing address (kept working)
 https://e-cat007.github.io/2025ECAT/
 
-The existing address remains available. The shorter **/ecat/** address is prepared in the public repository and becomes live after its one-time GitHub Pages setting is enabled.
+This existing address is the canonical public website. Keep using it until a separately configured custom domain or short URL is verified and redirected.
 
-### Activate the short address
-1. Open https://github.com/E-CAT007/ecat
-2. Select **Settings → Pages**.
-3. Under **Build and deployment**, set **Source** to **GitHub Actions**.
-4. Open **Actions → Deploy ECAT Learning Hub → Run workflow**.
-5. When deployment succeeds, share **https://e-cat007.github.io/ecat/**.
+## What ECAT does
+
+ECAT is a student-first, not-for-profit educational initiative serving learners and families around Danrpur and Puinan, Hooghly, West Bengal.
+
+- Play Group to Class XII.
+- Bengali and English medium.
+- WBBSE, WBCHSE, CBSE and CISCE (ICSE/ISC) learning support.
+- Science, Commerce and Arts, plus selected entrance preparation.
+- Chapter explanations, practice, tests, feedback and student guidance.
+- Need-based free educational support may be available after counselling and assessment for students with genuine financial need.
+
+**Fees are discussed only after counselling.** Do not publish fee amounts or promise free support for every student.
 
 ## Learning points
-- **Main Centre:** Danrpur Tematha More, Gobindapur, Polba-Dadpur, Hooghly, West Bengal 712305 (W59X+QQX).
-- **Puinan Special Coaching Point:** Main road at Babnan More. A separate ECAT coaching point for students who cannot travel to Danrpur. A small initial batch; future intake may increase depending on availability.
 
-## Programmes
-Play Group to Class XII; Bengali and English medium; WBBSE, WBCHSE, CBSE and CISCE; Science, Commerce and Arts; foundation and selected entrance preparation.
+- **Danrpur Main Centre:** Danrpur Tematha More, Gobindapur, Polba-Dadpur, Hooghly, West Bengal 712305 (W59X+QQX).
+- **Puinan Special Coaching Point:** Main road at Babnan More, Puinan, Hooghly.
 
 ## Contacts
-- **Coaching enquiries (WhatsApp):** 8101375578
-- **Counselling & mentor guidance (WhatsApp):** 8900032981 — Hiranyamoy Chatterjee, Senior Guide & Mentor; Doctor, Lawyer; 42+ years of teaching experience.
-- **Phone calls:** 7003818850 · 8900032981 · 8101375578 · 9800487785
+
+- **Coaching WhatsApp:** 8101375578
+- **Counselling & mentor guidance:** 8900032981 — Hiranyamoy Chatterjee, Senior Guide & Mentor
+- **Other call numbers:** 7003818850 · 9800487785
 - **Email:** chatterjee.subha24@gmail.com
 
 ## Public profiles
-- Google Business: https://share.google/VwIIbLHQxvUFkw81a4
+
+- Google Business Profile: https://share.google/VwIIbLHQxvUFkw81a4
 - YouTube: https://www.youtube.com/@ecatforu
 - Facebook: https://www.facebook.com/subham.chatterjee.75
 - LinkedIn: https://www.linkedin.com/in/subhachat24/
 
-## Website features
-Bengali + English default language; selectable Bengali, English or Hindi; six-slide animated gallery with the original ECAT advertisement and five illustrative educational photographs; grouped school dropdown with all 13 route entries; Danrpur and Puinan learning points; mentor/counselling profile; WhatsApp and email enquiry preparation; Mitra guided text and browser-voice helper.
+## Search and security
 
-Mitra answers common ECAT questions with guided local responses. Fully open-ended generative AI and automatic WhatsApp Business replies require a secure server-side integration.
+- Sitemap: https://e-cat007.github.io/2025ECAT/sitemap.xml
+- Crawler rules: https://e-cat007.github.io/2025ECAT/robots.txt
+- Security policy: SECURITY.md
+- Security contact: .well-known/security.txt
+- Free launch guide: SECURITY_LAUNCH_CHECKLIST.md
+
+## Mitra
+
+Mitra is designed as an academic assistant for the boards and subjects listed above. The public website must never contain model/search API secrets. The AI endpoint is not active until the owner deploys the Worker and configures private Cloudflare secrets. See MITRA_SETUP.md.
+
+## GitHub Pages
+
+The current live site is a static GitHub Pages website. A `_headers` file is included as a future-ready policy for Cloudflare Pages, but GitHub Pages does not apply that file. The homepage meta Content Security Policy is the browser-level policy for the current GitHub Pages host.
