@@ -564,6 +564,8 @@ if (/\bfetch\s*\(|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|innerHTM
 else pass("Subha Games has no network score submission, persistent score storage, unsafe HTML sink or inline-style mutation");
 if (!subhaJs.includes("state.selectedAnswer=selected") || !subhaJs.includes("if(state.answered)restoreAnsweredState()") || !subhaJs.includes("if(!byId(\"roundResult\").hidden)renderResult()")) fail("Subha Games must preserve answered feedback and completed results when learners switch language");
 else pass("Subha Games preserves answer feedback, scores and completed results across language changes");
+if ((subhaHtml.match(/class="subha-game-start"><span data-copy="startRound">/g) || []).length !== 4 || (subhaHtml.match(/<b aria-hidden="true">↗<\/b>/g) || []).length < 4) fail("Subha Games language switching must preserve the four decorative launch arrows");
+else pass("Subha Games keeps launch icons intact when translated labels update");
 if (!subhaJs.includes("aria-valuenow") || !subhaCss.includes("prefers-reduced-motion:reduce") || !subhaCss.includes("progress-100")) fail("Subha Games needs accessible progress and reduced-motion support");
 else pass("Subha Games has accessible progress states and reduced-motion support");
 const pagesBuild = read("scripts/prepare-pages.mjs");
