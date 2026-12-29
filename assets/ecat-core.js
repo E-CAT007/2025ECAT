@@ -158,24 +158,55 @@
     showSlide(0);updatePause();
   }
 
-  // The enquiry form opens the correct WhatsApp Business line or the real email composer.
-  const form=byId('f');
-  if(form){form.addEventListener('submit',event=>{
-    event.preventDefault();
-    const val=id=>byId(id)?.value?.trim()||'';
-    const name=val('n'),course=val('c'),question=val('m'),point=val('learningPoint')||'Need guidance';
-    const action=event.submitter?.value||'wa';
-    const channel=val('contactChoice')||'coaching';
-    const recipient=channel==='counselling'?'918900032981':'918101375578';
-    const label=channel==='counselling'?'Counselling / mentor guidance for Hiranyamoy Chatterjee':'Coaching enquiry';
-    const body=[`ECAT ${label}`,`Student: ${name}`,`Class / course: ${course}`,`Preferred learning point: ${point}`,`Question: ${question||'Please contact me with admission information.'}`].join('\n');
-    const url=action==='email'
-      ?`mailto:chatterjee.subha24@gmail.com?subject=${encodeURIComponent('ECAT admission enquiry · '+course)}&body=${encodeURIComponent(body)}`
-      :`https://wa.me/${recipient}?text=${encodeURIComponent(body)}`;
-    const link=byId('s');
-    if(link){link.replaceChildren();link.classList.add('form-status-ready');const message=document.createElement('span');message.textContent=action==='email'?'Your email app should open with the enquiry details. Please press Send there.':'WhatsApp should open with the enquiry details. Please press Send in WhatsApp.';link.append(message,document.createTextNode(' '));addLink(link,action==='email'?'Open email again ↗':'Open WhatsApp again ↗',url);}
-    const anchor=document.createElement('a');anchor.href=url;anchor.target='_blank';anchor.rel='noopener noreferrer';anchor.style.position='absolute';anchor.style.left='-9999px';document.body.append(anchor);anchor.click();anchor.remove();
-  });}
+  // Secure admission enquiry: native validation, bounded text, allowlisted contacts and encoded URLs.
+  const cleanFormText = (value, maxLength = 400) => String(value ?? '')
+    .replace(/[\u0000-\u001F\u007F]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, maxLength);
+  const form = byId('f');
+  if (form) {
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      if (!form.checkValidity()) { form.reportValidity(); return; }
+      const val = (id, maxLength = 400) => cleanFormText(byId(id)?.value ?? '', maxLength);
+      const name = val('n', 80);
+      const course = val('c', 80);
+      const question = val('m', 400);
+      const point = val('learningPoint', 100) || 'Need guidance';
+      if (name.length < 2 || course.length < 2) {
+        const status = byId('s');
+        if (status) status.textContent = 'Please enter a valid student name and choose a class or course.';
+        byId('n')?.focus();
+        return;
+      }
+      const channel = val('contactChoice', 20);
+      const recipient = channel === 'counselling' ? '918900032981' : '918101375578';
+      const label = channel === 'counselling' ? 'Counselling / mentor guidance for Hiranyamoy Chatterjee' : 'Coaching enquiry';
+      const body = [`ECAT ${label}`, `Student: ${name}`, `Class / course: ${course}`, `Preferred learning point: ${point}`, `Question: ${question || 'Please contact me with admission information.'}`].join('\n');
+      const action = event.submitter?.value === 'email' ? 'email' : 'wa';
+      const url = action === 'email'
+        ? `mailto:chatterjee.subha24@gmail.com?subject=${encodeURIComponent(cleanFormText('ECAT admission enquiry · ' + course, 120))}&body=${encodeURIComponent(body)}`
+        : `https://wa.me/${recipient}?text=${encodeURIComponent(body)}`;
+      const status = byId('s');
+      if (status) {
+        status.replaceChildren();
+        status.classList.add('form-status-ready');
+        const message = document.createElement('span');
+        message.textContent = action === 'email' ? 'Your email app should open with the enquiry details. Please press Send there.' : 'WhatsApp should open with the enquiry details. Please press Send in WhatsApp.';
+        status.append(message, document.createTextNode(' '));
+        addLink(status, action === 'email' ? 'Open email again ↗' : 'Open WhatsApp again ↗', url);
+      }
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.target = '_blank';
+      anchor.rel = 'noopener noreferrer';
+      anchor.className = 'sr-only';
+      document.body.append(anchor);
+      anchor.click();
+      anchor.remove();
+    });
+  }
 
   // Share / copy: use the existing LIVE GitHub Pages address, not the unenabled short repository.
   const officialUrl='https://e-cat007.github.io/2025ECAT/';
@@ -472,11 +503,17 @@
     return 'unknown';
   }
   let inappropriateAttempts=0;
+  let lastLocalMitraAction=0;
   function askMitra(question){
-    const q=question.trim();if(!q)return;
+    const message=String(question??'').replace(/[\u0000-\u001F\u007F]/g,' ').replace(/\s+/g,' ').trim().slice(0,300);
+    if(message.length<2){if(helpStatus)helpStatus.textContent='Please enter at least two characters.';return;}
+    const now=Date.now();
+    if(now-lastLocalMitraAction<1000){if(helpStatus)helpStatus.textContent='Please wait a moment before sending another question.';return;}
+    lastLocalMitraAction=now;
+    const q=message;
     const lang=helpLanguage();
     const abusive=/(\b(?:fuck|fucking|motherfucker|bitch|bastard|asshole|cunt|dickhead|slut|whore|nigger|faggot|madarchod|bhenchod|behenchod|chutiya|gaand|gandu|harami|randi|bhosd)\b|চোদা|চুদ|খানকি|মাগি|বোকাচোদা|হারামজাদা)/i.test(q);
-    addMessage(q,true);
+    addMessage(message,true);
     if(abusive){
       inappropriateAttempts++;
       const warning=lang==='hi'
