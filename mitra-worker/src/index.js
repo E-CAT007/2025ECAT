@@ -139,6 +139,41 @@ function searchQuery(question, board, classLevel, subject, language) {
   return parts.join(" ").slice(0, 1700);
 }
 
+async function readJsonLimited(request) {
+  const length = Number(request.headers.get("Content-Length") || 0);
+  if (length > MAX_BODY_BYTES) throw new Error("BODY_TOO_LARGE");
+  if (!request.body) throw new Error("EMPTY_BODY");
+  const reader = request.body.getReader();
+  const chunks = [];
+  let total = 0;
+  while (true) {
+    const part = await reader.read();
+    if (part.done) break;
+    total += part.value.byteLength;
+    if (total > MAX_BODY_BYTES) { await reader.cancel(); throw new Error("BODY_TOO_LARGE"); }
+    chunks.push(part.value);
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+
+async function verifyTurnstile(token, secret, ip, expectedHostname) {
+  if (!secret) return true;
+  if (!token) return false;
+  try {
+    const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ secret, response: token, remoteip: ip }),
+      signal: AbortSignal.timeout(8_000)
+    });
+    if (!response.ok) return false;
+    const verdict = await response.json();
+    return verdict.success === true && verdict.hostname === expectedHostname && verdict.action === "mitra-chat";
+  } catch (_) { return false; }
+}
 export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
