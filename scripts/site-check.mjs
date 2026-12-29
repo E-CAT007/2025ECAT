@@ -7,7 +7,7 @@ const read = (file) => fs.readFileSync(file, "utf8");
 
 for (const file of [
   "index.html","about-ecat.html","boards-and-classes.html","coaching-danrpur-hooghly.html","learning-games.html",
-  "assets/ecat-core.js","assets/ecat-premium.js","assets/mitra-ai.js","assets/ecat-icon.svg","assets/mitra-human-teacher.webp",
+  "assets/ecat-core.js","assets/ecat-premium.js","assets/mitra-ai.js","assets/ecat-icon.svg","assets/ecat-logo-original.jpg","assets/mitra-human-teacher.webp",
   "assets/landing-pages.css","assets/programme-slideshow.css","assets/programme-slideshow.js","assets/learning-games.css","assets/learning-games.js","robots.txt","sitemap.xml","SECURITY.md"
 ]) {
   if (fs.existsSync(file)) pass("required file exists: " + file);
@@ -303,6 +303,34 @@ for (const number of ["7003818850","8101375578","8900032981","9800487785"]) {
 if (contactDirectory && ["7003818850","8101375578","8900032981","9800487785"].every(number => contactDirectory.includes(number))) {
   pass("all four ECAT phone numbers are organised in the homepage contact directory");
 }
+
+// Puinan batch enquiries must go to the coaching WhatsApp, not the separate counselling line.
+const centresPage = read("coaching-danrpur-hoogly.html");
+const puinanPages = html + "\n" + centresPage;
+if (/href="https:\/\/wa\.me\/918900032981[^"]*(Puinan|Babnan)/i.test(puinanPages) ||
+    !/href="https:\/\/wa\.me\/918101375578[^"]*(Puinan|Babnan)/i.test(html) ||
+    !/href="https:\/\/wa\.me\/918101375578[^"]*(Puinan|Babnan)/i.test(centresPage)) {
+  fail("Puinan enquiry buttons must use Coaching WhatsApp 8101375578 on both pages");
+} else pass("Puinan enquiry buttons use Coaching WhatsApp 8101375578 on both pages");
+
+// Mitra admission replies must give the direct WhatsApp and main call options in all four language modes.
+const ecatCore = read("assets/ecat-core.js");
+const admissionReplies = [...ecatCore.matchAll(/admission:'([\\s\\S]*?)',about:/g)].map(match => match[1]);
+if (admissionReplies.length !== 4 || !admissionReplies.every(answer =>
+  answer.includes("8101375578") && answer.includes("7003818850"))) {
+  fail("Mitra admission replies must include Coaching WhatsApp 8101375578 and the main call line 7003818850 in all languages");
+} else pass("Mitra admission replies include WhatsApp and the main call line in four language modes");
+if (!ecatCore.includes("if(key==='admission')addAdmissionHandoff(lang)") ||
+    !ecatCore.includes("tel:+917003818850")) {
+  fail("Mitra admission answer must display working WhatsApp and tap-to-call actions");
+} else pass("Mitra admission answer displays direct WhatsApp and tap-to-call actions");
+if (!html.includes('data-i18n="mitraNote"') ||
+    !["mitraNote:'Mitra-কে","mitraNote:'Ask Mitra","mitraNote:'Mitra से"].every(text => ecatCore.includes(text))) {
+  fail("Mitra website-guidance note must be localised in Bengali, English and Hindi");
+} else pass("Mitra website and study-help guidance is localised in Bengali, English and Hindi");
+if (!html.includes('"logo": "https://e-cat007.github.io/2025ECAT/assets/ecat-logo-original.jpg"')) {
+  fail("EducationalOrganization JSON-LD must reference the original ECAT logo");
+} else pass("EducationalOrganization JSON-LD uses the original ECAT logo");
 const mainNav = html.match(/<nav aria-label="Sections" class="top desk">([\s\S]*?)<\/nav>/i)?.[1] || "";
 if ((mainNav.match(/Call 7003818850/g) || []).length !== 1) fail("main navigation must keep one direct Call 7003818850 shortcut");
 else pass("main navigation has one clearly identified main call shortcut");
