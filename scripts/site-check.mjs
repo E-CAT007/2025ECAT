@@ -207,6 +207,12 @@ if (homepage.includes("Live sources")) fail("Mitra launcher must not claim live 
 else pass("Mitra launcher does not promise unavailable live sources");
 if (!homepage.includes("ECAT · Puinan (Babnan More)")) fail("Puinan coaching point name should include both Puinan and Babnan More");
 else pass("Puinan centre is named consistently with its Babnan More landmark");
+if (!homepage.includes('id="learning-points"') || !mitraCore.includes("'#learning-points'")) {
+  fail("Mitra centre shortcut does not point to the learning-centres section");
+} else pass("Mitra centre shortcut points to the correct learning-centres section");
+if (!homepage.includes('id="enquiry"') || !mitraCore.includes("'#enquiry'")) {
+  fail("Mitra admission and fee shortcuts do not point to the enquiry form");
+} else pass("Mitra admission and fee shortcuts point to the enquiry form");
 if (!mitraCore.includes("quickLabels={bi:['Admission / ভর্তি'") || !mitraCore.includes("'Study help'")) {
   fail("Mitra quick questions should include admission and study-help shortcuts");
 } else pass("Mitra offers admission and study-help quick questions");
