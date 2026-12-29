@@ -10,25 +10,23 @@ This upgrade preserves the ECAT website and adds a secure AI tutor for WBBSE, WB
 - **Bot protection:** Cloudflare Turnstile, on the free plan.
 - **Rate limiting:** Cloudflare native Workers Rate Limiting binding in `wrangler.toml`.
 
-## Step 1 — Create the Cloudflare Worker
+## Step 1 — Deploy the Cloudflare Worker using Wrangler
 
-1. Open https://dash.cloudflare.com/ and sign in.
-2. Go to **Workers & Pages** and create a Worker named `ecat-mitra-api`.
-3. Replace the Worker code with `mitra-worker/src/index.js` from this repository.
-4. Add the Workers AI binding:
-   - Type: Workers AI
-   - Variable name: `AI`
-5. Add the plain-text variable:
-   - Name: `ALLOWED_ORIGIN`
-   - Value: `https://e-cat007.github.io`
-6. Configure the native Rate Limiting binding shown in `mitra-worker/wrangler.toml`:
-   - Binding: `MITRA_RATE_LIMITER`
-   - Limit: 120 requests
-   - Period: 60 seconds
-7. Deploy the Worker.
+The Worker uses both a Workers AI binding and a native Rate Limiting binding. Cloudflare documents that this binding is configured through Wrangler CLI 4.36.0 or later, not as a simple dashboard toggle.
 
-The Worker deliberately fails closed if the rate-limiter binding or Turnstile secret is missing.
+1. Create a free account at https://dash.cloudflare.com/.
+2. Install Node.js LTS from https://nodejs.org/ if it is not already installed.
+3. Download the ECAT branch ZIP: https://github.com/E-CAT007/2025ECAT/archive/refs/heads/mitra-ai-study-tutor.zip and extract it.
+4. Open Windows Terminal or PowerShell.
+5. Install Wrangler: `npm install --global wrangler`.
+6. Check `wrangler --version`; it must be 4.36.0 or later.
+7. Change directory into the extracted `mitra-worker` folder.
+8. Run `wrangler login` and approve the Cloudflare connection in your browser.
+9. Run `wrangler deploy`.
 
+The supplied `wrangler.toml` defines Worker `ecat-mitra-api`, the Workers AI binding `AI`, the allowed ECAT website origin, and the native Rate Limiting binding `MITRA_RATE_LIMITER` (120 requests per IP per 60 seconds).
+
+The Worker fails closed if the rate-limiter binding or Turnstile secret is missing. Cloudflare's native limiter is approximate and per Cloudflare location; requests can briefly exceed the threshold. The key is based on IP address, so students sharing one school or coaching-centre network also share an allowance. The higher allowance reduces accidental blocking but is not a strict global limit.
 ## Step 2 — Create a free Turnstile widget
 
 1. Open https://dash.cloudflare.com/ and select **Turnstile**.
