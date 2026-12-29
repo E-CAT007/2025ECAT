@@ -736,8 +736,8 @@
       button.addEventListener('click',()=>askMitra(label));holder.append(button);
     });
   }
-  function openHelp(){if(!helpPanel)return;helpPanel.hidden=false;helpButton?.setAttribute('aria-expanded','true');if(!helpLog.children.length)addMessage(answers[helpLanguage()].welcome);buildQuickQuestions();helpInput?.focus();}
-  function closeHelp(){if(!helpPanel)return;helpPanel.hidden=true;helpButton?.setAttribute('aria-expanded','false');if(recognition){try{recognition.stop();}catch(error){}recognition=null;}if('speechSynthesis'in window)speechSynthesis.cancel();}
+  function openHelp(){if(!helpPanel)return;helpPanel.hidden=false;helpButton?.setAttribute('aria-expanded','true');byId('barMitraOpen')?.setAttribute('aria-expanded','true');if(!helpLog.children.length)addMessage(answers[helpLanguage()].welcome);buildQuickQuestions();helpInput?.focus();}
+  function closeHelp(){if(!helpPanel)return;helpPanel.hidden=true;helpButton?.setAttribute('aria-expanded','false');byId('barMitraOpen')?.setAttribute('aria-expanded','false');if(recognition){try{recognition.stop();}catch(error){}recognition=null;}if('speechSynthesis'in window)speechSynthesis.cancel();}
   helpButton?.addEventListener('click',()=>{if(helpPanel.hidden)openHelp();else closeHelp();});
   byId('barMitraOpen')?.addEventListener('click',openHelp);
   byId('methodMitraOpen')?.addEventListener('click',openHelp);
