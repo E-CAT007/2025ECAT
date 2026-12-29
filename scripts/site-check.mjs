@@ -14,11 +14,57 @@ for (const file of [
   else fail("missing required file: " + file);
 }
 
+
+const pageFiles = [
+  "index.html",
+  "about-ecat.html",
+  "boards-and-classes.html",
+  "coaching-danrpur-hooghly.html"
+];
+const expectedCanonicals = {
+  "index.html": "https://e-cat007.github.io/2025ECAT/",
+  "about-ecat.html": "https://e-cat007.github.io/2025ECAT/about-ecat.html",
+  "boards-and-classes.html": "https://e-cat007.github.io/2025ECAT/boards-and-classes.html",
+  "coaching-danrpur-hooghly.html": "https://e-cat007.github.io/2025ECAT/coaching-danrpur-hooghly.html"
+};
+for (const file of pageFiles) {
+  const page = read(file);
+  const title = page.match(/<title>([\\s\\S]*?)<\\/title>/i)?.[1]?.trim();
+  const description = page.match(/<meta\\s+name="description"\\s+content="([^"]+)"/i)?.[1];
+  const canonical = page.match(/<link\\s+rel="canonical"\\s+href="([^"]+)"/i)?.[1];
+  const pageCsp = page.match(/http-equiv="Content-Security-Policy"\\s+content="([^"]+)"/i)?.[1] || "";
+  if (!title) fail(file + ": page title missing");
+  if (!description) fail(file + ": meta description missing");
+  if (canonical !== expectedCanonicals[file]) fail(file + ": canonical URL missing or incorrect");
+  if (!pageCsp.includes("default-src 'self'") || !pageCsp.includes("object-src 'none'")) {
+    fail(file + ": expected restrictive Content Security Policy meta tag missing");
+  }
+  const pageIds = [...page.matchAll(/\\bid=["']([^"']+)["']/g)].map((m) => m[1]);
+  const pageDuplicates = pageIds.filter((id, index) => pageIds.indexOf(id) !== index);
+  if (pageDuplicates.length) fail(file + ": duplicate IDs: " + [...new Set(pageDuplicates)].join(", "));
+  const pageIdSet = new Set(pageIds);
+  const pageFragments = [...page.matchAll(/href=["']#([^"']+)["']/g)].map((m) => m[1]);
+  const missingFragments = [...new Set(pageFragments.filter((id) => !pageIdSet.has(id)))];
+  if (missingFragments.length) fail(file + ": broken internal fragments: " + missingFragments.join(", "));
+  const inlineExecutables = [...page.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script\\b[^>]*>/gi)]
+    .filter((m) => !/\\bsrc\\s*=/.test(m[1]) && m[2].trim() && !/application\\/ld\\+json/i.test(m[1]));
+  if (inlineExecutables.length) fail(file + ": executable inline scripts found");
+  if (title && description && canonical === expectedCanonicals[file] && pageCsp.includes("object-src 'none'")) {
+    pass(file + ": title, description, canonical URL and CSP present");
+  }
+}
+
 const html = read("index.html");
 const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map((m) => m[1]);
 const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
 if (duplicates.length) fail("duplicate HTML IDs: " + [...new Set(duplicates)].join(", "));
 else pass("no duplicate HTML IDs");
+
+
+const googlePlaceUrl = "https://www.google.com/maps/search/?api=1&query=ECAT%20Danrpur%20Hooghly&query_place_id=ChIJ09U2y-SL-DkRdmEpDDVVNIk";
+if (html.includes("https://share.google/VwIIbLHQxvUFkw81a4")) fail("old shortened ECAT Google profile link remains on homepage");
+if (!html.includes(googlePlaceUrl)) fail("verified ECAT Google Maps Place ID link missing from homepage");
+else pass("homepage uses the verified ECAT Google Maps Place ID URL");
 
 const idSet = new Set(ids);
 const fragments = [...html.matchAll(/href=["']#([^"']+)["']/g)].map((m) => m[1]);
@@ -67,6 +113,31 @@ else pass("sitemap lists canonical ECAT pages");
 const feeScan = ["index.html", "assets/ecat-core.js"].map(read).join("\n");
 if (/no admission fee|ভর্তি ফি নেই|कोई Admission Fee नहीं/i.test(feeScan)) fail("old no-admission-fee promise remains");
 else pass("fee wording does not promise free support to everyone");
+
+
+const worker = read("mitra-worker/src/index.js");
+const workerConfig = read("mitra-worker/wrangler.toml");
+if (!worker.includes("origin !== allowedOrigin")) fail("Mitra Worker exact-origin guard missing");
+else pass("Mitra Worker exact-origin guard exists in source");
+if (!worker.includes("verdict.success === true && verdict.hostname === expectedHostname && verdict.action === \"mitra-chat\"")) {
+  fail("Mitra server-side Turnstile success, hostname and action verification missing");
+} else pass("Mitra server-side Turnstile verification guard exists in source");
+if (!worker.includes("env.MITRA_RATE_LIMITER") || !workerConfig.includes('name = "MITRA_RATE_LIMITER"')) {
+  fail("Mitra fail-closed rate limiter binding or code check missing");
+} else pass("Mitra rate-limiter binding and fail-closed code check exist");
+if (!worker.includes("MAX_BODY_BYTES") || !worker.includes("16_384")) fail("Mitra request body size limit missing");
+else pass("Mitra streamed request body size limit exists");
+if (!worker.includes('parsed.protocol === "https:"')) fail("Mitra source URL HTTPS validation missing");
+else pass("Mitra search citations are restricted to HTTPS URLs");
+
+const mitraFront = read("assets/mitra-ai.js");
+if (/\\.(?:innerHTML|outerHTML)\\s*=|insertAdjacentHTML\\s*\\(|document\\.write\\s*\\(/i.test(mitraFront)) {
+  fail("Mitra frontend contains an unsafe HTML-writing sink");
+} else if (mitraFront.includes("textContent = text") && mitraFront.includes("a.textContent = source.title")) {
+  pass("Mitra answer messages and source titles are rendered as text, not HTML");
+} else {
+  fail("Mitra safe text rendering pattern changed; requires manual security review");
+}
 
 const front = read("assets/mitra-ai.js");
 if (!front.includes("MITRA_API_ENDPOINT")) fail("Mitra endpoint configuration missing");
