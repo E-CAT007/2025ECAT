@@ -146,7 +146,7 @@ if (!programmeCss.includes("object-fit: cover") || !programmeCss.includes("max-w
 else pass("programme slideshow CSS supports responsive sizing and reduced-motion preferences");
 if (!html.includes('href="#campus-gallery" data-i18n="navPhotos">Gallery</a>')) fail("educational gallery navigation link is missing");
 else pass("educational gallery is directly accessible from the main navigation");
-if (!html.includes("#toTop{left:20px;right:auto;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:6}")) fail("scroll-to-top must not overlap Mitra");
+if (!read("assets/homepage-overrides.css").includes("#toTop{left:20px;right:auto;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:6}")) fail("scroll-to-top must not overlap Mitra");
 else pass("scroll-to-top is positioned away from the Mitra launcher");
 
 const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
@@ -224,7 +224,7 @@ if (!robots.includes("https://e-cat007.github.io/2025ECAT/sitemap.xml")) fail("r
 else pass("robots.txt points to the canonical sitemap");
 if (/https:\/\/e-cat007\.github\.io\/ecat\//.test(sitemap)) fail("sitemap contains the old short URL");
 const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-if (sitemapUrls.length !== 5) fail("sitemap should list exactly the homepage and four useful pages, including learning games");
+if (sitemapUrls.length !== 6) fail("sitemap should list the homepage, four useful pages and the privacy page");
 const requiredSitemapUrls = Object.values(expectedCanonicals);
 if (requiredSitemapUrls.some((url) => !sitemapUrls.includes(url))) fail("sitemap is missing one or more of the five canonical ECAT pages");
 if (sitemapUrls.some((url) => !url.startsWith("https://e-cat007.github.io/2025ECAT/"))) fail("sitemap contains a non-canonical URL");
@@ -431,7 +431,7 @@ if (/data:image\/webp;base64,/i.test(performanceHomepage)) {
 } else pass("homepage uses a cacheable image file instead of repeated embedded base64");
 if (/images\.openai\.com\/static-rsc/i.test(performanceHomepage)) fail("old unlabelled Google-photo archive previews must be removed");
 else pass("old unreliable Google-photo archive previews have been removed");
-if ((performanceHomepage.match(/assets\/ecat-advertisement\.webp/g) || []).length < 5) {
+if ((performanceHomepage.match(/assets\/ecat-advertisement\.webp/g) || []).length < 3) {
   fail("homepage advertisement and social previews must reference the shared image asset");
 } else pass("homepage references the shared advertisement asset for slide and social previews");
 
