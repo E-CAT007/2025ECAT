@@ -56,12 +56,28 @@ for (const file of pageFiles) {
 
 const html = read("index.html");
 const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map((m) => m[1]);
+for (const [label, needle] of [
+  ["description", 'name="description"'],
+  ["theme colour", 'name="theme-color"'],
+  ["Open Graph title", 'property="og:title"'],
+  ["Open Graph description", 'property="og:description"']
+]) {
+  const count = html.split(needle).length - 1;
+  if (count !== 1) fail("homepage should contain exactly one " + label + " meta tag (found " + count + ")");
+  else pass("homepage has one " + label + " meta tag");
+}
 const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
 if (duplicates.length) fail("duplicate HTML IDs: " + [...new Set(duplicates)].join(", "));
 else pass("no duplicate HTML IDs");
 
 
-if (html.includes("https://share.google/VwIIbLHQxvUFkw81a4")) fail("old shortened ECAT Google profile link remains on homepage");
+const coreJs = read("assets/ecat-core.js");
+const publicGoogleLinkSources = html + "\\n" + coreJs;
+if (publicGoogleLinkSources.includes("https://share.google/VwIIbLHQxvUFkw81a4")) {
+  fail("old shortened ECAT Google profile link remains in the homepage or Quick Help");
+} else pass("homepage and Quick Help do not use the old shortened Google link");
+if (!coreJs.includes("https://www.google.com/maps/search/?api=1&query=ECAT%20Danrpur%20Hooghly&query_place_id=ChIJ09U2y-SL-DkRdmEpDDVVNIk")) fail("Quick Help verified Google Place ID link missing");
+else pass("Quick Help uses the verified Google Place ID URL");
 if (!html.includes("https://www.google.com/maps/search/?api=1") || !html.includes("query_place_id=ChIJ09U2y-SL-DkRdmEpDDVVNIk")) fail("verified ECAT Google Maps Place ID link missing from homepage");
 else pass("homepage uses the verified ECAT Google Maps Place ID URL");
 
@@ -93,6 +109,11 @@ else {
     const schema = JSON.parse(ld[1]);
     if (schema["@type"] !== "EducationalOrganization") fail("JSON-LD type is not EducationalOrganization");
     if (!String(schema.url || "").startsWith("https://e-cat007.github.io/2025ECAT/")) fail("JSON-LD canonical URL incorrect");
+    const googleProfile = (Array.isArray(schema.sameAs) ? schema.sameAs : []).find((url) =>
+      typeof url === "string" && url.includes("query_place_id=ChIJ09U2y-SL-DkRdmEpDDVVNIk")
+    );
+    if (!googleProfile || googleProfile.includes("&amp;")) fail("JSON-LD Google profile URL is missing or malformed");
+    else pass("JSON-LD Google profile URL contains a valid Place ID query");
     pass("EducationalOrganization JSON-LD parses");
   } catch (error) {
     fail("JSON-LD invalid: " + error.message);
