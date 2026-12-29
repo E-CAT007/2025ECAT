@@ -253,6 +253,7 @@
     if(state.index===state.questions.length-1){finishRound();return;}
     state.index++;
     state.answered=false;
+    state.selectedAnswer=null;
     renderQuestion();
   });
   byId("restartRound").addEventListener("click",()=>{if(state.topic)startRound(state.topic);});
