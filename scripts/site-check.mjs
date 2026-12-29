@@ -88,6 +88,10 @@ for (const stylesheet of ["assets/homepage-overrides.css", "assets/page-motion.c
   } else pass(stylesheet + ": balanced headings, visible focus, 44px controls and scroll progress rules present");
 }
 
+const deploymentAllowlist = read("scripts/prepare-pages.mjs");
+if (!deploymentAllowlist.includes('"privacy-policy.html"')) fail("privacy policy is not included in the public Pages deployment allowlist");
+else pass("privacy policy is included in the public Pages deployment allowlist");
+
 const namingFiles = pageFiles.map(read).join("\n") + "\n" + read("assets/ecat-core.js");
 if (/Puinan Special Coaching Point|PUINAN · SPECIAL COACHING POINT/i.test(namingFiles)) {
   fail("Old Puinan coaching-point name remains; use ECAT · Puinan (Babnan More)");
@@ -372,9 +376,9 @@ if (/https:\/\/e-cat007\.github\.io\/ecat\//.test(sitemap)) fail("sitemap contai
 const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
 if (sitemapUrls.length !== 6) fail("sitemap should list the homepage, four useful pages and the privacy page");
 const requiredSitemapUrls = Object.values(expectedCanonicals);
-if (requiredSitemapUrls.some((url) => !sitemapUrls.includes(url))) fail("sitemap is missing one or more of the five canonical ECAT pages");
+if (requiredSitemapUrls.some((url) => !sitemapUrls.includes(url))) fail("sitemap is missing one or more of the six canonical ECAT pages");
 if (sitemapUrls.some((url) => !url.startsWith("https://e-cat007.github.io/2025ECAT/"))) fail("sitemap contains a non-canonical URL");
-else pass("sitemap lists all five canonical ECAT pages");
+else pass("sitemap lists all six canonical ECAT pages");
 
 const feeScan = ["index.html", "assets/ecat-core.js"].map(read).join("\n");
 if (/no admission fee|ভর্তি ফি নেই|कोई Admission Fee नहीं/i.test(feeScan)) fail("old no-admission-fee promise remains");
