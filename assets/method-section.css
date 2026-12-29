@@ -159,7 +159,7 @@
   position:absolute;
   top:34px;
   bottom:34px;
-  left:31px;
+  left:40px;
   width:1px;
   background:linear-gradient(180deg,#f8d98588,#76dbe866,#8870d888);
   pointer-events:none;
@@ -249,7 +249,7 @@
   .method-actions{gap:8px}
   .method-action{width:100%;min-height:45px}
   .method-step-list{gap:9px}
-  .method-step-list::before{left:25px}
+  .method-step-list::before{left:31px}
   #method .method-step{
     grid-template-columns:38px minmax(0,1fr);
     gap:11px;
