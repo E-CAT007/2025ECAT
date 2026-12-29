@@ -171,13 +171,20 @@
       }));
   }
 
+  let lastAskAt = 0;
   async function ask(question) {
-    const value = String(question || "").trim();
+    const value = String(question || "").replace(/[\u0000-\u001F\u007F]/g, " ").replace(/\s+/g, " ").trim();
     if (!value || busy || disabledForMisuse) return;
-    if (value.length > 300) {
+    if (value.length < 2 || value.length > 300) {
       addTextMessage("Please keep each question under 300 characters. You can send a follow-up question separately.", "bot-message");
       return;
     }
+    const now = Date.now();
+    if (now - lastAskAt < 1500) {
+      if (status) status.textContent = "Please wait a moment before sending another question.";
+      return;
+    }
+    lastAskAt = now;
 
     addTextMessage(value, "me");
     input.value = "";
@@ -259,20 +266,26 @@
     }
   }
 
-  document.addEventListener("submit", (event) => {
-    if (event.target !== form) return;
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    ask(input.value);
-  }, true);
+  // The remote AI bridge is attached only after both endpoint and Turnstile key are configured.
+  // Until then, ECAT's local, pre-written help in ecat-core.js remains fully functional.
+  if (MITRA_READY) {
+    document.addEventListener("submit", (event) => {
+      if (event.target !== form) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      ask(input.value);
+    }, true);
 
-  document.addEventListener("click", (event) => {
-    const button = event.target.closest("#q button");
-    if (!button) return;
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    ask(button.textContent || "");
-  }, true);
+    document.addEventListener("click", (event) => {
+      const button = event.target.closest("#q button");
+      if (!button) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      ask(button.textContent || "");
+    }, true);
+  }
 
-  if (status) status.textContent = "Mitra AI Study Tutor is connected. Choose your board and class, then ask anything about learning.";
+  if (status) status.textContent = MITRA_READY
+    ? "Mitra AI Study Tutor is connected. Choose your board and class, then ask anything about learning."
+    : (localHelpStatus[byId("helpLang")?.value || "bi"] || localHelpStatus.en);
 })();
