@@ -122,7 +122,7 @@
     byId("questionCounter").textContent=fill(uiKey("questionCounter"),{current:state.index+1,total});
     byId("scoreCounter").textContent=fill(uiKey("scoreCounter"),{score:state.score});
     byId("roundProgress").setAttribute("aria-valuenow",String(state.index+(state.answered?1:0)));
-    byId("roundProgressFill").style.width=((state.index+(state.answered?1:0))/total*100)+"%";
+    const progressPercent=((state.index+(state.answered?1:0))/total*100);\n    byId("roundProgressFill").className="subha-progress-fill progress-"+progressPercent;
   }
 
   function optionText(option){
@@ -189,7 +189,7 @@
     byId("subhaRound").querySelector(".subha-question-card").hidden=true;
     byId("answerFeedback").hidden=true;
     byId("roundProgress").setAttribute("aria-valuenow",String(state.questions.length));
-    byId("roundProgressFill").style.width="100%";
+    byId("roundProgressFill").className="subha-progress-fill progress-100";
     byId("questionCounter").textContent=fill(uiKey("questionCounter"),{current:state.questions.length,total:state.questions.length});
     byId("scoreCounter").textContent=fill(uiKey("scoreCounter"),{score:state.score});
     byId("nextQuestion").disabled=true;
