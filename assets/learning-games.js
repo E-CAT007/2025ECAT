@@ -15,7 +15,7 @@
       { bn:"“The bright star shines.” বাক্যে adjective কোনটি?", en:"In “The bright star shines”, which word is the adjective?", choices:[["The","The"],["Bright","Bright"],["Star","Star"],["Shines","Shines"]], answer:1, explainBn:"“Bright” শব্দটি star-এর বৈশিষ্ট্য বোঝায়, তাই এটি adjective।", explainEn:"“Bright” describes the star, so it is the adjective." },
       { bn:"“Rapid” শব্দের কাছাকাছি অর্থের ইংরেজি শব্দ কোনটি?", en:"Which word is closest in meaning to “rapid”?", choices:[["Slow","Slow"],["Quick","Quick"],["Quiet","Quiet"],["Weak","Weak"]], answer:1, explainBn:"“Rapid” শব্দের অর্থ দ্রুত; “quick” তার কাছাকাছি অর্থের শব্দ।", explainEn:"“Rapid” means fast; “quick” is a close synonym." },
       { bn:"ব্যাকরণ অনুযায়ী কোন ইংরেজি বাক্যটি সঠিক?", en:"Choose the grammatically correct sentence.", choices:[["She have finished her work.","She have finished her work."],["She has finished her work.","She has finished her work."],["She is finish her work.","She is finish her work."],["She finishing her work.","She finishing her work."]], answer:1, explainBn:"“She”-এর সঙ্গে present perfect tense-এ “has finished” ব্যবহার হয়।", explainEn:"Present perfect uses “has” with “she”: “She has finished her work.”" },
-      { bn:"What is the opposite of “ancient”?", en:"What is the opposite of “ancient”?", choices:[["Historic","Historic"],["Modern","Modern"],["Old","Old"],["Early","Early"]], answer:1, explainBn:"“Ancient” অর্থ প্রাচীন; এর বিপরীত “modern”।", explainEn:"“Ancient” means very old; its opposite is “modern”." }
+      { bn:"“Ancient” শব্দের বিপরীত অর্থ কোনটি?", en:"What is the opposite of “ancient”?", choices:[["Historic","Historic"],["Modern","Modern"],["Old","Old"],["Early","Early"]], answer:1, explainBn:"“Ancient” অর্থ প্রাচীন; এর বিপরীত “modern”।", explainEn:"“Ancient” means very old; its opposite is “modern”." }
     ],
     science: [
       { bn:"উদ্ভিদ সালোকসংশ্লেষের জন্য কোন শক্তি ব্যবহার করে?", en:"Which source of energy do plants use for photosynthesis?", choices:[["চাঁদের আলো","Moonlight"],["সূর্যের আলো","Sunlight"],["শব্দ","Sound"],["বাতাস","Wind"]], answer:1, explainBn:"উদ্ভিদ সূর্যের আলোর শক্তি ব্যবহার করে খাদ্য তৈরি করে।", explainEn:"Plants use energy from sunlight to make food during photosynthesis." },
@@ -74,7 +74,6 @@
   let selectedAnswer = null;
 
   const copy = () => ui[language] || ui.bi;
-  const display = (item) => language === "en" ? item.en : language === "bn" ? item.bn : item.bn + " / " + item.en;
 
   function updateLanguageButtons() {
     languageButtons.forEach((button) => {
