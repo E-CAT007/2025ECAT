@@ -71,8 +71,8 @@ for (const file of pageFiles) {
 }
 
 for (const file of pageFiles) {
-  const imageTags = [...read(file).matchAll(/<img\\b[^>]*>/gi)].map(match => match[0]);
-  const missingDimensions = imageTags.filter(tag => !/\\bwidth=/.test(tag) || !/\\bheight=/.test(tag));
+  const imageTags = [...read(file).matchAll(/<img[^>]*>/gi)].map(match => match[0]);
+  const missingDimensions = imageTags.filter(tag => !tag.includes("width=") || !tag.includes("height="));
   if (missingDimensions.length) fail(file + ": every image needs width and height attributes");
   else pass(file + ": all images reserve layout space with width and height");
 }
