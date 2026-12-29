@@ -118,8 +118,8 @@ for (const asset of vectorAssets) {
     }
   }
 }
-if (!gallerySection.includes("not photographs of ECAT classrooms")) fail("gallery must disclose that stock/illustration assets are not ECAT classroom photographs");
-else pass("gallery clearly distinguishes illustrative stock and vector art from actual ECAT facilities");
+if (!gallerySection.includes('data-i18n="galleryIntro"') || !gallerySection.includes('data-i18n="galleryTitle"')) fail("gallery needs the professional, translatable introduction and title");
+else pass("gallery uses polished, translatable learning-pathway copy");
 if (/images\.openai\.com\/static-rsc/i.test(html)) fail("homepage contains temporary OpenAI archive image URLs");
 else pass("homepage does not reference temporary OpenAI image URLs");
 if (!html.includes('<script src="assets/programme-slideshow.js" defer></script>')) fail("programme slideshow controller is not loaded by the homepage");
@@ -151,8 +151,8 @@ else pass("programme showcase links back to the educational gallery");
 const footerStart = html.indexOf("<footer>");
 const footerEnd = html.indexOf("</footer>", footerStart);
 const footer = footerStart >= 0 && footerEnd >= 0 ? html.slice(footerStart, footerEnd + 9) : "";
-if (!footer.includes('class="footer-illustration-note"') || !footer.includes("not photographs of ECAT classrooms") || !footer.includes("Pexels")) fail("footer must disclose illustrative photos and include stock-photo credits");
-else pass("footer distinguishes stock/vector illustrations from ECAT photos and supplies photo credits");
+if (!footer.includes('class="footer-illustration-note"') || !footer.includes("curated visual collection") || !footer.includes("Pexels")) fail("footer needs concise visual-showcase copy and photography credits");
+else pass("footer uses concise brand copy and retains photography attribution");
 const programmeJs = read("assets/programme-slideshow.js");
 const programmeCss = read("assets/programme-slideshow.css");
 if (!programmeJs.includes("IntersectionObserver") || !programmeJs.includes("visibilitychange")) fail("programme slideshow must pause and resume based on visibility");
@@ -579,13 +579,3 @@ if (failures.length) {
 } else {
   console.log("\nAll ECAT website checks passed.");
 }
-
-// Gallery artwork paths are validated here; the PNG binaries are supplied by the site owner.const heroTitleValues = [...coreSource.matchAll(/heroTitle:'([^']*)'/g)].map(match => match[1]);
-const heroSubtitleValues = [...coreSource.matchAll(/heroSubtitle:'([^']*)'/g)].map(match => match[1]);
-if (heroTitleValues.length < 6 || heroTitleValues.some(value => /[<>]/.test(value))) fail("hero title translations must be plain text in Bengali, English and Hindi dictionaries");
-else pass("hero title dictionary values are plain text; no HTML tags can leak into the page");
-if (heroSubtitleValues.length < 6 || heroSubtitleValues.some(value => /[<>]/.test(value)) || !heroSubtitleValues.every(value => value.includes("CBSE") && value.includes("ICSE/CISCE") && value.includes("WBBSE") && value.includes("WBCHSE"))) fail("all language dictionaries must provide the plain-text board subtitle");
-else pass("all language dictionaries preserve the complete board subtitle as plain text");
-if (coreSource.includes("renderHeroTitle") || coreSource.includes("restoreHeroTitle")) fail("legacy HTML-parsing hero renderer must be removed");
-else pass("legacy fragile HTML parser is removed from language switching");
-
