@@ -370,8 +370,95 @@
   });
 
   Object.assign(translations.bn,{navPhotos:'গ্যালারি'});
+
+  Object.assign(translations.bn,{
+    galleryKicker:'ইক্যাটের শেখার অভিজ্ঞতা',
+    galleryTitle:'প্রতিটি ধাপে শেখার বিকাশ।',
+    galleryIntro:'মজবুত ভিত্তি ও বোর্ড পরীক্ষার প্রস্তুতি থেকে বিষয়ভিত্তিক অনুশীলন এবং ব্যক্তিগত দিকনির্দেশনা—ইক্যাটের শিক্ষার বিভিন্ন দিক আবিষ্কার করুন।',
+    galleryExploreLink:'ক্লাস ও শিক্ষার কর্মসূচি দেখুন',
+    galleryFoundationTitle:'মজবুত ভিত্তি',
+    galleryFoundationText:'কৌতূহল, সহজ ব্যাখ্যা ও নিয়মিত অনুশীলনে আত্মবিশ্বাস গড়ে তুলুন।',
+    galleryMentoringTitle:'ব্যক্তিগত দিকনির্দেশনা',
+    galleryMentoringText:'মনোযোগী সহায়তা, বিষয়ের স্পষ্ট ধারণা ও ধারাবাহিক অগ্রগতি।',
+    galleryScienceTitle:'অনুসন্ধানের মাধ্যমে শেখা',
+    galleryScienceText:'প্রশ্ন, অনুশীলন ও বাস্তব প্রয়োগের সঙ্গে বিষয়কে যুক্ত করুন।',
+    gallerySlideEarly:'প্রাথমিক শিক্ষা',
+    gallerySlideEarlySub:'খেলুন · জানুন · এগিয়ে যান',
+    gallerySlideSchool:'স্কুল ও বোর্ডের ক্লাস',
+    gallerySlideSchoolSub:'মজবুত ভিত্তি গড়ে তুলুন',
+    gallerySlideEntrance:'প্রবেশিকা পরীক্ষার প্রস্তুতি',
+    gallerySlideEntranceSub:'লক্ষ্যভিত্তিক মনোযোগী পড়াশোনা',
+    gallerySlideMaths:'গণিতের অনুশীলন',
+    gallerySlideMathsSub:'ভাবুন · সমাধান করুন · বুঝুন',
+    gallerySlideScience:'বিজ্ঞানের অনুসন্ধান',
+    gallerySlideScienceSub:'প্রশ্ন · পরীক্ষা · আবিষ্কার',
+    gallerySlideDigital:'ডিজিটাল শিক্ষা',
+    gallerySlideDigitalSub:'জানুন · তৈরি করুন · শিখুন',
+    gallerySlideGuided:'শিক্ষকের নির্দেশনায় শেখা',
+    gallerySlideGuidedSub:'একসঙ্গে শিখুন · এগিয়ে চলুন'
+});
+
+  
   Object.assign(translations.en,{navPhotos:'Gallery'});
+
+  Object.assign(translations.en,{
+    galleryKicker:'THE ECAT LEARNING EXPERIENCE',
+    galleryTitle:'Learning at every stage.',
+    galleryIntro:'Discover ECAT’s learning pathways—from strong foundations and school-board preparation to focused subject practice and individual guidance.',
+    galleryExploreLink:'Explore classes and programmes',
+    galleryFoundationTitle:'Strong foundations',
+    galleryFoundationText:'Build confidence through curiosity, clear explanations and guided practice.',
+    galleryMentoringTitle:'Personal guidance',
+    galleryMentoringText:'Focused attention, concept clarity and steady academic progress.',
+    galleryScienceTitle:'Learning through discovery',
+    galleryScienceText:'Connect concepts with questions, practice and real-world application.',
+    gallerySlideEarly:'Early learning',
+    gallerySlideEarlySub:'Play · Explore · Grow',
+    gallerySlideSchool:'School & board classes',
+    gallerySlideSchoolSub:'Build strong foundations',
+    gallerySlideEntrance:'Entrance preparation',
+    gallerySlideEntranceSub:'Focused, goal-led study',
+    gallerySlideMaths:'Mathematics in action',
+    gallerySlideMathsSub:'Think · Solve · Understand',
+    gallerySlideScience:'Science exploration',
+    gallerySlideScienceSub:'Question · Experiment · Discover',
+    gallerySlideDigital:'Digital learning',
+    gallerySlideDigitalSub:'Explore · Create · Learn',
+    gallerySlideGuided:'Guided classroom learning',
+    gallerySlideGuidedSub:'Learn together · Grow together'
+});
+
+  
   Object.assign(translations.hi,{navPhotos:'गैलरी'});
+
+  Object.assign(translations.hi,{
+    galleryKicker:'ECAT में सीखने का अनुभव',
+    galleryTitle:'हर चरण में सीखने का विकास।',
+    galleryIntro:'मजबूत बुनियाद और बोर्ड परीक्षा की तैयारी से लेकर विषय-अभ्यास और व्यक्तिगत मार्गदर्शन तक—ECAT की शैक्षणिक यात्रा को जानें।',
+    galleryExploreLink:'कक्षाएँ और शैक्षणिक कार्यक्रम देखें',
+    galleryFoundationTitle:'मजबूत बुनियाद',
+    galleryFoundationText:'जिज्ञासा, स्पष्ट समझाइश और निर्देशित अभ्यास से आत्मविश्वास बढ़ाएँ।',
+    galleryMentoringTitle:'व्यक्तिगत मार्गदर्शन',
+    galleryMentoringText:'व्यक्तिगत ध्यान, विषयों की स्पष्ट समझ और निरंतर प्रगति।',
+    galleryScienceTitle:'खोज के माध्यम से सीखना',
+    galleryScienceText:'प्रश्नों, अभ्यास और वास्तविक उपयोग से अवधारणाएँ समझें।',
+    gallerySlideEarly:'प्रारंभिक शिक्षा',
+    gallerySlideEarlySub:'खेलें · जानें · आगे बढ़ें',
+    gallerySlideSchool:'स्कूल और बोर्ड कक्षाएँ',
+    gallerySlideSchoolSub:'मजबूत बुनियाद बनाएँ',
+    gallerySlideEntrance:'प्रवेश परीक्षा की तैयारी',
+    gallerySlideEntranceSub:'लक्ष्य के साथ केंद्रित अध्ययन',
+    gallerySlideMaths:'गणित का अभ्यास',
+    gallerySlideMathsSub:'सोचें · हल करें · समझें',
+    gallerySlideScience:'विज्ञान की खोज',
+    gallerySlideScienceSub:'प्रश्न · प्रयोग · खोज',
+    gallerySlideDigital:'डिजिटल शिक्षा',
+    gallerySlideDigitalSub:'जानें · बनाएँ · सीखें',
+    gallerySlideGuided:'शिक्षक के मार्गदर्शन में सीखना',
+    gallerySlideGuidedSub:'साथ सीखें · साथ आगे बढ़ें'
+});
+
+  
 
 
   function setWebsiteLanguage(lang){
