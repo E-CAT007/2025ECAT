@@ -85,3 +85,20 @@
 @media(max-width:600px){.games-hero{padding:48px 18px}.games-main{padding:32px 16px 58px}.game-category{min-height:205px;padding:16px}.quiz-options{grid-template-columns:1fr}.quiz-panel-top{flex-direction:column}.quiz-text-button{padding:0}.games-hero-tags span{font-size:.78rem}.games-next-actions{width:100%}.game-link-primary,.game-link-secondary{flex:1}}
 @media(max-width:390px){.game-category-grid{grid-template-columns:1fr}.game-category{min-height:175px}}
 @media(prefers-reduced-motion:reduce){.game-category,.quiz-progress span,.quiz-option{transition:none!important}.game-category:hover{transform:none}}
+
+/* ECAT Prep Arcade: five revision choices, with a featured mixed-subject round. */
+.game-category-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.game-category{animation:ecatGameCardIn .55s ease both}
+.game-category:nth-child(2){animation-delay:.06s}
+.game-category:nth-child(3){animation-delay:.12s}
+.game-category:nth-child(4){animation-delay:.18s}
+.game-category:nth-child(5){animation-delay:.24s}
+.mixed-category{grid-column:2/4;background:radial-gradient(circle at 90% 8%,#fce7a7 0,transparent 38%),linear-gradient(145deg,#fff,#f7f3ff);border-color:#d9c9f6}
+.mixed-category .category-symbol{background:linear-gradient(135deg,#ffe29a,#d9c8ff);color:#3b2b78}
+.mixed-category .category-label{color:#7145ad}
+.mixed-category .category-play{color:#6540a7}
+@keyframes ecatGameCardIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media(max-width:900px){.game-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mixed-category{grid-column:1/-1;justify-self:center;width:min(100%,460px)}}
+@media(max-width:600px){.mixed-category{grid-column:1/-1;width:100%}}
+@media(max-width:390px){.game-category-grid{grid-template-columns:1fr}.mixed-category{grid-column:auto;width:100%}}
+@media(prefers-reduced-motion:reduce){.game-category{animation:none!important}}
