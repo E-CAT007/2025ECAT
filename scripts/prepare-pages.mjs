@@ -8,6 +8,7 @@ const requiredFiles = [
   "boards-and-classes.html",
   "coaching-danrpur-hooghly.html",
   "learning-games.html",
+  "google560e3f82636d23c8.html",
   "robots.txt",
   "sitemap.xml",
   ".nojekyll"
@@ -52,7 +53,7 @@ for (const name of forbiddenNames) {
 }
 const expectedTopLevel = new Set([
   "index.html", "about-ecat.html", "boards-and-classes.html",
-  "coaching-danrpur-hooghly.html", "learning-games.html", "robots.txt", "sitemap.xml",
+  "coaching-danrpur-hooghly.html", "learning-games.html", "google560e3f82636d23c8.html", "robots.txt", "sitemap.xml",
   ".nojekyll", ".well-known", "assets"
 ]);
 for (const name of fs.readdirSync(output)) {
