@@ -213,14 +213,21 @@ if (!homepage.includes('id="learning-points"') || !mitraCore.includes("'#learnin
 if (!homepage.includes('id="enquiry"') || !mitraCore.includes("'#enquiry'")) {
   fail("Mitra admission and fee shortcuts do not point to the enquiry form");
 } else pass("Mitra admission and fee shortcuts point to the enquiry form");
-if (!mitraCore.includes("quickLabels={bi:['Admission / ভর্তি'") || !mitraCore.includes("'Study help'")) {
-  fail("Mitra quick questions should include admission and study-help shortcuts");
-} else pass("Mitra offers admission and study-help quick questions");
+if (!mitraCore.includes("quickLabels={bi:['About ECAT','Admission / ভর্তি'") || !mitraCore.includes("'Study help'")) {
+  fail("Mitra quick questions should include About ECAT, admission and study-help shortcuts");
+} else pass("Mitra offers About ECAT, admission and study-help quick questions");
+if ((mitraCore.match(/about:'/g) || []).length < 4 || !mitraCore.includes("return 'about'")) {
+  fail("Mitra is missing the About ECAT answer in one or more language modes");
+} else pass("Mitra has multilingual About ECAT answers");
+if (!mitraCore.includes("if(key==='unknown'||key==='contact')addHandoff();")) {
+  fail("Contact questions must show direct WhatsApp handoff links");
+} else pass("Mitra contact questions show direct coaching and counselling links");
 for (const [label, pattern] of [
   ["admission intent", "apply|application|register|join"],
   ["centre intent", "centre|center|danrpur|puinan|babnan"],
   ["counselling intent", "counselling|counseling"],
-  ["study-help intent", "study help|study support|subject help"]
+  ["study-help intent", "study help|study support|subject help"],
+  ["About ECAT intent", "about ecat|what is ecat|who are you"],
 ]) {
   if (!mitraCore.includes(pattern)) fail("Mitra is missing common student wording for " + label);
   else pass("Mitra recognises common wording for " + label);
