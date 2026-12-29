@@ -181,6 +181,54 @@ if (html.includes("data-i18n-html")) fail("homepage must not inject translated m
 else pass("homepage does not use HTML-bearing translation attributes");
 
 const coreSource = read("assets/ecat-core.js");
+
+function extractBalancedObject(source, searchFrom) {
+  const start = source.indexOf("{", searchFrom);
+  if (start < 0) return "";
+  let depth = 0;
+  let quote = null;
+  let escaped = false;
+  for (let i = start; i < source.length; i++) {
+    const char = source[i];
+    if (quote) {
+      if (escaped) escaped = false;
+      else if (char === "\\\\") escaped = true;
+      else if (char === quote) quote = null;
+      continue;
+    }
+    if (char === "'" || char === '"' || char === "`") quote = char;
+    else if (char === "{") depth++;
+    else if (char === "}" && --depth === 0) return source.slice(start, i + 1);
+  }
+  return "";
+}
+function getLanguageDictionarySource(language) {
+  const declaration = coreSource.indexOf("const translations={");
+  const languageMarker = declaration >= 0 ? coreSource.indexOf(language + ":{", declaration) : -1;
+  if (languageMarker < 0) return "";
+  let combined = extractBalancedObject(coreSource, languageMarker + language.length);
+  const marker = "Object.assign(translations." + language + ",{";
+  let cursor = 0;
+  while (true) {
+    const assignment = coreSource.indexOf(marker, cursor);
+    if (assignment < 0) break;
+    const object = extractBalancedObject(coreSource, assignment + marker.length - 1);
+    if (!object) break;
+    combined += "\\n" + object;
+    cursor = assignment + marker.length + object.length;
+  }
+  return combined;
+}
+const homepageTranslationKeys = [...new Set([...html.matchAll(/\\bdata-i18n="([^"]+)"/g)].map(match => match[1]))];
+for (const language of ["bn", "en", "hi"]) {
+  const dictionary = getLanguageDictionarySource(language);
+  const missingKeys = homepageTranslationKeys.filter(key =>
+    !new RegExp("(^|[,{\\\\s])" + key + ":\\\\s*['\\\\\"\\\\x60]", "m").test(dictionary)
+  );
+  if (missingKeys.length) fail(language + " translation dictionary is missing homepage keys: " + missingKeys.join(", "));
+  else pass(language + " translation dictionary covers all " + homepageTranslationKeys.length + " homepage text fields");
+}
+
 if (/\b(?:innerHTML|outerHTML)\s*=|insertAdjacentHTML\s*\(|document\.write\s*\(/i.test(coreSource)) {
   fail("ECAT core must not write translated content through HTML sinks");
 } else pass("ECAT core translations use safe DOM text nodes");
