@@ -465,6 +465,10 @@
   Object.assign(translations.en,{subhaGamesKicker:'A NEW ECAT PLAY SPACE',subhaGamesTitle:'Meet ECAT Subha Games.',subhaGamesText:'A separate collection of quick, interactive learning challenges. Your original ECAT Learning Games & Quizzes remain right here.',subhaGamesCta:'Play ECAT Subha Games ↗'});
   Object.assign(translations.hi,{subhaGamesKicker:'ECAT का नया गेम स्पेस',subhaGamesTitle:'ECAT Subha Games के साथ खेलें और सीखें।',subhaGamesText:'इंटरैक्टिव अभ्यास का एक अलग संग्रह। ECAT Learning Games & Quizzes का मौजूदा सेक्शन यहीं पहले की तरह उपलब्ध रहेगा।',subhaGamesCta:'ECAT Subha Games खेलें ↗'});
 
+  Object.assign(translations.bn,{navSubhaGames:'Subha Games'});
+  Object.assign(translations.en,{navSubhaGames:'Subha Games'});
+  Object.assign(translations.hi,{navSubhaGames:'Subha Games'});
+
   function setWebsiteLanguage(lang){
     const dict=translations[lang];
     document.documentElement.lang=lang==='bn'?'bn':lang==='hi'?'hi':'en';
