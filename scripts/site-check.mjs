@@ -9,7 +9,7 @@ for (const file of [
   "index.html","about-ecat.html","boards-and-classes.html","coaching-danrpur-hooghly.html","learning-games.html","privacy-policy.html",
   "google560e3f82636d23c8.html",
   "assets/ecat-core.js","assets/ecat-security.js","assets/ecat-premium.js","assets/mitra-ai.js","assets/ecat-icon.svg","assets/ecat-logo-original.jpg","assets/mitra-human-teacher.webp",
-  "assets/landing-pages.css","assets/programme-slideshow.css","assets/programme-slideshow.js","assets/learning-games.css","assets/learning-games.js","assets/homepage.css","assets/homepage-overrides.css","assets/privacy-policy.css","assets/ecat-gallery.js","robots.txt","sitemap.xml","SECURITY.md"
+  "assets/landing-pages.css","assets/programme-slideshow.css","assets/programme-slideshow.js","assets/ecat-vector-foundation.svg","assets/ecat-vector-mentoring.svg","assets/ecat-vector-science.svg","assets/ecat-brand-promo.svg","assets/learning-games.css","assets/learning-games.js","assets/homepage.css","assets/homepage-overrides.css","assets/privacy-policy.css","assets/ecat-gallery.js","robots.txt","sitemap.xml","SECURITY.md"
 ]) {
   if (fs.existsSync(file)) pass("required file exists: " + file);
   else fail("missing required file: " + file);
@@ -53,7 +53,7 @@ for (const file of pageFiles) {
     fail(file + ": expected restrictive Content Security Policy meta tag missing");
   }
   if (pageCspCount !== 1) fail(file + ": exactly one Content Security Policy meta tag is required");
-  const expectedOgImage = file === "index.html" ? "https://e-cat007.github.io/2025ECAT/assets/ecat-hero-classroom.png" : "https://e-cat007.github.io/2025ECAT/assets/ecat-advertisement.webp";
+  const expectedOgImage = "https://e-cat007.github.io/2025ECAT/assets/ecat-advertisement.webp";
   if (ogImage !== expectedOgImage) fail(file + ": Open Graph image missing or incorrect");
   const pageIds = [...page.matchAll(/\bid=["']([^"']+)["']/g)].map((m) => m[1]);
   const pageDuplicates = pageIds.filter((id, index) => pageIds.indexOf(id) !== index);
@@ -92,33 +92,46 @@ for (const [label, needle] of [
   if (count !== 1) fail("homepage should contain exactly one " + label + " meta tag (found " + count + ")");
   else pass("homepage has one " + label + " meta tag");
 }
-const gallerySection = html.match(/<section[^>]*id="campus-gallery"[^>]*>[\s\S]*?<\/section>/i)?.[0] || "";
-if (!gallerySection) fail("homepage educational illustration gallery is missing");
+const galleryStart = html.indexOf('<section class="learning-gallery" id="campus-gallery"');
+const galleryEnd = html.indexOf("</section>", galleryStart);
+const gallerySection = galleryStart >= 0 && galleryEnd >= 0
+  ? html.slice(galleryStart, galleryEnd + "</section>".length)
+  : "";
+if (!gallerySection) fail("homepage educational stock/vector gallery is missing");
 else if (html.indexOf('id="campus-gallery"') > html.indexOf('id="showcase"')) fail("educational gallery must appear before the main showcase");
 else pass("educational gallery is prominently placed before the main showcase");
-const galleryAssets = [
-  ["assets/ecat-hero-classroom.png","1344","756"],
-  ["assets/ecat-board-mentoring.png","1152","864"],
-  ["assets/ecat-foundation-kids.png","1152","864"]
+const photoSlides = (gallerySection.match(/data-program-slide/g) || []).length;
+if (photoSlides !== 7) fail("programme slideshow must contain seven working educational stock-photo slides (found " + photoSlides + ")");
+else pass("programme slideshow contains seven educational stock-photo slides");
+const vectorAssets = [
+  "assets/ecat-vector-foundation.svg",
+  "assets/ecat-vector-mentoring.svg",
+  "assets/ecat-vector-science.svg"
 ];
-for (const [asset,width,height] of galleryAssets) {
+for (const asset of vectorAssets) {
   if (!gallerySection.includes('src="' + asset + '"')) fail("homepage gallery is missing " + asset);
-  const imageTag = gallerySection.split("<img").find(fragment => fragment.includes('src="' + asset + '"')) || "";
-  if (imageTag && (!imageTag.includes('alt="') || !imageTag.includes('width="' + width + '"') || !imageTag.includes('height="' + height + '"') || !imageTag.includes('decoding="async"'))) {
-    fail(asset + " needs alt text, dimensions and asynchronous decoding");
+  else if (!fs.existsSync(asset)) fail("referenced vector artwork file does not exist: " + asset);
+  else {
+    const imageTag = gallerySection.split("<img").find(fragment => fragment.includes('src="' + asset + '"')) || "";
+    if (!imageTag.includes('alt="') || !imageTag.includes('width="1200"') || !imageTag.includes('height="800"') || !imageTag.includes('decoding="async"')) {
+      fail(asset + " needs meaningful alt text, intrinsic dimensions and asynchronous decoding");
+    }
   }
 }
-if ((gallerySection.match(/data-local-artwork/g) || []).length !== 3) fail("campus gallery must contain three local illustration image references");
-if (!gallerySection.includes("not photographs of actual ECAT classrooms")) fail("gallery must identify illustrations as not actual ECAT photographs");
-else pass("gallery uses three local illustration assets and labels them as artwork");
-if (/pexels\.com|images\.openai\.com\/static-rsc/i.test(html)) fail("homepage contains old Pexels or Google archive photo URLs");
-else pass("homepage no longer references external Pexels or archived photo URLs");
+if (!gallerySection.includes("not photographs of ECAT classrooms")) fail("gallery must disclose that stock/illustration assets are not ECAT classroom photographs");
+else pass("gallery clearly distinguishes illustrative stock and vector art from actual ECAT facilities");
+if (/images\.openai\.com\/static-rsc/i.test(html)) fail("homepage contains temporary OpenAI archive image URLs");
+else pass("homepage does not reference temporary OpenAI image URLs");
+if (!html.includes('<script src="assets/programme-slideshow.js" defer></script>')) fail("programme slideshow controller is not loaded by the homepage");
+else pass("programme slideshow controller is loaded");
+if (!html.includes('<link rel="stylesheet" href="assets/programme-slideshow.css">')) fail("programme slideshow responsive stylesheet is not loaded by the homepage");
+else pass("programme slideshow responsive stylesheet is loaded");
 if (/<style\b|\sstyle=["']/i.test(html)) fail("homepage still contains inline styles");
 else pass("homepage CSS is externalised");
 const homepageCsp = html.match(/http-equiv="Content-Security-Policy"\s+content="([^"]+)"/i)?.[1] || "";
-if (homepageCsp.includes("https://*.workers.dev") || /style-src[^;]*unsafe-inline/.test(homepageCsp) || !homepageCsp.includes("style-src-elem 'self'") || !homepageCsp.includes("style-src-attr 'none'") || !homepageCsp.includes("img-src 'self' data:") || !homepageCsp.includes("connect-src 'self' https://challenges.cloudflare.com")) {
-  fail("homepage CSP must deny inline styles, external image hosts and wildcard Worker origins while retaining the required Turnstile host");
-} else pass("homepage CSP denies inline styles, external image hosts and wildcard Worker origins");
+if (homepageCsp.includes("https://*.workers.dev") || /style-src[^;]*unsafe-inline/.test(homepageCsp) || !homepageCsp.includes("style-src-elem 'self'") || !homepageCsp.includes("style-src-attr 'none'") || !homepageCsp.includes("img-src 'self' data: https://images.pexels.com") || !homepageCsp.includes("connect-src 'self' https://challenges.cloudflare.com")) {
+  fail("homepage CSP must deny inline styles and wildcard Worker origins while allowing only the required Pexels image CDN");
+} else pass("homepage CSP denies inline styles and wildcard Worker origins, with a single approved stock-image CDN");
 if ((html.match(/alt="Mitra AI student learning assistant at ECAT Danrpur and Puinan, Hooghly"/g)||[]).length !== 2) fail("both Mitra images need meaningful alternative text");
 else pass("both Mitra images have meaningful alternative text");
 if (!/id="n" type="text"[^>]*minlength="2"[^>]*maxlength="80"[^>]*pattern=/.test(html)) fail("admission name input needs safe text pattern and length bounds");
@@ -138,8 +151,8 @@ else pass("programme showcase links back to the educational gallery");
 const footerStart = html.indexOf("<footer>");
 const footerEnd = html.indexOf("</footer>", footerStart);
 const footer = footerStart >= 0 && footerEnd >= 0 ? html.slice(footerStart, footerEnd + 9) : "";
-if (!footer.includes('class="footer-illustration-note"') || !footer.includes("not photographs of ECAT classrooms")) fail("footer must disclose that learning images are illustrations");
-else pass("footer correctly labels learning illustrations as non-photographic");
+if (!footer.includes('class="footer-illustration-note"') || !footer.includes("not photographs of ECAT classrooms") || !footer.includes("Pexels")) fail("footer must disclose illustrative photos and include stock-photo credits");
+else pass("footer distinguishes stock/vector illustrations from ECAT photos and supplies photo credits");
 const programmeJs = read("assets/programme-slideshow.js");
 const programmeCss = read("assets/programme-slideshow.css");
 if (!programmeJs.includes("IntersectionObserver") || !programmeJs.includes("visibilitychange")) fail("programme slideshow must pause and resume based on visibility");
