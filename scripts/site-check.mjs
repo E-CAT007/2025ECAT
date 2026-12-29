@@ -76,12 +76,12 @@ for (const file of pageFiles) {
 // Every indexed inner page must stand on its own and give a clear route back to the ECAT home page.
 for (const file of pageFiles.filter(name => name !== "index.html")) {
   const page = read(file);
-  const header = page.match(/<header\\b[\\s\\S]*?<\\/header>/i)?.[0] || "";
-  const footer = page.match(/<footer\\b[\\s\\S]*?<\\/footer>/i)?.[0] || "";
+  const header = page.match(/<header\b[\s\S]*?<\/header>/i)?.[0] || "";
+  const footer = page.match(/<footer\b[\s\S]*?<\/footer>/i)?.[0] || "";
   if (!header.includes('href="index.html"') || !footer.includes('href="index.html"')) {
     fail(file + " must provide clear header and footer routes back to ECAT Home");
   } else pass(file + " offers visible return paths to ECAT Home");
-  if (!/class=["'][^"']*\\bbreadcrumb\\b[^"']*["']/.test(page)) {
+  if (!/class=["'][^"']*\bbreadcrumb\b[^"']*["']/.test(page)) {
     fail(file + " must show a breadcrumb for visitors arriving directly from Google");
   } else pass(file + " provides a direct-entry breadcrumb");
 }
@@ -331,7 +331,7 @@ else pass("sitemap lists every canonical ECAT public page");
 
 
 const mentorText = pageFiles.map(read).join("\\n") + "\\n" + read("assets/ecat-core.js") + "\\n" + read("README.md");
-if (/\\bHiranmoy Chatterjee\\b/.test(mentorText)) fail("mentor name contains the incorrect Hiranmoy spelling; use Hiranyamoy Chatterjee");
+if (mentorText.includes("Hiranmoy Chatterjee")) fail("mentor name contains the incorrect Hiranmoy spelling; use Hiranyamoy Chatterjee");
 else if (!mentorText.includes("Hiranyamoy Chatterjee")) fail("correct mentor name Hiranyamoy Chatterjee is missing from public site content");
 else pass("mentor name uses the confirmed spelling: Hiranyamoy Chatterjee");
 
@@ -536,12 +536,12 @@ else pass("Subha Games links back to the original quiz hub and ECAT home");
 for (const topic of ["maths","words","science","knowledge"]) {
   if (!subhaHtml.includes('data-subha-topic="' + topic + '"') || !subhaJs.includes(topic + ": [")) fail("Subha Games is missing the " + topic + " challenge");
 }
-const subhaQuestionCount = (subhaJs.match(/answer:\\s*\\d+/g) || []).length;
+const subhaQuestionCount = (subhaJs.match(/answer:\s*\d+/g) || []).length;
 if (subhaQuestionCount < 20) fail("Subha Games must include at least 20 answer-checked questions");
 else pass("Subha Games includes 20 answer-checked questions across four challenges");
 if (!["bi","bn","en"].every(lang => subhaHtml.includes('data-game-language="' + lang + '"'))) fail("Subha Games must offer bilingual, Bengali and English language controls");
 else pass("Subha Games has bilingual, Bengali and English display modes");
-if (/\\bfetch\\s*\\(|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|innerHTML\\s*=|outerHTML\\s*=|\\.style\\./i.test(subhaJs)) fail("Subha Games must remain local-only, avoid score storage and comply with the strict style CSP");
+if (/\bfetch\s*\(|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|innerHTML\s*=|outerHTML\s*=|\.style\./i.test(subhaJs)) fail("Subha Games must remain local-only, avoid score storage and comply with the strict style CSP");
 else pass("Subha Games has no network score submission, persistent score storage, unsafe HTML sink or inline-style mutation");
 if (!subhaJs.includes("aria-valuenow") || !subhaCss.includes("prefers-reduced-motion:reduce") || !subhaCss.includes("progress-100")) fail("Subha Games needs accessible progress and reduced-motion support");
 else pass("Subha Games has accessible progress states and reduced-motion support");
@@ -616,7 +616,7 @@ for (const [file, expected] of Object.entries(breadcrumbPages)) {
       items[1]?.name !== expected.name || items[1]?.item !== expected.canonical) {
     fail(file + " has missing or incorrect breadcrumb structured data");
   } else pass(file + " has valid two-step breadcrumb structured data");
-  if (!/class=["'][^"']*\\bbreadcrumb\\b[^"']*["']/.test(page) || !page.includes(expected.name.replace("&", "&amp;"))) {
+  if (!/class=["'][^"']*\bbreadcrumb\b[^"']*["']/.test(page) || !page.includes(expected.name.replace("&", "&amp;"))) {
     fail(file + " must show the same breadcrumb to visitors");
   } else pass(file + " displays its breadcrumb to visitors");
 }
