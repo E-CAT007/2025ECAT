@@ -285,7 +285,7 @@
     if(/fee|fees|cost|free education|scholarship|ফি|বেতন|টাকা|বিনামূল্যে|ফ্রি|शुल्क|फीस|निःशुल्क|मुफ्त/.test(q))return 'fees';
     if(/jee|neet|clat|cuet|entrance|wbjee|jenpas|প্রবেশিকা|प्रवेश परीक्षा/.test(q))return 'entrance';
     if(/admission|enrol|enrollment|apply|application|register|join|কীভাবে ভর্তি|ভর্তির নিয়ম|ভর্তি|दाखिला|कैसे प्रवेश|दाखिला कैसे|प्रवेश/.test(q))return 'admission';
-    if(/class|course|subject|board|ক্লাস|শ্রেণি|বিষয়|कक्षा|पढ़ाई/.test(q))return 'classes';
+    if(/class|course|subject|board|online|ক্লাস|শ্রেণি|বিষয়|कक्षा|पढ़ाई/.test(q))return 'classes';
     if(/time|timing|batch|morning|কখন|সময়|সকাল|ব্যাচ|समय|बैच/.test(q))return 'timing';
     if(/demo|trial|ডেমো|डेमो/.test(q))return 'demo';
     if(/location|address|where|route|map|centre|center|danrpur|puinan|babnan|কোথায়|ঠিকানা|পথ|পুয়িনান|দানরপুর|গোবিন্দপুর|पता|कहाँ|केंद्र/.test(q))return 'location';
@@ -293,7 +293,7 @@
     if(/jee|neet|clat|cuet|entrance|wbjee|jenpas|প্রবেশিকা|प्रवेश/.test(q))return 'entrance';
     if(/project|homework|study help|study support|subject help|প্রজেক্ট|হোমওয়ার্ক|পড়াশোনার সাহায্য|পড়তে সাহায্য|परियोजना|गृहकार्य|पढ़ाई में मदद/.test(q))return 'project';
     if(/photo|photos|google|gallery|ছবি|গুগল|फोटो|गूगल/.test(q))return 'googlePhotos';
-    if(/call|phone|number|contact|email|ফোন|যোগাযোগ|नंबर|संपर्क/.test(q))return 'contact';
+    if(/call|phone|number|contact|email|whatsapp|ফোন|যোগাযোগ|নম্বর|संपर्क|नंबर/.test(q))return 'contact';
     return 'unknown';
   }
   let inappropriateAttempts=0;
@@ -316,7 +316,7 @@
     const key=answerKey(q),answer=answers[lang][key]||answers.en.unknown;
     addMessage(answer);
     addMessage('ECAT works with a student-first, not-for-profit educational mission. Our aim is to be the best local coaching and guidance destination in Danrpur and Puinan. Fees are discussed only after counselling; students with genuine financial need may receive free educational support after assessment.');
-    if(key==='unknown'||key==='project')addHandoff();
+    if(key==='unknown')addHandoff();
     addSectionLink(key);
     if(key==='googlePhotos'){const box=document.createElement('div');box.className='mitra-handoff';addLink(box,'Open ECAT Google photos ↗','https://www.google.com/maps/search/?api=1&query=ECAT%20Danrpur%20Hooghly&query_place_id=ChIJ09U2y-SL-DkRdmEpDDVVNIk');helpLog?.append(box);}
     speakReply(answer);
