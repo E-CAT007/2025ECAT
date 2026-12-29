@@ -7,6 +7,7 @@ const read = (file) => fs.readFileSync(file, "utf8");
 
 for (const file of [
   "index.html","about-ecat.html","boards-and-classes.html","coaching-danrpur-hooghly.html","learning-games.html",
+  "google560e3f82636d23c8.html",
   "assets/ecat-core.js","assets/ecat-premium.js","assets/mitra-ai.js","assets/ecat-icon.svg","assets/ecat-logo-original.jpg","assets/mitra-human-teacher.webp",
   "assets/landing-pages.css","assets/programme-slideshow.css","assets/programme-slideshow.js","assets/learning-games.css","assets/learning-games.js","robots.txt","sitemap.xml","SECURITY.md"
 ]) {
@@ -14,6 +15,12 @@ for (const file of [
   else fail("missing required file: " + file);
 }
 
+
+const googleVerificationName = "google560e3f82636d23c8.html";
+const googleVerificationText = "google-site-verification: google560e3f82636d23c8.html";
+if (read(googleVerificationName) !== googleVerificationText || fs.statSync(googleVerificationName).size !== 53) {
+  fail("Google Search Console verification file must match the supplied 53-byte filename/content exactly");
+} else pass("Google Search Console verification file has the exact supplied 53-byte content");
 
 const pageFiles = [
   "index.html",
@@ -35,11 +42,17 @@ for (const file of pageFiles) {
   const description = page.match(/<meta\s+name="description"\s+content="([^"]+)"/i)?.[1];
   const canonical = page.match(/<link\s+rel="canonical"\s+href="([^"]+)"/i)?.[1];
   const pageCsp = page.match(/http-equiv="Content-Security-Policy"\s+content="([^"]+)"/i)?.[1] || "";
+  const pageCspCount = (page.match(/http-equiv="Content-Security-Policy"/gi) || []).length;
+  const ogImage = page.match(/<meta\s+property="og:image"\s+content="([^"]+)"/i)?.[1];
   if (!title) fail(file + ": page title missing");
   if (!description) fail(file + ": meta description missing");
   if (canonical !== expectedCanonicals[file]) fail(file + ": canonical URL missing or incorrect");
-  if (!pageCsp.includes("default-src 'self'") || !pageCsp.includes("object-src 'none'")) {
+  if (!pageCsp.includes("default-src 'self'") || !pageCsp.includes("object-src 'none'") || !pageCsp.includes("base-uri 'self'")) {
     fail(file + ": expected restrictive Content Security Policy meta tag missing");
+  }
+  if (pageCspCount !== 1) fail(file + ": exactly one Content Security Policy meta tag is required");
+  if (ogImage !== "https://e-cat007.github.io/2025ECAT/assets/ecat-advertisement.webp") {
+    fail(file + ": Open Graph image missing or incorrect");
   }
   const pageIds = [...page.matchAll(/\bid=["']([^"']+)["']/g)].map((m) => m[1]);
   const pageDuplicates = pageIds.filter((id, index) => pageIds.indexOf(id) !== index);
@@ -55,6 +68,11 @@ for (const file of pageFiles) {
     pass(file + ": title, description, canonical URL and CSP present");
   }
 }
+
+const namingFiles = pageFiles.map(read).join("\n") + "\n" + read("assets/ecat-core.js");
+if (/Puinan Special Coaching Point|PUINAN · SPECIAL COACHING POINT/i.test(namingFiles)) {
+  fail("Old Puinan coaching-point name remains; use ECAT · Puinan (Babnan More)");
+} else pass("Puinan learning point uses the standard name across site pages and translations");
 
 const html = read("index.html");
 const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map((m) => m[1]);
@@ -172,6 +190,11 @@ else {
     );
     if (!googleProfile || googleProfile.includes("&amp;")) fail("JSON-LD Google profile URL is missing or malformed");
     else pass("JSON-LD Google profile URL contains a valid Place ID query");
+    const places = Array.isArray(schema.location) ? schema.location : [];
+    const hasDanrpur = places.some(place => place?.["@type"] === "Place" && place.name === "ECAT · Danrpur");
+    const hasPuinan = places.some(place => place?.["@type"] === "Place" && place.name === "ECAT · Puinan (Babnan More)");
+    if (!hasDanrpur || !hasPuinan) fail("EducationalOrganization JSON-LD must include both named ECAT learning locations");
+    else pass("EducationalOrganization JSON-LD includes Danrpur and Puinan learning locations");
     pass("EducationalOrganization JSON-LD parses");
   } catch (error) {
     fail("JSON-LD invalid: " + error.message);
@@ -184,9 +207,11 @@ if (!robots.includes("https://e-cat007.github.io/2025ECAT/sitemap.xml")) fail("r
 else pass("robots.txt points to the canonical sitemap");
 if (/https:\/\/e-cat007\.github\.io\/ecat\//.test(sitemap)) fail("sitemap contains the old short URL");
 const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-if (sitemapUrls.length < 5) fail("sitemap should list the homepage and four useful pages, including learning games");
+if (sitemapUrls.length !== 5) fail("sitemap should list exactly the homepage and four useful pages, including learning games");
+const requiredSitemapUrls = Object.values(expectedCanonicals);
+if (requiredSitemapUrls.some((url) => !sitemapUrls.includes(url))) fail("sitemap is missing one or more of the five canonical ECAT pages");
 if (sitemapUrls.some((url) => !url.startsWith("https://e-cat007.github.io/2025ECAT/"))) fail("sitemap contains a non-canonical URL");
-else pass("sitemap lists canonical ECAT pages");
+else pass("sitemap lists all five canonical ECAT pages");
 
 const feeScan = ["index.html", "assets/ecat-core.js"].map(read).join("\n");
 if (/no admission fee|ভর্তি ফি নেই|कोई Admission Fee नहीं/i.test(feeScan)) fail("old no-admission-fee promise remains");
