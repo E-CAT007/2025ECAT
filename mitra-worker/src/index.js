@@ -203,28 +203,33 @@ export default {
     if (request.method !== "POST" || path !== "/chat") {
       return json({ error: "Not found" }, 404, allowedOrigin);
     }
-
+    if (origin !== allowedOrigin) return json({ error: "A valid ECAT website origin is required." }, 403, allowedOrigin);
+    if (!env.MITRA_RATE_LIMITER || typeof env.MITRA_RATE_LIMITER.limit !== "function") {
+      return json({ error: "The secure rate limiter is not configured. Please contact the ECAT administrator." }, 503, allowedOrigin);
+    }
     const ip = request.headers.get("CF-Connecting-IP") || "unknown";
-    const now = Date.now();
-    const bucket = rateBuckets.get(ip) || { start: now, count: 0 };
-    if (now - bucket.start > RATE_WINDOW_MS) {
-      bucket.start = now;
-      bucket.count = 0;
+    try {
+      const { success } = await env.MITRA_RATE_LIMITER.limit({ key: ip });
+      if (!success) return json({ error: "Mitra is receiving too many requests from this connection. Please try again in one minute." }, 429, allowedOrigin);
+    } catch (_) {
+      return json({ error: "Mitra request protection is temporarily unavailable. Please try again later." }, 503, allowedOrigin);
     }
-    bucket.count += 1;
-    rateBuckets.set(ip, bucket);
-    if (bucket.count > RATE_LIMIT) {
-      return json({ error: "Too many requests. Please try again in a minute." }, 429, allowedOrigin);
-    }
-
+    const contentType = request.headers.get("Content-Type") || "";
+    if (!contentType.toLowerCase().startsWith("application/json")) return json({ error: "Please send the question as JSON." }, 415, allowedOrigin);
     let body;
-    try { body = await request.json(); }
-    catch (_) { return json({ error: "Please send a valid question." }, 400, allowedOrigin); }
+    try { body = await readJsonLimited(request); }
+    catch (error) {
+      const tooLarge = error?.message === "BODY_TOO_LARGE";
+      return json({ error: tooLarge ? "This request is too large. Please shorten your question." : "Please send a valid question." }, tooLarge ? 413 : 400, allowedOrigin);
+    }
 
     const question = String(body?.question || "").trim().slice(0, MAX_QUESTION_CHARS);
     if (!question) return json({ error: "Please type a question first." }, 400, allowedOrigin);
     if (abusive(question)) {
       return json({ answer: POLICY_WARNING, sources: [], moderated: true, searched: false }, 200, allowedOrigin);
+    }
+    if (!await verifyTurnstile(String(body?.turnstileToken || ""), env.TURNSTILE_SECRET_KEY, ip, new URL(allowedOrigin).hostname)) {
+      return json({ error: "Security verification did not complete. Please try again." }, 403, allowedOrigin);
     }
     if (!env.AI || typeof env.AI.run !== "function") {
       return json({ error: "The AI tutor is not configured yet. Please contact the ECAT administrator." }, 503, allowedOrigin);
