@@ -646,3 +646,12 @@ if (failures.length) {
 } else {
   console.log("\nAll ECAT website checks passed.");
 }
+
+const homeSource = read("index.html");
+const coreCopy = read("assets/ecat-core.js");
+if (/Quiz answers and scores stay in this browser session|Quiz-এর উত্তর ও score শুধু এই browser session-এ থাকে|Quiz के उत्तर और score इसी browser session में रहते हैं/.test(homeSource + coreCopy)) fail("homepage quiz privacy copy must describe device-local result history rather than browser-session-only storage");
+else pass("homepage quiz copy accurately explains device-local result history");
+if (homeSource.includes("Mitra · Student Learning Assistant") || homeSource.includes("Mitra AI student learning assistant")) fail("Mitra UI must not imply an unavailable general AI tutor");
+else pass("Mitra UI is clearly branded as ECAT information help");
+if (!read("assets/homepage-overrides.css").includes(".mitra-launch{display:grid!important") || !read("assets/homepage-overrides.css").includes(".mitra-launch-copy{display:none!important")) fail("Mitra launcher must remain compact and not obstruct page text");
+else pass("Mitra launcher is compact and avoids covering important content");
