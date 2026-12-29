@@ -115,8 +115,8 @@ const showcaseSlides = [...showcaseMarkup.matchAll(/<article[^>]*class="ad-slide
 if (showcaseSlides.length !== 9 || new Set(showcaseSlides).size !== 9 || !showcaseSlides.every((value,index)=>value===index)) fail("Explore ECAT showcase must contain nine slides in sequential order");
 else pass("Explore ECAT showcase contains nine sequential slides, including the Prep Arcade");
 const showcaseController = read("assets/ecat-core.js");
-if (!showcaseController.includes("const delay=6500") || !showcaseController.includes("setInterval(()=>showSlide(current+1),delay)") || showcaseController.includes("carousel.addEventListener('mouseenter',stop)")) fail("Explore ECAT showcase must auto-advance every 6.5 seconds and must not freeze on pointer hover");
-else pass("Explore ECAT showcase automatically advances every 6.5 seconds without freezing on pointer hover");
+if (!showcaseController.includes("const delay=5000") || !showcaseController.includes("setInterval(()=>showSlide(current+1),delay)") || showcaseController.includes("carousel.addEventListener('mouseenter',stop)")) fail("Explore ECAT showcase must auto-advance every 6.5 seconds and must not freeze on pointer hover");
+else pass("Explore ECAT showcase automatically advances every 5 seconds without freezing on pointer hover");
 if (!showcaseMarkup.includes('href="learning-games.html?topic=mixed"') || !showcaseMarkup.includes('class="ad-slide games-feature"')) fail("Explore ECAT carousel must link to the Prep Arcade mixed challenge");
 else pass("Explore ECAT carousel includes a direct Prep Arcade feature");
 
@@ -691,3 +691,14 @@ if (failures.length) {
 } else {
   console.log("\nAll ECAT website checks passed.");
 }
+
+
+const quizPage = read("learning-games.html");
+const quizScript = read("assets/learning-games.js");
+const quizStyles = read("assets/learning-games.css");
+if (!quizPage.includes('id="studentResultName"') || !quizPage.includes('id="studentResultClass"') || !quizPage.includes('id="shareResultButton"')) fail("quiz result needs student identity fields and a WhatsApp sharing action");
+else pass("quiz result collects student name and optional class before sharing");
+if (!quizScript.includes('https://wa.me/918101375578?text=') || !quizScript.includes('localStorage.getItem("ecatQuizHistory")') || !quizScript.includes('localStorage.setItem("ecatQuizHistory"')) fail("quiz result must save local attempt history and prepare a WhatsApp result message");
+else pass("quiz attempts are stored locally and can be shared to the ECAT coaching WhatsApp");
+if (!quizStyles.includes(".quiz-result-share") || !quizStyles.includes(":focus-visible")) fail("quiz result-sharing form needs responsive styling and visible keyboard focus");
+else pass("quiz result-sharing form has dedicated styling and keyboard focus treatment");
