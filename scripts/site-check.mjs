@@ -99,6 +99,8 @@ else {
   }
   if (!programSlide.includes('fetchpriority="high"')) fail("first programme photo should receive high fetch priority");
   else pass("programme slideshow uses responsive image sizing and prioritises its first image");
+  if (!programSlide.includes("auto=format,compress")) fail("programme photos should use CDN format negotiation for AVIF/WebP-capable browsers");
+  else pass("Pexels CDN may serve AVIF/WebP where supported, with its original-format fallback");
 
   const programmeJs = read("assets/programme-slideshow.js");
   const programmeCss = read("assets/programme-slideshow.css");
