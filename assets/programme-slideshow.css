@@ -1,0 +1,267 @@
+/* ECAT programme-photo slideshow: responsive, lightweight and independent of the main 12-slide showcase. */
+.programme-slideshow {
+  width: 100%;
+  min-width: 0;
+}
+
+.programme-slideshow .program-visuals {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: clamp(280px, 34vw, 390px);
+  min-height: 280px;
+  max-height: 390px;
+  overflow: hidden;
+  border: 1px solid #ffffff4a;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #19366b, #345f92);
+  box-shadow: 0 18px 38px #050b2c55;
+  isolation: isolate;
+}
+
+.programme-slideshow .program-photo {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: inherit;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: scale(1.015);
+  transition: opacity 420ms ease, transform 600ms cubic-bezier(.2, .8, .2, 1);
+  animation: none !important;
+}
+
+.programme-slideshow .program-photo.is-active {
+  z-index: 1;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+}
+
+.programme-slideshow .program-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+  object-position: center;
+  transition: filter 350ms ease, transform 550ms ease;
+}
+
+.programme-slideshow .program-photo:hover img,
+.programme-slideshow .program-photo:focus-visible img {
+  transform: scale(1.025);
+  filter: saturate(1.06);
+}
+
+.programme-slideshow .program-photo:focus-visible {
+  outline: 3px solid #ffd66c;
+  outline-offset: -4px;
+}
+
+.programme-slideshow .program-photo-caption {
+  left: clamp(14px, 3vw, 24px);
+  right: 16px;
+  bottom: clamp(14px, 3vw, 22px);
+}
+
+.programme-slideshow .program-photo-caption strong {
+  font-size: clamp(1.05rem, 2.2vw, 1.45rem);
+}
+
+.programme-slideshow .program-photo-caption small {
+  font-size: clamp(.75rem, 1.4vw, .9rem);
+}
+
+.programme-slideshow .program-photo-fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: none;
+  place-items: center;
+  padding: 24px;
+  color: #fff;
+  background: linear-gradient(135deg, #17305d, #375a88);
+  font-weight: 700;
+  text-align: center;
+}
+
+.programme-slideshow .program-photo.is-unavailable .program-photo-fallback {
+  display: grid;
+}
+
+.programme-slideshow-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  min-height: 48px;
+  margin-top: 12px;
+}
+
+.programme-control {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1px solid #ffffff58;
+  border-radius: 50%;
+  background: #ffffff18;
+  color: #fff;
+  font: 800 1.3rem/1 'Hind Siliguri', sans-serif;
+  cursor: pointer;
+  transition: background-color 180ms ease, transform 180ms ease;
+  touch-action: manipulation;
+}
+
+.programme-control:hover:not(:disabled) {
+  background: #ffffff30;
+  transform: translateY(-1px);
+}
+
+.programme-control:focus-visible {
+  outline: 3px solid #ffd66c;
+  outline-offset: 3px;
+}
+
+.programme-control:disabled {
+  cursor: not-allowed;
+  opacity: .55;
+}
+
+.programme-play-control {
+  width: auto;
+  min-width: 92px;
+  padding: 0 13px;
+  border-radius: 999px;
+  font-size: .85rem;
+}
+
+.programme-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 42px;
+}
+
+.programme-dot {
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border: 0;
+  border-radius: 99px;
+  background: #dbe5ff9c;
+  cursor: pointer;
+  transition: width 180ms ease, background-color 180ms ease;
+}
+
+.programme-dot[aria-current="true"] {
+  width: 25px;
+  background: #ffd66c;
+}
+
+.programme-dot:focus-visible {
+  outline: 3px solid #ffd66c;
+  outline-offset: 4px;
+}
+
+.footer-photo-credits {
+  width: min(100%, 650px);
+  margin: 12px auto 0;
+  padding-top: 10px;
+  border-top: 1px solid #ffffff25;
+  color: #cbd5ee;
+  font-size: .76rem;
+  line-height: 1.55;
+  text-align: left;
+}
+
+.footer-photo-credits summary {
+  width: fit-content;
+  margin: 0 auto;
+  color: #dbe6fa;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.footer-photo-credits summary:focus-visible {
+  outline: 2px solid #ffd66c;
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.footer-photo-credits p {
+  margin: 8px 0 4px;
+  text-align: center;
+}
+
+.footer-photo-credits ul {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer-photo-credits a {
+  color: #ffe08a;
+  text-underline-offset: 2px;
+}
+
+@media (max-width: 760px) {
+  .programme-slideshow .program-visuals {
+    height: clamp(285px, 78vw, 355px);
+    min-height: 285px;
+  }
+
+  .programme-slideshow-controls {
+    gap: 7px;
+  }
+
+  .programme-control {
+    width: 40px;
+    height: 40px;
+  }
+
+  .programme-play-control {
+    width: auto;
+    min-width: 86px;
+  }
+}
+
+@media (max-width: 430px) {
+  .programme-slideshow .program-visuals {
+    height: 280px;
+    min-height: 280px;
+  }
+
+  .footer-photo-credits ul {
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .programme-slideshow .program-photo,
+  .programme-slideshow .program-photo img,
+  .programme-control,
+  .programme-dot {
+    transition: none !important;
+    transform: none !important;
+    animation: none !important;
+  }
+}
