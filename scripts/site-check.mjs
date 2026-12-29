@@ -529,6 +529,25 @@ if (!gamesCss.includes("prefers-reduced-motion:reduce") || !gamesCss.includes("@
 const subhaHtml = read("subha-games.html");
 const subhaJs = read("assets/subha-games.js");
 const subhaCss = read("assets/subha-games.css");
+
+const subhaCopyKeys = [...new Set([...subhaHtml.matchAll(/data-copy="([^"]+)"/g)].map(match => match[1]))];
+const subhaCopyStart = subhaJs.indexOf("const copy = {");
+for (const language of ["bi","bn","en"]) {
+  const languageStart = subhaJs.indexOf(language + ": {", subhaCopyStart);
+  const nextStarts = ["bi","bn","en"].filter(other => other !== language)
+    .map(other => subhaJs.indexOf(other + ": {", subhaCopyStart))
+    .filter(position => position > languageStart);
+  const languageEnd = nextStarts.length ? Math.min(...nextStarts) : subhaJs.indexOf("\\n  };", languageStart);
+  const dictionary = languageStart >= 0 && languageEnd > languageStart ? subhaJs.slice(languageStart, languageEnd) : "";
+  const availableKeys = new Set([...dictionary.matchAll(/([A-Za-z][A-Za-z0-9]*):"/g)].map(match => match[1]));
+  const missingCopyKeys = subhaCopyKeys.filter(key => !availableKeys.has(key));
+  if (missingCopyKeys.length) fail("Subha Games " + language + " copy is missing page labels: " + missingCopyKeys.join(", "));
+  else pass("Subha Games " + language + " copy covers all " + subhaCopyKeys.length + " page labels");
+}
+if (/No data collection|তথ্য সংগ্রহ নয়/.test(subhaJs)) fail("Subha Games must not make a broad no-data-collection claim");
+else if (!read("privacy-policy.html").includes("Quiz answers and scores are held only in the active page session")) fail("Privacy policy must explain that game answers and scores remain in the active page session");
+else pass("Subha Games uses precise session-only score wording and the privacy policy explains quiz data handling");
+
 if (!html.includes('href="subha-games.html"') || !html.includes('href="learning-games.html" data-i18n="gamesAll"')) fail("homepage must link to Subha Games separately without replacing the original Learning Games & Quizzes collection");
 else pass("homepage promotes Subha Games separately and preserves the original quiz destination");
 if (!subhaHtml.includes('href="learning-games.html"') || !subhaHtml.includes('href="index.html"')) fail("Subha Games must link back to the original quiz hub and ECAT home");
