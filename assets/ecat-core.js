@@ -213,11 +213,40 @@
     heroTitle:'सिर्फ पढ़ाएँ नहीं—<span>अपने बच्चे को समझ और देखभाल के साथ सीखने में मदद करें।</span>',methodIntro:'लक्ष्य केवल अच्छे परिणाम नहीं, बल्कि विषय के प्रति रुचि, आत्मविश्वास और सीखने का आनंद भी है।',trust1Title:'Play Group – Class XII',trust1Text:'हर स्कूल स्तर पर पढ़ाई में सहायता',trust2Title:'4 Board विकल्प',trust2Text:'WBBSE · WBCHSE · CBSE · CISCE',trust3Title:'2 माध्यम',trust3Text:'बंगाली माध्यम · English Medium',trust4Title:'परामर्श के बाद फीस',trust4Text:'Free Demo Class उपलब्ध',centresKicker:'ECAT के दो शिक्षण केंद्र',mainPointLabel:'मुख्य शिक्षण केंद्र',specialPointLabel:'PUINAN · विशेष Coaching Point',pointDirections:'रास्ता देखें ↗',pointGoogle:'Google Photos और Reviews ↗',puinanDesc:'जो विद्यार्थी Danrpur नहीं आ सकते, उनके लिए Babnan More की Main Road पर ECAT का अलग Coaching Point।',puinanLimit:'शुरुआत में कुछ ही विद्यार्थियों को प्रवेश दिया जाएगा। उपलब्धता के अनुसार आगे सीटें बढ़ सकती हैं।',findBabnan:'Babnan More खोजें ↗',askPuinan:'Puinan Batch के बारे में पूछें ↗',mentorKicker:'वरिष्ठ मार्गदर्शन और मेंटरशिप',mentorRole:'ECAT · Senior Guide & Mentor',mentorCredentials:'Doctor · Lawyer · Senior Academic Guide',mentorExperience:'42+ वर्षों का Teaching Experience',mentorDetails:'चार दशकों से अधिक शिक्षण अनुभव के आधार पर Educational Counselling, Student Direction और Mentorship।',mentorWhatsApp:'Counselling · WhatsApp ↗',callLabel:'फोन कॉल',contactChoiceLabel:'WhatsApp संपर्क चुनें',learningPointLabel:'पसंदीदा शिक्षण केंद्र',formNote:'आपके विवरण के साथ WhatsApp या Email खुलेगा। Enquiry भेजने के लिए वहाँ Send दबाएँ।',copyLink:'Link Copy करें',footerTitle:'ECAT · Learning & Admissions Hub',routePlaceholder:'अपना School या Landmark चुनें…',routeEmpty:'स्कूल चुनने पर अनुमानित दूरी और समय यहाँ दिखेगा।'
   });
 
+  const heroTitleElement = document.querySelector('[data-i18n-html="heroTitle"]');
+  const defaultHeroTitleNodes = heroTitleElement
+    ? Array.from(heroTitleElement.childNodes).map((node) => node.cloneNode(true))
+    : [];
+
+  function restoreHeroTitle() {
+    if (heroTitleElement) {
+      heroTitleElement.replaceChildren(...defaultHeroTitleNodes.map((node) => node.cloneNode(true)));
+    }
+  }
+
+  function renderHeroTitle(value) {
+    if (!heroTitleElement) return;
+    const title = String(value || '');
+    const opening = title.indexOf('<span>');
+    const closing = opening >= 0 ? title.indexOf('</span>', opening + 6) : -1;
+    if (opening < 0 || closing < 0) {
+      heroTitleElement.textContent = title;
+      return;
+    }
+    const accent = document.createElement('span');
+    accent.textContent = title.slice(opening + 6, closing);
+    heroTitleElement.replaceChildren(
+      document.createTextNode(title.slice(0, opening)),
+      accent,
+      document.createTextNode(title.slice(closing + 7))
+    );
+  }
+
   function setWebsiteLanguage(lang){
     const dict=translations[lang];
     document.documentElement.lang=lang==='bn'?'bn':lang==='hi'?'hi':'en';
-    const hero=document.querySelector('[data-i18n-html="heroTitle"]');
-    if(hero){if(!hero.dataset.defaultHtml)hero.dataset.defaultHtml=hero.innerHTML;if(dict&&dict.heroTitle)hero.innerHTML=dict.heroTitle;}
+    if(lang==='bi') restoreHeroTitle();
+    else if(dict&&dict.heroTitle) renderHeroTitle(dict.heroTitle);
     document.querySelectorAll('[data-i18n]').forEach(el=>{
       const key=el.dataset.i18n;if(dict&&dict[key])el.textContent=dict[key];
     });
@@ -229,7 +258,7 @@
   }
   if(languageSelect){
     try{const saved=localStorage.getItem('ecat-language');if(saved&&['bi','bn','en','hi'].includes(saved))languageSelect.value=saved;}catch(error){}
-    languageSelect.addEventListener('change',()=>{if(languageSelect.value==='bi'){document.querySelectorAll('[data-i18n]').forEach(el=>{const original=el.dataset.defaultText;if(original)el.textContent=original;});const hero=document.querySelector('[data-i18n-html="heroTitle"]');if(hero&&hero.dataset.defaultHtml)hero.innerHTML=hero.dataset.defaultHtml;const routeSelect=byId('sc'),routeResult=byId('r');if(routeSelect&&routeSelect.options.length)routeSelect.options[0].textContent='Choose a school or landmark…';if(routeSelect&&routeResult&&routeSelect.value==='')routeResult.textContent='Choose one of the 13 schools or landmarks above to see its saved approximate route information.';document.documentElement.lang='en';try{localStorage.setItem('ecat-language','bi');}catch(error){}}
+    languageSelect.addEventListener('change',()=>{if(languageSelect.value==='bi'){document.querySelectorAll('[data-i18n]').forEach(el=>{const original=el.dataset.defaultText;if(original)el.textContent=original;});restoreHeroTitle();const routeSelect=byId('sc'),routeResult=byId('r');if(routeSelect&&routeSelect.options.length)routeSelect.options[0].textContent='Choose a school or landmark…';if(routeSelect&&routeResult&&routeSelect.value==='')routeResult.textContent='Choose one of the 13 schools or landmarks above to see its saved approximate route information.';document.documentElement.lang='en';try{localStorage.setItem('ecat-language','bi');}catch(error){}}
       else setWebsiteLanguage(languageSelect.value);
     });
     document.querySelectorAll('[data-i18n]').forEach(el=>{el.dataset.defaultText=el.textContent;});

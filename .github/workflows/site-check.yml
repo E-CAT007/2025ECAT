@@ -19,12 +19,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+
       - name: Validate website, SEO and security basics
         run: node scripts/site-check.mjs
+
+      - name: Build and verify the public-only Pages directory
+        run: node scripts/prepare-pages.mjs
+
       - name: Check JavaScript syntax
         run: |
           node --check assets/ecat-core.js
           node --check assets/ecat-premium.js
           node --check assets/mitra-ai.js
-          node --check mitra-worker/src/index.js

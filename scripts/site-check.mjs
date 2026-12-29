@@ -89,6 +89,15 @@ const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
 if (duplicates.length) fail("duplicate HTML IDs: " + [...new Set(duplicates)].join(", "));
 else pass("no duplicate HTML IDs");
 
+const coreSource = read("assets/ecat-core.js");
+if (/\b(?:innerHTML|outerHTML)\s*=|insertAdjacentHTML\s*\(|document\.write\s*\(/i.test(coreSource)) {
+  fail("ECAT core must not write translated content through HTML sinks");
+} else pass("ECAT core translations use safe DOM text nodes");
+
+if (fs.existsSync("a.html") || fs.existsSync("B.html")) {
+  fail("unused legacy password-demo pages must not remain in the active repository");
+} else pass("unused legacy password-demo pages are absent");
+
 
 const readme = read("README.md");
 const coreJs = read("assets/ecat-core.js");
