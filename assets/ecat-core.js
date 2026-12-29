@@ -110,7 +110,7 @@
         img.hidden=true; media.classList.add('photo-unavailable');
         const note=document.createElement('div'); note.className='photo-unavailable-note';
         const p=document.createElement('p'); p.textContent=img.closest('.google-archive-slide')?'The original Google photo preview could not be loaded here. Open ECAT’s live Google Business photo gallery to see the original centre and visitor photographs.':'The original ECAT image could not be loaded. Open the original ECAT advertisement from the gallery.';
-        note.append(p); addLink(note,'Open ECAT’s original Google photos ↗','https://share.google/VwIIbLHQxvUFkw81a4'); addLink(note,'Open ECAT on Google Maps ↗','https://www.google.com/maps/search/?api=1&query=ECAT%20W59X%2BQQX%20Danrpur%20Gobindapur%20Hooghly&query_place_id=ChIJ09U2y-SL-DkRdmEpDDVVNIk');
+        note.append(p); addLink(note,'Open ECAT’s original Google photos ↗','https://www.google.com/maps/search/?api=1&query=ECAT%20Danrpur%20Hooghly&query_place_id=ChIJ09U2y-SL-DkRdmEpDDVVNIk'); addLink(note,'Open ECAT on Google Maps ↗','https://www.google.com/maps/search/?api=1&query=ECAT%20W59X%2BQQX%20Danrpur%20Gobindapur%20Hooghly&query_place_id=ChIJ09U2y-SL-DkRdmEpDDVVNIk');
         media.append(note);
       }
     }));
@@ -298,7 +298,7 @@
     addMessage(answer);
     addMessage('ECAT works with a student-first, not-for-profit educational mission. Our aim is to be the best local coaching and guidance destination in Danrpur and Puinan. Fees are discussed only after counselling; students with genuine financial need may receive free educational support after assessment.');
     if(key==='unknown')addHandoff();
-    if(key==='googlePhotos'){const box=document.createElement('div');box.className='mitra-handoff';addLink(box,'Open ECAT Google photos ↗','https://share.google/VwIIbLHQxvUFkw81a4');helpLog?.append(box);}
+    if(key==='googlePhotos'){const box=document.createElement('div');box.className='mitra-handoff';addLink(box,'Open ECAT Google photos ↗','https://www.google.com/maps/search/?api=1&query=ECAT%20Danrpur%20Hooghly&query_place_id=ChIJ09U2y-SL-DkRdmEpDDVVNIk');helpLog?.append(box);}
     speakReply(answer);
   }
   function buildQuickQuestions(){
