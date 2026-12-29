@@ -54,6 +54,10 @@ async function openPage(path, viewport, name) {
   await page.screenshot({ path: artifacts + "/" + name + ".png", animations: "disabled" });
   record(runtimeErrors.length === 0, name + ": no uncaught JavaScript errors" + (runtimeErrors.length ? " (" + runtimeErrors.join("; ") + ")" : ""));
   record(assetErrors.length === 0, name + ": no missing same-origin assets" + (assetErrors.length ? " (" + assetErrors.join("; ") + ")" : ""));
+  if (path !== "index.html") {
+    const motionTargets = await page.locator(".page-motion-target").count();
+    record(motionTargets > 0, name + ": real page sections and card grids receive the shared motion layer");
+  }
   return page;
 }
 
@@ -137,6 +141,15 @@ try {
       await page.close();
     }
   }
+
+  const reducedMotion = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+  await reducedMotion.goto(new URL("about-ecat.html", base).href, { waitUntil: "domcontentloaded" });
+  const reducedMode = await reducedMotion.evaluate(() => ({
+    readyClass: document.documentElement.classList.contains("page-motion-ready"),
+    heroOpacity: Number(getComputedStyle(document.querySelector(".hero")).opacity)
+  }));
+  record(!reducedMode.readyClass && reducedMode.heroOpacity === 1, "standalone pages keep all content visible when reduced motion is preferred");
+  await reducedMotion.close();
 
   // Exercise the complete quiz result path, local history and explicit WhatsApp hand-off.
   const quiz = await browser.newPage({ viewport: { width: 390, height: 844 } });
