@@ -191,6 +191,24 @@ if (homepage.includes('<svg viewBox="0 0 64 64" fill="none">')) {
   fail("Old robot-face SVG remains in the Mitra launcher or chat header");
 } else pass("Old robot-face SVG removed from Mitra UI");
 
+const mitraCore = read("assets/ecat-core.js");
+const mitraFront = read("assets/mitra-ai.js");
+if (!mitraCore.includes("const quickLabels={bi:['Admission / ভর্তি'") || !mitraCore.includes("en:['Admission','Fees'")) {
+  fail("Mitra quick questions must include an admission option in Bengali, English and Hindi");
+} else pass("Mitra quick questions include a multilingual admission option");
+if ((mitraCore.match(/admission:'/g) || []).length < 4) fail("Mitra admission FAQ is missing one or more language answers");
+else pass("Mitra has admission FAQ answers in all four language modes");
+if (!mitraCore.includes("return 'admission'") || !mitraCore.includes("function addSectionLink(key)")) {
+  fail("Mitra admission routing or page-navigation links are missing");
+} else pass("Mitra admission questions route to the admission answer and enquiry form");
+if (!mitraFront.includes("contextRow.hidden = !MITRA_READY")) {
+  fail("Inactive AI board/class/subject selectors must be hidden to avoid misleading students");
+} else pass("Inactive AI selectors are hidden until the secure tutor is connected");
+if (homepage.includes("Live sources")) fail("Mitra launcher must not claim live sources while the AI Worker is unconfigured");
+else pass("Mitra launcher does not promise unavailable live sources");
+if (!homepage.includes("ECAT · Puinan (Babnan More)")) fail("Puinan coaching point name should include both Puinan and Babnan More");
+else pass("Puinan centre is named consistently with its Babnan More landmark");
+
 const front = read("assets/mitra-ai.js");
 if (!front.includes("MITRA_API_ENDPOINT")) fail("Mitra endpoint configuration missing");
 else pass("Mitra endpoint setting exists in front-end");
