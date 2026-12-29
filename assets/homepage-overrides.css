@@ -53,7 +53,7 @@
   [data-view=mobile] nav.top.desk::-webkit-scrollbar{display:none}
   [data-view=mobile] nav.top.desk a{flex:0 0 auto;color:#f5f7ff!important;font-size:.78rem;padding:6px 9px}
   .tools{width:100%;margin-left:0;justify-content:flex-start;align-items:center;flex-wrap:wrap;gap:8px}
-  .tools button{width:auto!important;min-width:0!important;min-height:38px!important;height:auto!important;aspect-ratio:auto!important;padding:7px 11px!important;border-radius:999px!important;white-space:nowrap}
+  .tools button{width:auto!important;min-width:0!important;min-height:44px!important;height:auto!important;aspect-ratio:auto!important;padding:7px 11px!important;border-radius:999px!important;white-space:nowrap}
   .mitra-launch{right:10px;bottom:calc(86px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 24px);gap:7px;padding:6px 11px 6px 6px}
   .mitra-bot-icon{width:40px;height:40px;flex:0 0 40px}
   .mitra-launch-copy{display:none}
