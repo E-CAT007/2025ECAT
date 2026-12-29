@@ -1346,7 +1346,7 @@ nav.top a{transition:color .2s,transform .2s}nav.top a:hover{color:#ffd36b;trans
   function askMitra(question){
     const q=question.trim();if(!q)return;
     const lang=helpLanguage();
-    const abusive=/(\\b(?:fuck|fucking|motherfucker|bitch|bastard|asshole|cunt|dickhead|slut|whore|nigger|faggot|madarchod|bhenchod|behenchod|chutiya|gaand|gandu|harami|randi|bhosd)\\b|চোদা|চুদ|খানকি|মাগি|বোকাচোদা|হারামজাদা)/i.test(q);
+    const abusive=/(\b(?:fuck|fucking|motherfucker|bitch|bastard|asshole|cunt|dickhead|slut|whore|nigger|faggot|madarchod|bhenchod|behenchod|chutiya|gaand|gandu|harami|randi|bhosd)\b|চোদা|চুদ|খানকি|মাগি|বোকাচোদা|হারামজাদা)/i.test(q);
     addMessage(q,true);
     if(abusive){
       inappropriateAttempts++;
