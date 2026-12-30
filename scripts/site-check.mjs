@@ -245,7 +245,7 @@ if (!/id="n" type="text"[^>]*minlength="2"[^>]*maxlength="80"[^>]*pattern=/.test
 else pass("admission name input has type, pattern and length validation");
 if (!/id="ci" name="chat-question" minlength="2" maxlength="300"/.test(html) || !/id="cf" class="mitra-compose" autocomplete="off"/.test(html)) fail("Mitra question field needs required 2–300 character limits and autocomplete disabled");
 else pass("Mitra question field has a 2–300 character limit and autocomplete disabled");
-if (!/id="f" action="#enquiry" method="post" autocomplete="on"/.test(html) || !/id="n" type="text" name="name" minlength="2" maxlength="80"/.test(html) || !/id="contactEmail" type="email" name="email" maxlength="254" autocomplete="email" required/.test(html) || !/id="c" name="class_course" required/.test(html) || !/id="learningPoint" name="learning_point" required/.test(html) || !/id="contactChoice" name="contact_choice" required/.test(html) || !/id="m" name="message" rows="4" minlength="4" maxlength="800" placeholder="Write your question here…" required/.test(html)) fail("secure admission form must keep bounded identity, email, course, contact and message fields");
+if (!/id="f" action="#enquiry" method="post" autocomplete="on"/.test(html) || !/id="n" type="text" name="name" minlength="2" maxlength="80"/.test(html) || !/id="contactEmail" type="email" name="email" maxlength="254" autocomplete="email"[^>]*required/.test(html) || !/id="c" name="class_course" required/.test(html) || !/id="learningPoint" name="learning_point" required/.test(html) || !/id="contactChoice" name="contact_choice" required/.test(html) || !/id="m" name="message" rows="4" minlength="4" maxlength="800" placeholder="Write your question here…" required/.test(html)) fail("secure admission form must keep bounded identity, email, course, contact and message fields");
 else pass("secure admission form has required identity, email, course, contact and message fields");
 if (!html.includes('class="cf-turnstile" data-sitekey="0x4AAAAAAHJy_-0XXud3UH73"')) fail("admission form must include the verified public Turnstile widget");
 else pass("admission form includes the configured public Turnstile widget");
@@ -677,8 +677,8 @@ if (html.includes('<a href="https://wa.me/918101375578">8101375578</a>') ||
 else pass("footer WhatsApp links have safe new-tab handling");
 if (!read("assets/mitra-ai.js").includes("(?<![\\d.])(?:\\+?91")) fail("Mitra Google-search privacy filter must use the narrower mobile-number pattern");
 else pass("Mitra Google-search privacy filter preserves ordinary long numbers");
-if (!read("assets/ecat-core.js").includes("cleanFormText") || !read("assets/ecat-core.js").includes("encodeURIComponent(body)") || !read("assets/ecat-core.js").includes("form.checkValidity()")) fail("admission form must trim bounded input, validate fields and URL-encode WhatsApp/email content");
-else pass("admission form trims, bounds, validates and URL-encodes enquiry messages");
+if (!contactFormSource.includes("form.reportValidity()") || !contactFormSource.includes("JSON.stringify(payload)") || !contactFormSource.includes('"cf-turnstile-response"') || !contactFormSource.includes("credentials: \"omit\"") || read("assets/ecat-core.js").includes("cleanFormText")) fail("admission form must validate bounded fields and send the Turnstile-protected Worker payload without the legacy bypass");
+else pass("admission form validates bounded fields and sends the Turnstile-protected Worker payload");
 const securityFront = read("assets/ecat-security.js");
 if (!securityFront.includes("lastChatSubmit") || !securityFront.includes("noopener noreferrer") || !securityFront.includes("maxLength = 300")) fail("browser-side chat cooldown, input bounds or link hardening is missing");
 else pass("browser-side chat cooldown, input bounds and external-link hardening are present");
