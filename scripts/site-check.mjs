@@ -681,6 +681,22 @@ if (!read(".github/workflows/site-check.yml").includes("node scripts/browser-che
 else pass("CI runs rendered desktop/mobile journeys and stores screenshot evidence");
 
 
+const arcadeHome = read("index.html");
+const arcadeShowcaseAt = arcadeHome.indexOf('id="showcase"');
+const arcadeGamesAt = arcadeHome.indexOf('id="games"');
+const arcadeClassesAt = arcadeHome.indexOf('<section id="classes">');
+if (arcadeShowcaseAt < 0 || arcadeGamesAt < 0 || arcadeClassesAt < 0 || !(arcadeShowcaseAt < arcadeGamesAt && arcadeGamesAt < arcadeClassesAt)) fail("Learning Arcade must appear immediately after the main showcase and before class pathways");
+else pass("Learning Arcade is promoted above class pathways, immediately after the main showcase");
+for (const destination of ["ecat-subha-games.html","ecat-subha-activities.html","ecat-prep-arcade.html","learning-games.html"]) {
+  if (!arcadeHome.includes('href="' + destination + '"')) fail("homepage Learning Arcade is missing " + destination);
+  else pass("homepage Learning Arcade links directly to " + destination);
+}
+if (!arcadeHome.includes('href="#games"') || !arcadeHome.includes('data-i18n="arcadeHeroLink"')) fail("hero must provide a direct Learning Arcade shortcut");
+else pass("hero has a direct, translated shortcut to the Learning Arcade");
+if ((arcadeHome.match(/class="ecat-arcade-card /g)||[]).length !== 4 || (arcadeHome.match(/class="ecat-arcade-quick-grid"/g)||[]).length !== 1 ||
+    ["mathematics","english","science","general","mixed"].some(topic=>!arcadeHome.includes('href="learning-games.html?topic='+topic+'"'))) fail("homepage needs four featured game experiences and five quick subject quiz routes");
+else pass("homepage has four featured game experiences and five direct subject quiz shortcuts");
+
 const gameHubMarkup = read("games.html");
 if (gameHubMarkup.includes('class="game-hub-grid page-motion-target"')) fail("game hub choices must not be hidden by an unobserved scroll-reveal class");
 else pass("game hub choice cards are not hidden by an unobserved scroll-reveal class");

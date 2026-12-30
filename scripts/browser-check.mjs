@@ -58,9 +58,25 @@ async function openPage(path, viewport, name) {
       }
     }
   }
+  if (path === "index.html") {
+    const arcadeCards = page.locator(".ecat-arcade-card");
+    record(await arcadeCards.count() === 4, name + ": all four featured game experiences are present");
+    record(await page.locator(".ecat-arcade-quick-grid a").count() === 5, name + ": five quick subject quiz links are present");
+    const cardVisibility = await arcadeCards.evaluateAll(items => items.every(item => {
+      const box = item.getBoundingClientRect();
+      const style = getComputedStyle(item);
+      return box.width > 0 && box.height > 0 && style.opacity !== "0" && style.visibility === "visible";
+    }));
+    record(cardVisibility, name + ": featured game cards are visibly rendered");
+    const arcadeTop = await page.locator("#games").evaluate(el => el.getBoundingClientRect().top + window.scrollY);
+    const showcaseTop = await page.locator("#showcase").evaluate(el => el.getBoundingClientRect().top + window.scrollY);
+    const classesTop = await page.locator("#classes").evaluate(el => el.getBoundingClientRect().top + window.scrollY);
+    record(showcaseTop < arcadeTop && arcadeTop < classesTop, name + ": Learning Arcade appears after showcase and before class pathways");
+  }
   if (path === "games.html") {
     const cards = page.locator(".game-hub-card");
     record(await cards.count() === 4, name + ": all four game choices are rendered");
+    record(await cards.first().getAttribute("href") === "ecat-subha-games.html", name + ": class-wise Subha Games is the featured first experience");
     const cardsOpacity = await page.locator(".game-hub-grid").evaluate(el => Number(getComputedStyle(el).opacity));
     record(cardsOpacity >= 0.99, name + ": game choices remain visible without an unobserved reveal animation");
   }
