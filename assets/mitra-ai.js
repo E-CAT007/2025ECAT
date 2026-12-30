@@ -149,7 +149,7 @@
         appearance: "interaction-only",
         callback: (token) => { clearTimeout(timeout); resolve(token); },
         "error-callback": () => { clearTimeout(timeout); reject(new Error("Security verification failed. Please try again.")); },
-        "expired-callback": () => { clearTimeout(timeout); reject(new Error("Security check expired. Please send your question again."); }
+        "expired-callback": () => { clearTimeout(timeout); reject(new Error("Security check expired. Please send your question again.")); }
       };
       try {
         if (turnstileWidgetId === null) turnstileWidgetId = window.turnstile.render(container, options);
