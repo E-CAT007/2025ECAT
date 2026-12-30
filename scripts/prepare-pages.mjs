@@ -61,8 +61,8 @@ for (const file of publicHtmlPages) {
   let html = fs.readFileSync(stagedFile, 'utf8');
   if (!html.includes(soundStyleTag)) {
     if (!html.includes('</head>') || !html.includes('</body>')) throw new Error('Cannot install ECAT sound controls in ' + file);
-    html = html.replace('</head>', '  ' + soundStyleTag + '\\n</head>');
-    html = html.replace('</body>', '  ' + soundScriptTag + '\\n</body>');
+    html = html.replace('</head>', '  ' + soundStyleTag + '\n</head>');
+    html = html.replace('</body>', '  ' + soundScriptTag + '\n</body>');
     fs.writeFileSync(stagedFile, html, 'utf8');
   }
 }

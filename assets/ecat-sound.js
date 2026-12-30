@@ -8,7 +8,8 @@
     write(key,value){try{localStorage.setItem(key,value);}catch(_){}}
   };
   let enabled=storage.read("ecat-sound-enabled","false")==="true";
-  let volume=Math.max(0,Math.min(100,Number(storage.read("ecat-sound-volume","68"))||68));
+  const savedVolume=Number(storage.read("ecat-sound-volume","68"));
+  let volume=Number.isFinite(savedVolume)?Math.max(0,Math.min(100,savedVolume)):68;
   let context=null,master=null,musicTimer=null,musicOn=false,musicStep=0;
   function getContext(){
     if(context)return context;
