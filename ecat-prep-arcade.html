@@ -61,10 +61,6 @@
           <span id="soundIcon">🔊</span>
           <span class="hidden sm:inline" id="soundLabel">Sound</span>
         </button>
-        <button id="embedBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition flex items-center gap-1.5">
-          <span>↗</span>
-          <span>GitHub / Link</span>
-        </button>
       </div>
     </div>
   </header>
@@ -77,7 +73,7 @@
       <div class="bg-gradient-to-br from-indigo-600 via-indigo-600 to-violet-700 rounded-2xl p-6 sm:p-8 text-white shadow-sm">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div class="space-y-2 max-w-xl">
-            <span class="inline-block text-[11px] uppercase tracking-wider font-bold bg-white/15 px-2.5 py-1 rounded-full">Single-file &bull; GitHub Pages ready</span>
+            <span class="inline-block text-[11px] uppercase tracking-wider font-bold bg-white/15 px-2.5 py-1 rounded-full">Quick practice games</span>
             <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Warm up for ECAT in 60 seconds</h1>
             <p class="text-indigo-100 text-sm sm:text-base leading-relaxed">Pick an easy game below to practice formulas, mental math, chemistry or CS pairs, and English vocabulary with instant feedback.</p>
           </div>
@@ -272,51 +268,12 @@
   <!-- Footer -->
   <footer class="border-t border-slate-200 bg-white mt-6">
     <div class="max-w-5xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-      <span>ECAT Prep Arcade &bull; Self-contained single HTML file</span>
-      <span>Works in a new tab on GitHub Pages, your website, or ChatGPT links</span>
+      <span>ECAT Prep Arcade</span>
+      <span>Choose a game and start practising.</span>
     </div>
   </footer>
 
-  <!-- Embed / GitHub Modal -->
-  <div id="embedModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4 animate-pop">
-      <div class="flex items-start justify-between gap-3">
-        <div>
-          <h3 class="text-lg font-bold text-slate-900">Host on GitHub &amp; Open in a New Tab</h3>
-          <p class="text-xs text-slate-500 mt-0.5">Use these snippets to link this game from your website or ChatGPT.</p>
-        </div>
-        <button type="button" id="closeModalBtn" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">&times;</button>
-      </div>
 
-      <div class="space-y-3 text-sm text-slate-700">
-        <div>
-          <div class="font-semibold text-slate-900 mb-1">1. Host free on GitHub Pages</div>
-          <p class="text-xs text-slate-600 leading-relaxed">Upload this single file to a GitHub repo as <code class="bg-slate-100 px-1 rounded">index.html</code>, then go to <strong>Settings &rarr; Pages &rarr; Deploy from main branch</strong>. Your live link will be <code class="bg-slate-100 px-1 rounded">https://e-cat007.github.io/2025ECAT/</code>.</p>
-        </div>
-
-        <div>
-          <div class="flex items-center justify-between mb-1">
-            <span class="font-semibold text-slate-900 text-xs">2. HTML Link (opens in another tab)</span>
-            <button type="button" id="copyHtmlBtn" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">Copy</button>
-          </div>
-          <pre id="htmlSnippet" class="bg-slate-900 text-slate-100 text-xs p-3 rounded-xl overflow-x-auto">&lt;a href="https://e-cat007.github.io/2025ECAT/" target="_blank" rel="noopener noreferrer"&gt;Play ECAT Prep Games ↗&lt;/a&gt;</pre>
-        </div>
-
-        <div>
-          <div class="flex items-center justify-between mb-1">
-            <span class="font-semibold text-slate-900 text-xs">3. Markdown / ChatGPT link</span>
-            <button type="button" id="copyMdBtn" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">Copy</button>
-          </div>
-          <pre id="mdSnippet" class="bg-slate-900 text-slate-100 text-xs p-3 rounded-xl overflow-x-auto">[Play ECAT Prep Arcade](https://e-cat007.github.io/2025ECAT/)</pre>
-        </div>
-      </div>
-
-      <button type="button" id="modalDoneBtn" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition">Done</button>
-    </div>
-  </div>
-
-  <!-- Toast -->
-  <div id="toast" class="toast hidden-toast bg-slate-900 text-white text-xs font-semibold px-4 py-2 rounded-full shadow-lg">Copied!</div>
 
   <script src="assets/ecat-prep-arcade.js" defer></script>
 <p style="text-align:center;padding:16px">© 2026–2027 ECAT Subha Games. All rights reserved.</p>
