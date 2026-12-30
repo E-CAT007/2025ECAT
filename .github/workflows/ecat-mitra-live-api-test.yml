@@ -30,10 +30,10 @@ jobs:
             status="$(curl --silent --show-error --max-time 20 --output "$BODY_FILE" --write-out '%{http_code}' "$@")"
             local body
             body="$(cat "$BODY_FILE")"
-            if [[ "$status" == "$expected_status" && "$body" == *"$expected_text"* ]]; then
+            if [[ "$status" == "$expected_status" ]] && grep -Fq -- "$expected_text" "$BODY_FILE"; then
               printf 'PASS | %s | HTTP %s | %s\n' "$name" "$status" "$body"
             else
-              printf 'FAIL | %s | HTTP %s (expected %s) | %s\n' "$name" "$status" "$expected_status" "$body"
+              printf 'FAIL | %s | HTTP %s (expected %s; body must contain: %s) | %s\n' "$name" "$status" "$expected_status" "$expected_text" "$body"
               exit 1
             fi
           }
@@ -45,13 +45,13 @@ jobs:
           check "invalid JSON rejected" "400" 'Please send a valid question' -X POST "$BASE/chat" -H 'Origin: https://e-cat007.github.io' -H 'Content-Type: application/json' --data-raw 'not-json'
           check "blank question rejected" "400" 'Please type your question first' -X POST "$BASE/chat" -H 'Origin: https://e-cat007.github.io' -H 'Content-Type: application/json' --data-raw '{"question":"   "}'
 
-          # Generate requests from one runner IP. Calls that are not rate-limited
-          # must fail at Turnstile (403); eventually the configured limiter must return 429.
+          # Verify the configured 120 requests / 60 seconds limiter using
+          # sequential requests from this single GitHub-hosted runner.
           saw_429=false
           for i in $(seq 1 125); do
             status="$(curl --silent --show-error --max-time 20 --output "$BODY_FILE" --write-out '%{http_code}' -X POST "$BASE/chat" -H 'Origin: https://e-cat007.github.io' -H 'Content-Type: application/json' --data-raw '{"question":"rate-limit-check"}')"
             body="$(cat "$BODY_FILE")"
-            if [[ "$status" == "429" && "$body" == *"too many requests"* ]]; then
+            if [[ "$status" == "429" ]] && grep -Fqi 'too many requests' "$BODY_FILE"; then
               printf 'PASS | rate limiting | HTTP 429 after %s burst requests | %s\n' "$i" "$body"
               saw_429=true
               break
