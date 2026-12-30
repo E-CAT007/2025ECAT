@@ -1,6 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 
+// Deployment helper: use Wrangler's returned Worker URL; never guess a production endpoint.
+
 const root = path.resolve(process.env.ECAT_ROOT || process.cwd());
 const deploymentUrl = String(process.env.MITRA_DEPLOYMENT_URL || "").trim();
 const siteKeyOverride = String(process.env.TURNSTILE_SITE_KEY || "").trim();
