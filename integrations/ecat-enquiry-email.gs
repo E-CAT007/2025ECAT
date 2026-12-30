@@ -1,15 +1,15 @@
 /*
  * ECAT admission enquiry email receiver for Google Apps Script.
  *
- * Deploy this as a Web App:
+ * Deploy as a Web App:
  *   Execute as: Me
  *   Who has access: Anyone
  *
- * Before deploying, set this Script Property:
- *   MAIL_SECRET = a long random value
+ * Set this Script Property before deployment:
+ *   MAIL_SECRET = a long, randomly generated value
  *
  * Store the same value only as the Cloudflare Worker Secret MAIL_SECRET.
- * Never put it in website JavaScript or commit it to this repository.
+ * Never put it in website JavaScript, HTML, logs or this repository.
  *
  * Expected POST JSON from the Cloudflare Worker:
  * {
@@ -22,8 +22,8 @@
  *   }
  * }
  *
- * This sends the enquiry to ECAT only, not to parents automatically.
- * Do not send the Cloudflare Turnstile token or any other secrets here.
+ * Sends a short acknowledgement to the parent and the full enquiry to ECAT.
+ * This does not send SMS or WhatsApp. It never emails the Turnstile token.
  */
 
 const ECAT_ALERT_RECIPIENT = "chatterjee.subha24@gmail.com";
@@ -59,6 +59,8 @@ function validEmail_(value) {
 }
 
 function doPost(e) {
+  const result = { parent: false, ecat: false };
+
   try {
     const expectedSecret = PropertiesService
       .getScriptProperties()
@@ -97,30 +99,61 @@ function doPost(e) {
       return output_("bad request");
     }
 
-    const body = [
-      "A new ECAT admission enquiry was received.",
-      "",
-      "Reference: " + reference,
-      "Name: " + name,
-      "Parent / guardian email: " + parentEmail,
-      "",
-      "Enquiry:",
-      message,
-      "",
-      "Reply to the parent using the reply address above."
-    ].join("\n");
+    // Parent receives only a receipt acknowledgement, not the submitted message.
+    try {
+      MailApp.sendEmail({
+        to: parentEmail,
+        subject: "We received your ECAT enquiry",
+        body: [
+          "Dear Parent / Guardian,",
+          "",
+          "Thank you for contacting ECAT Coaching Centre.",
+          "We have received your enquiry successfully.",
+          "Our team will contact you soon.",
+          "",
+          "For assistance, call 7003818850 or WhatsApp 8101375578.",
+          "",
+          "ECAT Coaching Centre"
+        ].join("\n"),
+        name: "ECAT Coaching Centre"
+      });
+      result.parent = true;
+    } catch (parentMailError) {
+      console.warn("ECAT parent acknowledgement delivery failed.");
+    }
 
-    MailApp.sendEmail({
-      to: ECAT_ALERT_RECIPIENT,
-      subject: "New ECAT admission enquiry - " + reference,
-      body: body,
-      replyTo: parentEmail
-    });
+    // ECAT receives the enquiry details separately.
+    try {
+      MailApp.sendEmail({
+        to: ECAT_ALERT_RECIPIENT,
+        subject: "New ECAT admission enquiry - " + reference,
+        body: [
+          "A new ECAT admission enquiry was received.",
+          "",
+          "Reference: " + reference,
+          "Name: " + name,
+          "Parent / guardian email: " + parentEmail,
+          "",
+          "Enquiry:",
+          message,
+          "",
+          "Reply to the parent using the reply address above."
+        ].join("\n"),
+        replyTo: parentEmail,
+        name: "ECAT Admission Enquiries"
+      });
+      result.ecat = true;
+    } catch (ecatMailError) {
+      console.warn("ECAT internal enquiry notification failed.");
+    }
 
-    return output_("ok");
+    if (result.parent && result.ecat) return output_("ok");
+    if (result.parent) return output_("parent-only");
+    if (result.ecat) return output_("ecat-only");
+    return output_("delivery-failed");
   } catch (error) {
-    // Do not log enquiry details, addresses, request bodies or credentials.
-    console.warn("ECAT enquiry email delivery failed.");
+    // Do not log names, email addresses, enquiry text, request bodies or credentials.
+    console.warn("ECAT enquiry email processing failed.");
     return output_("error");
   }
 }
