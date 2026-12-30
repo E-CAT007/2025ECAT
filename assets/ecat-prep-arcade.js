@@ -557,33 +557,6 @@
       showView('resultView');
     }
 
-    // ---------- Copy Helper & Toast ----------
-    let toastTimer = null;
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.classList.remove('hidden-toast');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => t.classList.add('hidden-toast'), 1800);
-    }
-    function copyText(text) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard!')).catch(() => fallbackCopy(text));
-      } else {
-        fallbackCopy(text);
-      }
-    }
-    function fallbackCopy(text) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand('copy'); showToast('Copied to clipboard!'); } catch (e) { showToast('Copy failed — select manually'); }
-      document.body.removeChild(ta);
-    }
-
     // ---------- Wire Events ----------
     document.getElementById('homeBtn').addEventListener('click', goHome);
     document.getElementById('quizBackBtn').addEventListener('click', goHome);
@@ -639,16 +612,6 @@
       else if (activeGame) startQuiz(activeGame);
       else goHome();
     });
-
-    // Embed modal
-    const modal = document.getElementById('embedModal');
-    const closeModal = () => modal.classList.add('hidden');
-    document.getElementById('embedBtn').addEventListener('click', () => modal.classList.remove('hidden'));
-    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
-    document.getElementById('modalDoneBtn').addEventListener('click', closeModal);
-    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
-    document.getElementById('copyHtmlBtn').addEventListener('click', () => copyText(document.getElementById('htmlSnippet').textContent));
-    document.getElementById('copyMdBtn').addEventListener('click', () => copyText(document.getElementById('mdSnippet').textContent));
 
     // Keyboard shortcuts for quiz (1-4)
     document.addEventListener('keydown', (e) => {
