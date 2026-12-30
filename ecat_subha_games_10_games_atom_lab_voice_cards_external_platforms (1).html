@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ECAT Subha Games — 10 Games, Atom Lab, Voice Cards &amp; External Platforms</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root { --a1:#6366f1; --a2:#22d3ee; --a3:#ec4899; --bg:#030712; --glow:rgba(99,102,241,.52); }
+    [data-theme="cyber"] { --a1:#06b6d4; --a2:#10b981; --a3:#3b82f6; --glow:rgba(6,182,212,.52); }
+    [data-theme="solar"] { --a1:#f59e0b; --a2:#f43f5e; --a3:#a855f7; --glow:rgba(245,158,11,.52); }
+
+    * { font-family:'Inter',system-ui,-apple-system,sans-serif; box-sizing:border-box; }
+    body { background:var(--bg); color:#f8fafc; min-height:100vh; overflow-x:hidden; -webkit-tap-highlight-color:transparent; }
+    #cosmosCanvas { position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; }
+    @keyframes driftA { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(36px,-26px) scale(1.1)} }
+    @keyframes driftB { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(-38px,30px) scale(1.08)} }
+    .aurora-a { background:radial-gradient(circle,var(--a1),transparent 70%); animation:driftA 10s ease-in-out infinite; }
+    .aurora-b { background:radial-gradient(circle,var(--a3),transparent 70%); animation:driftB 12s ease-in-out infinite; }
+
+    .glass { background:rgba(15,23,42,.74); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border:1px solid rgba(148,163,184,.2); }
+    .glass-card { background:rgba(15,23,42,.8); border:1px solid rgba(148,163,184,.2); transition:transform .24s cubic-bezier(.22,1,.36,1), border-color .24s ease, box-shadow .24s ease; }
+    .glass-card:hover { transform:translateY(-5px) scale(1.01); box-shadow:0 20px 36px -14px rgba(0,0,0,.72); }
+    .grad-text { background:linear-gradient(120deg,#fff 10%,var(--a2) 48%,var(--a3) 90%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+
+    @keyframes spinSlow { to{transform:rotate(360deg)} }
+    @keyframes spinRev { to{transform:rotate(-360deg)} }
+    .orbit-1 { animation:spinSlow 10s linear infinite; }
+    .orbit-2 { animation:spinRev 14s linear infinite; }
+    @keyframes letterDrop { 0%{opacity:0;transform:translateY(24px) scale(.86);filter:blur(6px)} 100%{opacity:1;transform:translateY(0) scale(1);filter:blur(0)} }
+    .k-letter { display:inline-block; opacity:0; animation:letterDrop .6s cubic-bezier(.22,1,.36,1) forwards; }
+    @keyframes popIn { from{opacity:0;transform:translateY(10px) scale(.96)} to{opacity:1;transform:translateY(0) scale(1)} }
+    .pop { animation:popIn .28s cubic-bezier(.22,1,.36,1); }
+    @keyframes pulseGlow { 0%,100%{box-shadow:0 0 0 0 rgba(251,191,36,.45)} 50%{box-shadow:0 0 0 8px rgba(251,191,36,0)} }
+    .streak-glow { animation:pulseGlow 1.3s ease-in-out infinite; }
+
+    @property --angle { syntax:'<angle>'; initial-value:0deg; inherits:false; }
+    @keyframes rotateBeam { to{--angle:360deg} }
+    .btn-aurora-wrap { display:inline-flex; border-radius:9999px; padding:2.5px; background:conic-gradient(from var(--angle),var(--a1),var(--a2),var(--a3),var(--a1)); animation:rotateBeam 3.2s linear infinite; box-shadow:0 0 32px var(--glow); transition:transform .16s ease, box-shadow .25s ease; }
+    .btn-aurora-inner { border-radius:9999px; background:linear-gradient(135deg,#0f172a,#111827); padding:.95rem 2.1rem; color:#fff; font-weight:800; display:inline-flex; align-items:center; gap:.6rem; cursor:pointer; }
+    .btn-keycap { border-radius:1rem; background:linear-gradient(180deg,#1e293b,#0f172a); border:1px solid rgba(255,255,255,.16); box-shadow:0 6px 0 #020617,0 8px 20px -4px var(--glow); transition:transform .1s ease, box-shadow .1s ease; }
+    .btn-keycap:active { transform:translateY(4px); box-shadow:0 2px 0 #020617; }
+    .btn-charge { position:relative; overflow:hidden; border-radius:9999px; background:rgba(15,23,42,.85); border:1.5px solid rgba(255,255,255,.2); user-select:none; }
+    .charge-fill { position:absolute; inset:0; width:0%; background:linear-gradient(90deg,var(--a1),var(--a2),var(--a3)); transition:width .06s linear; }
+
+    @keyframes shockwave { 0%{transform:scale(0);opacity:.95} 100%{transform:scale(24);opacity:0} }
+    .warp-ring { position:fixed; width:80px; height:80px; border-radius:9999px; border:4px solid var(--a2); pointer-events:none; z-index:90; animation:shockwave .72s cubic-bezier(.16,1,.3,1) forwards; }
+
+    .flip-card { perspective:1000px; }
+    .flip-inner { position:relative; width:100%; height:100%; transition:transform .42s cubic-bezier(.22,1,.36,1); transform-style:preserve-3d; }
+    .flip-card.flipped .flip-inner, .flip-card.matched .flip-inner { transform:rotateY(180deg); }
+    .flip-face { position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; display:flex; align-items:center; justify-content:center; border-radius:1.1rem; padding:.6rem; text-align:center; }
+    .flip-back { transform:rotateY(180deg); }
+
+    #wheelSvg { transition:transform 3.1s cubic-bezier(.15,.85,.18,1); }
+    #rocketCanvas, #atomCanvas { display:block; width:100%; background:#020617; border-radius:1rem; touch-action:none; }
+    @keyframes floatUp { 0%{opacity:1;transform:translate(-50%,0) scale(.9)} 100%{opacity:0;transform:translate(-50%,-50px) scale(1.1)} }
+    .float-pts { position:fixed; left:50%; top:36%; z-index:80; font-weight:900; font-size:1.4rem; pointer-events:none; animation:floatUp .82s ease-out forwards; }
+    .toast { position:fixed; bottom:1.25rem; left:50%; transform:translateX(-50%); z-index:95; transition:opacity .25s ease, transform .25s ease; }
+    .toast.hidden-toast { opacity:0; transform:translate(-50%,10px); pointer-events:none; }
+  </style>
+</head>
+<body class="relative flex flex-col">
+
+  <canvas id="cosmosCanvas"></canvas>
+  <div class="aurora-a fixed -top-32 -left-32 w-[420px] h-[420px] rounded-full opacity-20 blur-3xl pointer-events-none"></div>
+  <div class="aurora-b fixed -bottom-32 -right-32 w-[440px] h-[440px] rounded-full opacity-20 blur-3xl pointer-events-none"></div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 glass border-b border-slate-700/60">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <button id="brandBtn" type="button" class="flex items-center gap-2.5 text-left shrink-0">
+        <div class="relative w-9 h-9 flex items-center justify-center">
+          <div class="orbit-1 absolute inset-0 rounded-full border border-dashed border-cyan-400/70"></div>
+          <span class="w-7 h-7 rounded-lg bg-gradient-to-br from-indigo-500 to-fuchsia-500 font-black text-xs flex items-center justify-center">ES</span>
+        </div>
+        <div>
+          <div class="font-extrabold text-sm sm:text-base leading-tight text-white">ECAT Subha Games</div>
+          <div class="text-[11px] text-slate-400 hidden sm:block">10 Games &bull; Atom Lab &bull; External Platforms</div>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="navWelcomeBtn" type="button" class="hidden md:inline-flex px-2.5 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-600/70 text-xs font-bold text-slate-200 transition">✨ Welcome</button>
+        <button id="navHubBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-600/70 text-xs font-bold text-cyan-300 transition">🎮 Games</button>
+        <button id="navExtBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-600/70 text-xs font-bold text-emerald-300 transition">🌐 Sites</button>
+        <div class="bg-amber-500/15 border border-amber-400/30 text-amber-300 px-2.5 py-1.5 rounded-full text-xs font-extrabold">
+          Lv.<span id="lvNum">1</span> <span class="hidden sm:inline">&bull; <span id="xpNum">0</span> XP</span>
+        </div>
+        <button id="soundBtn" type="button" aria-label="Toggle sound" class="px-2 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-xs font-bold">🔊</button>
+        <button id="linkBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">↗</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
+
+    <!-- PAGE 1: WELCOME -->
+    <section id="welcomeView" class="min-h-[72vh] flex flex-col items-center justify-center text-center space-y-8 pop">
+      <div class="relative w-28 h-28 sm:w-32 sm:h-32 flex items-center justify-center">
+        <div class="orbit-1 absolute inset-0 rounded-full border-2 border-transparent border-t-cyan-400 border-r-indigo-500"></div>
+        <div class="orbit-2 absolute inset-2.5 rounded-full border border-dashed border-fuchsia-400/70"></div>
+        <div class="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-slate-900/90 border border-white/25 shadow-2xl flex flex-col items-center justify-center">
+          <span class="text-xl sm:text-2xl font-black grad-text">ECAT</span>
+          <span class="text-[9px] tracking-[0.2em] uppercase text-cyan-300 font-bold">1–12</span>
+        </div>
+      </div>
+
+      <div class="space-y-3 max-w-3xl">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/5 border border-white/15 text-xs font-bold text-cyan-300">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>10 Built-in Games &bull; 3D Atom Lab &bull; Voice Flashcards &bull; External Hub</span>
+        </div>
+        <h1 id="kineticTitle" class="text-4xl sm:text-6xl font-black tracking-tight leading-[1.08]"></h1>
+        <p class="text-sm sm:text-lg text-slate-300 max-w-xl mx-auto">
+          All-in-one arcade powered by <strong class="text-white">Canvas 2D, SVG, 3D CSS, Web Audio &amp; Web Speech</strong> for <strong class="text-white">ECAT, WBBSE, CISCE &amp; CBSE (1–12)</strong>.
+        </p>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center gap-4">
+        <div id="magneticWrap" class="btn-aurora-wrap">
+          <button id="enterHubBtn" type="button" class="btn-aurora-inner text-base sm:text-lg">
+            <span class="text-xl">⚡</span>
+            <span>Enter 10-Game Hub</span>
+            <span class="text-cyan-300 font-black">&rarr;</span>
+          </button>
+        </div>
+        <button id="chargeQuickBtn" type="button" class="btn-charge px-6 py-4 font-extrabold text-sm text-white min-w-[210px]">
+          <span id="chargeFill" class="charge-fill"></span>
+          <span id="chargeLabel" class="relative z-10">🔥 Hold to Launch Quiz</span>
+        </button>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-2 pt-2">
+        <span class="text-xs font-semibold text-slate-400 mr-1">Theme:</span>
+        <button type="button" data-theme-set="aurora" class="theme-btn px-3 py-1 rounded-full text-xs font-bold bg-indigo-600 text-white">Aurora</button>
+        <button type="button" data-theme-set="cyber" class="theme-btn px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-300">Cyber</button>
+        <button type="button" data-theme-set="solar" class="theme-btn px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-300">Solar</button>
+        <button id="replayWelcomeBtn" type="button" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-900 border border-slate-700 text-slate-300 hover:text-white">↻ Replay</button>
+      </div>
+    </section>
+
+    <!-- PAGE 2: GAMING HUB (10 GAMES + FILTERS + MISSIONS) -->
+    <section id="hubView" class="hidden space-y-6 pop">
+      <div class="glass rounded-3xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        <div class="space-y-3">
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-cyan-300 mb-1.5">1. Board / Exam</div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-board="ALL" class="board-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-indigo-700">All</button>
+              <button type="button" data-board="ECAT" class="board-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-200">ECAT</button>
+              <button type="button" data-board="WBBSE" class="board-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-200">WBBSE</button>
+              <button type="button" data-board="CISCE" class="board-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-200">CISCE</button>
+              <button type="button" data-board="CBSE" class="board-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-200">CBSE</button>
+            </div>
+          </div>
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-300 mb-1.5">2. Class Band</div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-band="ALL" class="band-btn px-3 py-1 rounded-xl text-xs font-bold bg-indigo-600 text-white">All</button>
+              <button type="button" data-band="1-5" class="band-btn px-3 py-1 rounded-xl text-xs font-bold bg-slate-800 text-slate-300">1–5</button>
+              <button type="button" data-band="6-8" class="band-btn px-3 py-1 rounded-xl text-xs font-bold bg-slate-800 text-slate-300">6–8</button>
+              <button type="button" data-band="9-12" class="band-btn px-3 py-1 rounded-xl text-xs font-bold bg-slate-800 text-slate-300">9–12</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-slate-900/70 border border-slate-700/80 rounded-2xl p-4 min-w-[230px] space-y-2.5">
+          <div class="flex justify-between text-xs font-bold"><span class="text-slate-400">Questions Ready</span><span id="poolCount" class="text-amber-300 font-black">0</span></div>
+          <div class="grid grid-cols-2 gap-1 bg-slate-950 p-1 rounded-xl">
+            <button id="modePracticeBtn" type="button" class="py-1 rounded-lg text-[11px] font-bold bg-indigo-600 text-white">Practice +1/0</button>
+            <button id="modeEcatBtn" type="button" class="py-1 rounded-lg text-[11px] font-bold text-slate-400">ECAT +4/-1</button>
+          </div>
+          <div class="grid grid-cols-3 gap-1 bg-slate-950 p-1 rounded-xl">
+            <button type="button" data-pace="90" class="pace-btn py-1 rounded-lg text-[11px] font-bold text-slate-400">90s</button>
+            <button type="button" data-pace="60" class="pace-btn py-1 rounded-lg text-[11px] font-bold bg-cyan-600 text-white">60s</button>
+            <button type="button" data-pace="35" class="pace-btn py-1 rounded-lg text-[11px] font-bold text-slate-400">35s</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Daily Missions -->
+      <div class="glass rounded-2xl p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2"><h2 class="text-sm sm:text-base font-extrabold text-white">🎯 Daily Missions</h2><span id="missionBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">0 / 4 Done</span></div>
+          <button id="resetMissionsBtn" type="button" class="text-xs font-semibold text-slate-400 hover:text-white">Reset</button>
+        </div>
+        <div id="missionGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+      </div>
+
+      <!-- 10 Built-in Games -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <button type="button" data-game="atom" class="glass-card text-left rounded-2xl p-5 hover:border-cyan-400 space-y-2.5 relative overflow-hidden">
+          <span class="absolute top-3 right-3 text-[10px] font-black px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300">NEW &bull; 3D Lab</span>
+          <span class="text-3xl">⚛️</span>
+          <div><h3 class="font-extrabold text-lg text-white">3D Atom &amp; Bohr Lab</h3><p class="text-xs text-slate-300 mt-1">Animated glowing electrons orbiting shells for H, He, C, N, O, Na, Cl + quick quiz.</p></div>
+          <div class="text-xs font-bold text-cyan-300">Canvas Orbital Sim &rarr;</div>
+        </button>
+
+        <button type="button" data-game="hangman" class="glass-card text-left rounded-2xl p-5 hover:border-rose-400 space-y-2.5 relative overflow-hidden">
+          <span class="absolute top-3 right-3 text-[10px] font-black px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300">NEW &bull; SVG</span>
+          <span class="text-3xl">🛡️</span>
+          <div><h3 class="font-extrabold text-lg text-white">Word Rescue (Shield)</h3><p class="text-xs text-slate-300 mt-1">Guess ECAT/Science terms letter by letter before the animated energy shield drains!</p></div>
+          <div class="text-xs font-bold text-rose-300">Play Word Game &rarr;</div>
+        </button>
+
+        <button type="button" data-game="flash" class="glass-card text-left rounded-2xl p-5 hover:border-amber-400 space-y-2.5 relative overflow-hidden">
+          <span class="absolute top-3 right-3 text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300">NEW &bull; Voice</span>
+          <span class="text-3xl">🎙️</span>
+          <div><h3 class="font-extrabold text-lg text-white">Voice Flashcards</h3><p class="text-xs text-slate-300 mt-1">3D flip revision cards with Web Speech API read-aloud and mastery counter.</p></div>
+          <div class="text-xs font-bold text-amber-300">Study &amp; Listen &rarr;</div>
+        </button>
+
+        <button type="button" data-game="quiz" class="glass-card text-left rounded-2xl p-5 hover:border-indigo-400 space-y-2.5">
+          <div class="flex justify-between"><span class="text-3xl">⚡</span><span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300">Quizizz Style</span></div>
+          <div><h3 class="font-extrabold text-lg text-white">Speed Quiz Blitz</h3><p class="text-xs text-slate-300 mt-1">Timed questions with streak glow, explanations, and keyboard keys 1–4.</p></div>
+          <div class="text-xs font-bold text-indigo-300 flex justify-between"><span>Best: <span id="best-quiz">0</span></span><span>Play &rarr;</span></div>
+        </button>
+
+        <button type="button" data-game="tiles" class="glass-card text-left rounded-2xl p-5 hover:border-orange-400 space-y-2.5">
+          <div class="flex justify-between"><span class="text-3xl">🎁</span><span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-300">Baamboozle</span></div>
+          <div><h3 class="font-extrabold text-lg text-white">Mystery Tile Board</h3><p class="text-xs text-slate-300 mt-1">Flip tiles 1–12 hiding syllabus questions and +50 bonus XP power-ups.</p></div>
+          <div class="text-xs font-bold text-orange-300 flex justify-between"><span>Best: <span id="best-tiles">0</span></span><span>Play &rarr;</span></div>
+        </button>
+
+        <button type="button" data-game="wheel" class="glass-card text-left rounded-2xl p-5 hover:border-pink-400 space-y-2.5">
+          <div class="flex justify-between"><span class="text-3xl">🎡</span><span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-pink-500/20 text-pink-300">Wordwall Style</span></div>
+          <div><h3 class="font-extrabold text-lg text-white">Spin-the-Topic Wheel</h3><p class="text-xs text-slate-300 mt-1">Spin the animated SVG wheel for random board &amp; ECAT challenges.</p></div>
+          <div class="text-xs font-bold text-pink-300">Spin &rarr;</div>
+        </button>
+
+        <button type="button" data-game="tf" class="glass-card text-left rounded-2xl p-5 hover:border-rose-400 space-y-2.5">
+          <span class="text-3xl">🔥</span>
+          <div><h3 class="font-extrabold text-lg text-white">True / False Dash</h3><p class="text-xs text-slate-300 mt-1">Bust myths across CBSE, WBBSE, CISCE &amp; ECAT using &larr; / &rarr; keys.</p></div>
+          <div class="text-xs font-bold text-rose-300 flex justify-between"><span>Best: <span id="best-tf">0</span></span><span>Play &rarr;</span></div>
+        </button>
+
+        <button type="button" data-game="match" class="glass-card text-left rounded-2xl p-5 hover:border-purple-400 space-y-2.5">
+          <span class="text-3xl">🃏</span>
+          <div><h3 class="font-extrabold text-lg text-white">Syllabus Pair Match</h3><p class="text-xs text-slate-300 mt-1">3D flip memory cards for Chemistry, CS Logic Gates &amp; West Bengal GK.</p></div>
+          <div class="text-xs font-bold text-purple-300 flex justify-between"><span>Best: <span id="best-match">0</span></span><span>Play &rarr;</span></div>
+        </button>
+
+        <button type="button" data-game="sort" class="glass-card text-left rounded-2xl p-5 hover:border-emerald-400 space-y-2.5">
+          <span class="text-3xl">🧩</span>
+          <div><h3 class="font-extrabold text-lg text-white">Unit &amp; Concept Sort</h3><p class="text-xs text-slate-300 mt-1">Sort units into Mechanics, Electricity/Mag, or Chemistry buckets (1–3).</p></div>
+          <div class="text-xs font-bold text-emerald-300 flex justify-between"><span>Best: <span id="best-sort">0</span></span><span>Play &rarr;</span></div>
+        </button>
+
+        <button type="button" data-game="rocket" class="glass-card text-left rounded-2xl p-5 hover:border-cyan-400 sm:col-span-2 lg:col-span-3 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <span class="text-4xl">🚀</span>
+            <div><h3 class="font-extrabold text-lg text-white">Answer Catcher Arcade (60 FPS Canvas)</h3><p class="text-xs sm:text-sm text-slate-300 mt-0.5">Blooket-style space arcade! Slide your ship to catch the glowing orb with the right math answer.</p></div>
+          </div>
+          <div class="flex items-center gap-4 text-xs font-bold text-cyan-300 shrink-0"><span>Best: <span id="best-rocket">0</span></span><span class="btn-keycap px-4 py-2 text-white">Launch &rarr;</span></div>
+        </button>
+      </div>
+    </section>
+
+    <!-- PAGE 3: VERIFIED EXTERNAL PLATFORMS & SIMS DIRECTORY -->
+    <section id="externalView" class="hidden space-y-6 pop">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-black text-white">Free External Games &amp; Virtual Labs</h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">Every button opens in a <strong class="text-cyan-300">new tab</strong> (<code class="bg-slate-800 px-1 rounded">target="_blank"</code>) so students never lose their place here.</p>
+        </div>
+        <button type="button" class="back-hub text-sm font-bold text-cyan-300 hover:text-white">&larr; Back to Games</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <a href="https://phet.colorado.edu/en/simulations" target="_blank" rel="noopener noreferrer" class="glass-card rounded-2xl p-5 hover:border-cyan-400 flex flex-col justify-between gap-3">
+          <div><span class="text-2xl">🔬</span><h3 class="font-extrabold text-base text-white mt-2">PhET Simulations</h3><p class="text-xs text-slate-300 mt-1">Free University of Colorado physics, chemistry, math &amp; biology interactive labs.</p></div>
+          <span class="text-xs font-bold text-cyan-300">Open Lab ↗</span>
+        </a>
+        <a href="https://www.desmos.com/calculator" target="_blank" rel="noopener noreferrer" class="glass-card rounded-2xl p-5 hover:border-emerald-400 flex flex-col justify-between gap-3">
+          <div><span class="text-2xl">📈</span><h3 class="font-extrabold text-base text-white mt-2">Desmos Graphing</h3><p class="text-xs text-slate-300 mt-1">Interactive equation graphing, sliders, and trigonometry visualization.</p></div>
+          <span class="text-xs font-bold text-emerald-300">Open Grapher ↗</span>
+        </a>
+        <a href="https://www.desmos.com/scientific" target="_blank" rel="noopener noreferrer" class="glass-card rounded-2xl p-5 hover:border-teal-400 flex flex-col justify-between gap-3">
+          <div><span class="text-2xl">🧮</span><h3 class="font-extrabold text-base text-white mt-2">Desmos Scientific</h3><p class="text-xs text-slate-300 mt-1">Free scientific calculator for trig, logs, powers, and fractions.</p></div>
+          <span class="text-xs font-bold text-teal-300">Open Calc ↗</span>
+        </a>
+        <a href="https://www.khanacademy.org/" target="_blank" rel="noopener noreferrer" class="glass-card rounded-2xl p-5 hover:border-indigo-400 flex flex-col justify-between gap-3">
+          <div><span class="text-2xl">📚</span><h3 class="font-extrabold text-base text-white mt-2">Khan Academy</h3><p class="text-xs text-slate-300 mt-1">Free Class 1–12 math, physics, chemistry &amp; mastery practice.</p></div>
+          <span class="text-xs font-bold text-indigo-300">Open Site ↗</span>
+        </a>
+        <a href="https://wayground.com/" target="_blank" rel="noopener noreferrer" class="glass-card rounded-2xl p-5 hover:border-purple-400 flex flex-col justify-between gap-3">
+          <div><span class="text-2xl">🏆</span><h3 class="font-extrabold text-base text-white mt-2">Wayground (Quizizz)</h3><p class="text-xs text-slate-300 mt-1">Self-paced and live gamified quizzes with instant feedback and leaderboards.</p></div>
+          <span class="text-xs font-bold text-purple-300">Open Quizzes ↗</span>
+        </a>
+        <a href="https://wordwall.net/en-hk/community/blooket" target="_blank" rel="noopener noreferrer" class="glass-card rounded-2xl p-5 hover:border-pink-400 flex flex-col justify-between gap-3">
+          <div><span class="text-2xl">🎡</span><h3 class="font-extrabold text-base text-white mt-2">Wordwall Community</h3><p class="text-xs text-slate-300 mt-1">Spin wheels, match-ups, quizzes, and interactive review templates.</p></div>
+          <span class="text-xs font-bold text-pink-300">Open Games ↗</span>
+        </a>
+        <a href="https://quizmasterindia.com/" target="_blank" rel="noopener noreferrer" class="glass-card rounded-2xl p-5 hover:border-amber-400 flex flex-col justify-between gap-3">
+          <div><span class="text-2xl">🇮🇳</span><h3 class="font-extrabold text-base text-white mt-2">QuizMaster India</h3><p class="text-xs text-slate-300 mt-1">CBSE &amp; ICSE aligned Class 1–10 Social Science &amp; GK quizzes with trophies.</p></div>
+          <span class="text-xs font-bold text-amber-300">Open App ↗</span>
+        </a>
+        <a href="https://www.aistudyguru.in/ncert-quiz-games" target="_blank" rel="noopener noreferrer" class="glass-card rounded-2xl p-5 hover:border-orange-400 flex flex-col justify-between gap-3">
+          <div><span class="text-2xl">🎮</span><h3 class="font-extrabold text-base text-white mt-2">NCERT Quiz Arcade</h3><p class="text-xs text-slate-300 mt-1">24 free NCERT &amp; CBSE Class 1–12 interactive quiz games online.</p></div>
+          <span class="text-xs font-bold text-orange-300">Open Arcade ↗</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- NEW: 3D BOHR ATOM LAB -->
+    <section id="atomView" class="hidden max-w-3xl mx-auto space-y-4 pop">
+      <div class="flex flex-wrap justify-between items-center gap-2 font-extrabold text-sm">
+        <button type="button" class="back-hub text-slate-300 hover:text-white">&larr; Games</button>
+        <span class="text-cyan-300">3D Bohr Atom Orbital Lab</span>
+        <span id="atomInfoBadge" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs text-amber-300">Z = 6 &bull; Carbon</span>
+      </div>
+      <div class="glass rounded-3xl p-4 sm:p-6 space-y-4">
+        <div class="flex flex-wrap gap-1.5 justify-center" id="elementBtns"></div>
+        <canvas id="atomCanvas" height="330"></canvas>
+        <div id="atomStats" class="grid grid-cols-3 gap-2 text-center text-xs bg-slate-900/70 rounded-xl p-3 border border-slate-700"></div>
+      </div>
+    </section>
+
+    <!-- NEW: WORD RESCUE (ANIMATED SVG HANGMAN) -->
+    <section id="hangmanView" class="hidden max-w-2xl mx-auto space-y-4 pop">
+      <div class="flex justify-between items-center font-extrabold text-sm">
+        <button type="button" class="back-hub text-slate-300 hover:text-white">&larr; Games</button>
+        <span class="text-rose-300">Shield: <span id="hmLives">6</span> / 6</span>
+        <button id="hmNewBtn" type="button" class="text-xs text-cyan-300 underline">New Word</button>
+      </div>
+      <div class="glass rounded-3xl p-6 text-center space-y-5">
+        <svg viewBox="0 0 120 120" class="w-28 h-28 mx-auto">
+          <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(148,163,184,0.2)" stroke-width="8"/>
+          <circle id="hmShieldRing" cx="60" cy="60" r="50" fill="none" stroke="#22d3ee" stroke-width="8" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="0" transform="rotate(-90 60 60)"/>
+          <text id="hmCoreEmoji" x="60" y="66" text-anchor="middle" font-size="30">🛡️</text>
+        </svg>
+        <div id="hmHint" class="text-xs sm:text-sm text-cyan-300 font-bold"></div>
+        <div id="hmWord" class="flex flex-wrap justify-center gap-2 text-2xl sm:text-3xl font-black tracking-widest"></div>
+        <div id="hmKeys" class="grid grid-cols-7 sm:grid-cols-9 gap-1.5 max-w-lg mx-auto"></div>
+        <div id="hmMsg" class="hidden text-sm font-extrabold"></div>
+      </div>
+    </section>
+
+    <!-- NEW: VOICE FLASHCARDS (WEB SPEECH API) -->
+    <section id="flashView" class="hidden max-w-2xl mx-auto space-y-4 pop">
+      <div class="flex justify-between items-center font-extrabold text-sm">
+        <button type="button" class="back-hub text-slate-300 hover:text-white">&larr; Games</button>
+        <span class="text-amber-300">Card <span id="fcIdx">1</span> / <span id="fcTotal">1</span></span>
+        <span class="text-emerald-300">Mastered: <span id="fcMastered">0</span></span>
+      </div>
+      <div class="flip-card h-64 cursor-pointer" id="fcCard">
+        <div class="flip-inner">
+          <div class="flip-face glass border-2 border-indigo-400/50 flex-col gap-3 p-6">
+            <span id="fcMeta" class="text-[11px] font-bold uppercase text-cyan-300"></span>
+            <div id="fcFront" class="text-lg sm:text-2xl font-extrabold text-white"></div>
+            <span class="text-xs text-slate-400">Tap card to flip for answer</span>
+          </div>
+          <div class="flip-face flip-back glass border-2 border-emerald-400/60 flex-col gap-2 p-6">
+            <span class="text-[11px] font-bold uppercase text-emerald-300">Answer</span>
+            <div id="fcBack" class="text-xl sm:text-2xl font-black text-emerald-200"></div>
+            <div id="fcNote" class="text-xs text-slate-300 max-w-md"></div>
+          </div>
+        </div>
+      </div>
+      <div class="grid grid-cols-3 gap-2.5">
+        <button id="fcSpeakBtn" type="button" class="py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 font-bold text-xs sm:text-sm">🔊 Speak</button>
+        <button id="fcNextBtn" type="button" class="py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 font-bold text-xs sm:text-sm">Skip &rarr;</button>
+        <button id="fcGotBtn" type="button" class="py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-xs sm:text-sm">✓ Got It!</button>
+      </div>
+    </section>
+
+    <!-- EXISTING GAMES: QUIZ, TILES, WHEEL, TF, MATCH, SORT, ROCKET -->
+    <section id="quizView" class="hidden max-w-2xl mx-auto space-y-4 pop">
+      <div class="flex justify-between items-center text-xs sm:text-sm font-extrabold">
+        <button type="button" class="back-hub text-slate-300 hover:text-white">&larr; Games</button>
+        <div class="flex gap-2">
+          <span class="px-2.5 py-1 rounded-lg bg-slate-800">Score: <span id="qScore">0</span></span>
+          <span id="qStreakWrap" class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300">🔥 <span id="qStreak">0</span></span>
+          <span class="px-2.5 py-1 rounded-lg bg-indigo-500/25 text-indigo-200"><span id="qTimer">60</span>s</span>
+        </div>
+      </div>
+      <div class="glass rounded-3xl p-6 space-y-4">
+        <div class="flex justify-between text-[11px] font-bold"><span id="qMeta" class="uppercase text-cyan-300"></span><span id="qSubject" class="text-slate-400"></span></div>
+        <h2 id="qText" class="text-lg sm:text-xl font-extrabold text-white leading-snug"></h2>
+        <div id="qOpts" class="grid gap-2.5"></div>
+        <div id="qFeedback" class="hidden rounded-xl p-3 text-sm font-semibold"></div>
+        <div class="flex justify-between text-xs text-slate-400"><span>Keys 1–4 for speed</span><button id="qSkipBtn" type="button" class="underline hover:text-white">Skip</button></div>
+      </div>
+    </section>
+
+    <section id="tilesView" class="hidden max-w-3xl mx-auto space-y-4 pop">
+      <div class="flex justify-between items-center font-extrabold text-sm">
+        <button type="button" class="back-hub text-slate-300 hover:text-white">&larr; Games</button>
+        <span class="px-3 py-1 rounded-lg bg-amber-500/20 text-amber-300">Score: <span id="tileScore">0</span></span>
+        <button id="tileResetBtn" type="button" class="text-xs text-cyan-300 underline">New Board</button>
+      </div>
+      <div id="tileGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-3"></div>
+      <div id="tileModal" class="hidden glass rounded-2xl p-5 space-y-3 border border-amber-400/50">
+        <div id="tilePrompt" class="font-extrabold text-base sm:text-lg text-white"></div>
+        <div id="tileOpts" class="grid sm:grid-cols-2 gap-2"></div>
+        <div id="tileResult" class="hidden text-sm font-bold"></div>
+      </div>
+    </section>
+
+    <section id="wheelView" class="hidden max-w-2xl mx-auto space-y-4 pop text-center">
+      <div class="flex justify-between items-center font-extrabold text-sm"><button type="button" class="back-hub text-slate-300 hover:text-white">&larr; Games</button><span class="text-pink-300">Spin-the-Topic Wheel</span><span></span></div>
+      <div class="glass rounded-3xl p-6 space-y-4 flex flex-col items-center">
+        <div class="relative w-64 h-64 sm:w-72 sm:h-72 flex items-center justify-center"><div class="absolute -top-2 z-10 text-2xl">▼</div><svg id="wheelSvg" viewBox="0 0 200 200" class="w-full h-full drop-shadow-2xl"></svg></div>
+        <button id="spinBtn" type="button" class="px-8 py-3 rounded-2xl bg-gradient-to-r from-pink-500 to-indigo-500 font-black text-base shadow-lg">SPIN WHEEL</button>
+        <div id="wheelChallenge" class="hidden w-full text-left bg-slate-900/80 border border-pink-400/40 rounded-2xl p-4 space-y-3">
+          <div id="wheelTopicLabel" class="text-xs font-extrabold uppercase text-pink-300"></div>
+          <div id="wheelQ" class="font-bold text-base text-white"></div>
+          <div id="wheelOpts" class="grid sm:grid-cols-2 gap-2"></div>
+          <div id="wheelFb" class="hidden text-sm font-bold"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tfView" class="hidden max-w-2xl mx-auto space-y-4 pop">
+      <div class="flex justify-between items-center font-extrabold text-sm">
+        <button type="button" class="back-hub text-slate-300 hover:text-white">&larr; Games</button>
+        <div class="flex gap-2"><span class="px-2.5 py-1 rounded-lg bg-slate-800">Score: <span id="tfScore">0</span></span><span class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-200"><span id="tfTimer">60</span>s</span></div>
+      </div>
+      <div class="glass rounded-3xl p-6 sm:p-8 text-center space-y-6">
+        <span id="tfMeta" class="text-xs font-extrabold uppercase px-3 py-1 rounded-full bg-rose-500/20 text-rose-300"></span>
+        <h2 id="tfText" class="text-xl sm:text-2xl font-extrabold text-white min-h-[70px] flex items-center justify-center"></h2>
+        <div class="grid grid-cols-2 gap-3">
+          <button id="tfTrue" type="button" class="py-5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 font-black text-lg">✓ TRUE (&larr;)</button>
+          <button id="tfFalse" type="button" class="py-5 rounded-2xl bg-rose-600 hover:bg-rose-500 font-black text-lg">✗ FALSE (&rarr;)</button>
+        </div>
+        <div id="tfFb" class="hidden rounded-xl p-3 text-sm font-semibold"></div>
+      </div>
+    </section>
+
+    <section id="matchView" class="hidden max-w-3xl mx-auto space-y-4 pop">
+      <div class="flex justify-between items-center font-extrabold text-sm">
+        <button type="button" class="back-hub text-slate-300 hover:text-white">&larr; Games</button>
+        <div class="flex gap-2"><span class="px-2.5 py-1 rounded-lg bg-slate-800">Moves: <span id="mMoves">0</span></span><span class="px-2.5 py-1 rounded-lg bg-purple-500/20 text-purple-200">Pairs: <span id="mPairs">0</span>/6</span></div>
+        <button id="mReset" type="button" class="text-xs text-purple-300 underline">Shuffle</button>
+      </div>
+      <div id="mGrid" class="glass rounded-3xl p-4 sm:p-6 grid grid-cols-3 sm:grid-cols-4 gap-3"></div>
+    </section>
+
+    <section id="sortView" class="hidden max-w-3xl mx-auto space-y-4 pop">
+      <div class="flex justify-between items-center font-extrabold text-sm">
+        <button type="button" class="back-hub text-slate-300 hover:text-white">&larr; Games</button>
+        <div class="flex gap-2"><span class="px-2.5 py-1 rounded-lg bg-slate-800">Score: <span id="sScore">0</span></span><span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-200"><span id="sTimer">60</span>s</span></div>
+      </div>
+      <div class="glass rounded-3xl p-6 sm:p-8 text-center space-y-6">
+        <div id="sToken" class="mx-auto max-w-sm bg-slate-900/90 border-2 border-emerald-400/60 rounded-2xl p-6 pop"><div id="sTerm" class="text-2xl sm:text-3xl font-black text-white"></div><div id="sHint" class="text-xs text-slate-400 mt-1"></div></div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <button type="button" data-bucket="mech" class="sort-btn py-5 rounded-2xl bg-blue-600/20 border-2 border-blue-400/50 font-extrabold text-sm">⚙️ Mechanics (1)</button>
+          <button type="button" data-bucket="em" class="sort-btn py-5 rounded-2xl bg-purple-600/20 border-2 border-purple-400/50 font-extrabold text-sm">⚡ Elec &amp; Mag (2)</button>
+          <button type="button" data-bucket="chem" class="sort-btn py-5 rounded-2xl bg-emerald-600/20 border-2 border-emerald-400/50 font-extrabold text-sm">🧪 Chemistry (3)</button>
+        </div>
+        <div id="sFb" class="hidden rounded-xl p-3 text-sm font-semibold"></div>
+      </div>
+    </section>
+
+    <section id="rocketView" class="hidden max-w-3xl mx-auto space-y-3 pop">
+      <div class="flex justify-between items-center font-extrabold text-sm"><button type="button" class="back-hub text-slate-300 hover:text-white">&larr; Games</button><span class="px-3 py-1 rounded-lg bg-slate-800">Score: <span id="rScore">0</span></span><span id="rLives">❤️❤️❤️</span></div>
+      <div class="glass rounded-3xl p-4 space-y-3">
+        <div class="bg-slate-900 border border-cyan-500/30 rounded-xl px-4 py-2.5 flex justify-between items-center"><span class="text-xs font-bold text-cyan-300 uppercase">Catch Right Answer:</span><span id="rPrompt" class="text-base sm:text-xl font-black text-white"></span></div>
+        <canvas id="rocketCanvas" height="340"></canvas>
+        <div class="grid grid-cols-2 gap-3"><button id="rLeft" type="button" class="py-2.5 rounded-xl bg-slate-800 font-bold">&larr; Left</button><button id="rRight" type="button" class="py-2.5 rounded-xl bg-slate-800 font-bold">Right &rarr;</button></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="relative z-10 text-center text-[11px] text-slate-500 py-4 px-4 border-t border-slate-800/70">
+    Canvas 2D &bull; SVG &bull; 3D CSS &bull; Web Audio &bull; Web Speech API &bull; GitHub Pages Ready
+  </footer>
+
+  <!-- GitHub Modal -->
+  <div id="linkModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-lg w-full p-6 space-y-4">
+      <div class="flex justify-between items-start"><div><h3 class="font-extrabold text-lg text-white">Host on GitHub &amp; Open in New Tab</h3><p class="text-xs text-slate-400">Upload as <code>index.html</code>, enable Settings &rarr; Pages &rarr; main.</p></div><button id="closeLink" type="button" class="text-slate-400 hover:text-white font-bold text-lg">&times;</button></div>
+      <div><div class="flex justify-between text-xs font-bold mb-1"><span>HTML Link</span><button id="copyHtml" type="button" class="text-cyan-300">Copy</button></div><pre id="htmlSnip" class="bg-slate-950 border border-slate-700 text-emerald-300 text-xs p-3 rounded-xl overflow-x-auto">&lt;a href="https://YOUR-USER.github.io/YOUR-REPO/" target="_blank" rel="noopener noreferrer"&gt;Play ECAT Subha Games ↗&lt;/a&gt;</pre></div>
+      <div><div class="flex justify-between text-xs font-bold mb-1"><span>Markdown / ChatGPT Link</span><button id="copyMd" type="button" class="text-cyan-300">Copy</button></div><pre id="mdSnip" class="bg-slate-950 border border-slate-700 text-cyan-300 text-xs p-3 rounded-xl overflow-x-auto">[Play ECAT Subha Games](https://YOUR-USER.github.io/YOUR-REPO/)</pre></div>
+      <button id="doneLink" type="button" class="w-full py-2.5 rounded-xl bg-indigo-600 font-bold text-sm">Done</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden-toast bg-emerald-400 text-slate-950 text-xs font-extrabold px-4 py-2 rounded-full shadow-lg">Copied!</div>
+
+  <script>
+    // ---------- QUESTION BANK (WBBSE, CISCE, CBSE PCM, 1–8, ECAT) ----------
+    const QUESTIONS = [
+      { b:"WBBSE", band:"9-12", sub:"Physical Sci", q:"SI unit of electric charge:", a:["Coulomb (C)","Volt (V)","Ampere (A)","Ohm (Ω)"], c:0, n:"Q = I × t, in Coulombs (C)." },
+      { b:"WBBSE", band:"9-12", sub:"Physical Sci", q:"Boyle's Law at constant temperature:", a:["P ∝ 1/V","P ∝ V","V ∝ T","P ∝ T"], c:0, n:"PV = constant." },
+      { b:"WBBSE", band:"9-12", sub:"Physical Sci", q:"Lens used to correct Myopia:", a:["Concave lens","Convex lens","Cylindrical","Bifocal"], c:0, n:"Diverging lens shifts image to retina." },
+      { b:"WBBSE", band:"9-12", sub:"Life Sci", q:"Mendel's monohybrid phenotypic ratio:", a:["3 : 1","1 : 2 : 1","9 : 3 : 3 : 1","1 : 1"], c:0, n:"Dominant : Recessive = 3 : 1." },
+      { b:"WBBSE", band:"9-12", sub:"History", q:"Founder of Brahmo Samaj (1828):", a:["Raja Rammohan Roy","Swami Vivekananda","Vidyasagar","Bankim Chandra"], c:0, n:"Founded in Kolkata." },
+      { b:"WBBSE", band:"9-12", sub:"Geography", q:"Highest peak in West Bengal:", a:["Sandakphu","Darjeeling Peak","Susunia","Ajodhya"], c:0, n:"On the Singalila Ridge (~3,636 m)." },
+      { b:"WBBSE", band:"6-8", sub:"Geography", q:"Sundarbans is famous for:", a:["Mangroves & Royal Bengal Tiger","Tea gardens","Coal mines","Sand dunes"], c:0, n:"Largest mangrove delta." },
+      { b:"WBBSE", band:"1-5", sub:"GK", q:"Capital of West Bengal:", a:["Kolkata","Howrah","Siliguri","Asansol"], c:0, n:"Kolkata is the capital." },
+
+      { b:"CISCE", band:"9-12", sub:"Physics", q:"Kirchhoff's Voltage Law conserves:", a:["Energy","Charge","Momentum","Mass"], c:0, n:"Sum of voltages in a closed loop is zero." },
+      { b:"CISCE", band:"9-12", sub:"Physics", q:"SI unit of self-inductance:", a:["Henry (H)","Tesla (T)","Weber (Wb)","Farad (F)"], c:0, n:"Measured in Henry." },
+      { b:"CISCE", band:"9-12", sub:"Chemistry", q:"Molecular formula of Benzene:", a:["C₆H₆","C₆H₁₂","C₆H₁₄","C₅H₆"], c:0, n:"Aromatic 6-carbon ring." },
+      { b:"CISCE", band:"9-12", sub:"CS / Java", q:"Size of Java 'int' primitive:", a:["32 bits","16 bits","64 bits","8 bits"], c:0, n:"Always 32 bits signed." },
+      { b:"CISCE", band:"9-12", sub:"CS / Boolean", q:"By De Morgan's Law, (A + B)' =", a:["A' · B'","A' + B'","A · B","A + B'"], c:0, n:"Complement of OR is AND of complements." },
+      { b:"CISCE", band:"6-8", sub:"Math", q:"Sum of angles in a triangle:", a:["180°","360°","90°","270°"], c:0, n:"Always 180°." },
+      { b:"CISCE", band:"1-5", sub:"Science", q:"Gas taken in for photosynthesis:", a:["Carbon dioxide","Oxygen","Nitrogen","Argon"], c:0, n:"CO₂ in, O₂ out." },
+
+      { b:"CBSE", band:"9-12", sub:"Physics", q:"Gauss's Law net flux =", a:["q / ε₀","q · ε₀","ε₀ / q","Zero always"], c:0, n:"Φ = q_enclosed / ε₀." },
+      { b:"CBSE", band:"9-12", sub:"Physics", q:"Photoelectric Kmax equation:", a:["hν − φ₀","hν + φ₀","φ₀ − hν","h/λ"], c:0, n:"Photon energy minus work function." },
+      { b:"CBSE", band:"9-12", sub:"Chemistry", q:"Carbon hybridization in CH₄:", a:["sp³","sp²","sp","sp³d"], c:0, n:"Tetrahedral sp³." },
+      { b:"CBSE", band:"9-12", sub:"Chemistry", q:"Unit of k for a first-order reaction:", a:["s⁻¹","mol·L⁻¹·s⁻¹","L·mol⁻¹·s⁻¹","mol·s⁻¹"], c:0, n:"Time inverse." },
+      { b:"CBSE", band:"9-12", sub:"Math", q:"Derivative of eˣ is:", a:["eˣ","xeˣ⁻¹","1/x","ln(x)"], c:0, n:"Self-derivative." },
+      { b:"CBSE", band:"9-12", sub:"Math", q:"∫(1/x) dx =", a:["ln|x| + C","−1/x² + C","x + C","eˣ + C"], c:0, n:"Natural log antiderivative." },
+      { b:"CBSE", band:"6-8", sub:"Science", q:"SI unit of Force:", a:["Newton (N)","Joule (J)","Pascal (Pa)","Watt (W)"], c:0, n:"Measured in Newtons." },
+      { b:"CBSE", band:"1-5", sub:"Math", q:"What is 7 × 8?", a:["56","54","48","64"], c:0, n:"7 × 8 = 56." },
+
+      { b:"ECAT", band:"9-12", sub:"Physics", q:"SI unit of magnetic flux:", a:["Weber (Wb)","Tesla (T)","Farad (F)","Henry (H)"], c:0, n:"1 Wb = 1 T·m²." },
+      { b:"ECAT", band:"9-12", sub:"Physics", q:"Dimensional formula of Force:", a:["[MLT⁻²]","[ML²T⁻²]","[MLT⁻¹]","[ML²T⁻¹]"], c:0, n:"F = ma." },
+      { b:"ECAT", band:"9-12", sub:"Physics", q:"Two 6 Ω resistors in parallel:", a:["3 Ω","12 Ω","6 Ω","1.5 Ω"], c:0, n:"R/n = 6/2 = 3 Ω." },
+      { b:"ECAT", band:"9-12", sub:"Math", q:"sin(30°) + cos(60°) =", a:["1","1/2","√3","0"], c:0, n:"0.5 + 0.5 = 1." },
+      { b:"ECAT", band:"9-12", sub:"Math", q:"What is log₁₀(100)?", a:["2","1","10","3"], c:0, n:"10² = 100." },
+      { b:"ECAT", band:"9-12", sub:"English", q:"Synonym of 'ABUNDANT':", a:["Plentiful","Scarce","Fragile","Silent"], c:0, n:"Large quantities." }
+    ];
+
+    const TF_ITEMS = [
+      { b:"CBSE", band:"1-5", s:"The Sun is a star.", ans:true, n:"Yes! Closest star to Earth." },
+      { b:"WBBSE", band:"6-8", s:"Darjeeling is famous for tea.", ans:true, n:"True!" },
+      { b:"CISCE", band:"6-8", s:"Sound travels through a vacuum.", ans:false, n:"False — needs a medium." },
+      { b:"CBSE", band:"9-12", s:"Momentum is a scalar quantity.", ans:false, n:"False — it is a vector." },
+      { b:"WBBSE", band:"9-12", s:"Derivative of a constant is 0.", ans:true, n:"True!" },
+      { b:"CISCE", band:"9-12", s:"RAM is permanent non-volatile memory.", ans:false, n:"False — RAM is volatile." },
+      { b:"ECAT", band:"9-12", s:"Photons have zero rest mass.", ans:true, n:"True!" }
+    ];
+
+    const SORT_ITEMS = [
+      { t:"Newton (N)", h:"Force", k:"mech" }, { t:"Joule (J)", h:"Energy", k:"mech" },
+      { t:"Tesla (T)", h:"Magnetic Field", k:"em" }, { t:"Ohm (Ω)", h:"Resistance", k:"em" },
+      { t:"H₂SO₄", h:"Strong Acid", k:"chem" }, { t:"NaOH", h:"Strong Base", k:"chem" }
+    ];
+    const MATCH_PAIRS = [["West Bengal","Kolkata"],["Ohm's Law","V = IR"],["Force","Newton"],["-OH Group","Alcohol"],["AND Gate","A · B"],["1 Byte","8 Bits"]];
+    const WORD_BANK = [
+      { w:"PHOTON", h:"Quantum of light with zero rest mass" },
+      { w:"NEWTON", h:"SI unit of Force" },
+      { w:"BENZENE", h:"Aromatic hydrocarbon with formula C₆H₆" },
+      { w:"KOLKATA", h:"Capital city of West Bengal" },
+      { w:"MYOPIA", h:"Short-sightedness corrected by concave lens" },
+      { w:"AMPERE", h:"SI unit of electric current" }
+    ];
+    const ELEMENTS = [
+      { sym:"H", name:"Hydrogen", z:1, m:1, shells:[1], col:"#38bdf8" },
+      { sym:"He", name:"Helium", z:2, m:4, shells:[2], col:"#a78bfa" },
+      { sym:"C", name:"Carbon", z:6, m:12, shells:[2,4], col:"#22d3ee" },
+      { sym:"N", name:"Nitrogen", z:7, m:14, shells:[2,5], col:"#34d399" },
+      { sym:"O", name:"Oxygen", z:8, m:16, shells:[2,6], col:"#fb7185" },
+      { sym:"Na", name:"Sodium", z:11, m:23, shells:[2,8,1], col:"#fbbf24" },
+      { sym:"Cl", name:"Chlorine", z:17, m:35, shells:[2,8,7], col:"#4ade80" }
+    ];
+    const MISSIONS = [
+      { id:"q3", label:"3 Quiz Correct", target:3, xp:30 },
+      { id:"tile", label:"Flip 1 Mystery Tile", target:1, xp:25 },
+      { id:"word", label:"Play Word Rescue", target:1, xp:25 },
+      { id:"atom", label:"Explore Atom Lab", target:1, xp:20 }
+    ];
+
+    // ---------- State ----------
+    const STORE_KEY = 'ecat_study_hub_v5';
+    let st = { board:"ALL", band:"ALL", mode:"practice", pace:60, xp:0, sound:true, best:{quiz:0,tiles:0,tf:0,match:0,sort:0,rocket:0}, m:{q3:0,tile:0,word:0,atom:0}, done:{} };
+    try { const s = JSON.parse(localStorage.getItem(STORE_KEY)||'null'); if(s){ Object.assign(st,s); st.best=Object.assign({quiz:0,tiles:0,tf:0,match:0,sort:0,rocket:0},s.best||{}); st.m=Object.assign({q3:0,tile:0,word:0,atom:0},s.m||{}); st.done=s.done||{}; } } catch(e){}
+    const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(st)); } catch(e){} };
+
+    let timerId = null, rafId = null, curGame = null;
+    const stopAll = () => { if(timerId){clearInterval(timerId);timerId=null;} if(rafId){cancelAnimationFrame(rafId);rafId=null;} try{window.speechSynthesis?.cancel();}catch(e){} };
+    const shuffle = a => [...a].sort(() => Math.random()-0.5);
+    const poolOf = arr => { const f = arr.filter(x => (st.board==="ALL"||x.b===st.board)&&(st.band==="ALL"||x.band===st.band)); return f.length ? f : arr; };
+
+    let actx = null;
+    function beep(freq, dur=0.11, type='triangle', vol=0.07) {
+      if(!st.sound) return;
+      try { if(!actx) actx = new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==='suspended') actx.resume().catch(()=>{}); const o=actx.createOscillator(), g=actx.createGain(); o.type=type; o.frequency.value=freq; g.gain.setValueAtTime(vol,actx.currentTime); g.gain.exponentialRampToValueAtTime(0.0001,actx.currentTime+dur); o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime+dur+0.02); } catch(e){}
+    }
+    const confettiPop = (n=55) => { if(typeof confetti==='function') confetti({particleCount:n, spread:72, origin:{y:.65}}); };
+    const shockwave = (x,y) => { const r=document.createElement('div'); r.className='warp-ring'; r.style.left=(x-40)+'px'; r.style.top=(y-40)+'px'; document.body.appendChild(r); setTimeout(()=>r.remove(),750); };
+    const floatPts = (txt, good=true) => { const el=document.createElement('div'); el.className='float-pts '+(good?'text-emerald-300':'text-rose-400'); el.textContent=txt; document.body.appendChild(el); setTimeout(()=>el.remove(),850); };
+    let toastT = null;
+    const toast = msg => { const t=document.getElementById('toast'); t.textContent=msg; t.classList.remove('hidden-toast'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.add('hidden-toast'),1900); };
+    function addXP(v){ st.xp+=v; save(); renderUI(); }
+    function setBest(k,v){ if(v>(st.best[k]||0)){ st.best[k]=v; save(); renderUI(); } }
+    function hitMission(id){ const def=MISSIONS.find(x=>x.id===id); if(!def||st.done[id]) return; st.m[id]=Math.min(def.target,(st.m[id]||0)+1); if(st.m[id]>=def.target){ st.done[id]=true; addXP(def.xp); confettiPop(75); toast(`Mission Done: ${def.label} (+${def.xp} XP)`); } save(); renderMissions(); }
+
+    const VIEWS = ['welcomeView','hubView','externalView','atomView','hangmanView','flashView','quizView','tilesView','wheelView','tfView','matchView','sortView','rocketView'];
+    function show(id){ VIEWS.forEach(v=>document.getElementById(v).classList.toggle('hidden',v!==id)); window.scrollTo({top:0,behavior:'smooth'}); }
+    const openHub = () => { stopAll(); curGame=null; renderUI(); renderMissions(); show('hubView'); };
+    const openWelcome = () => { stopAll(); curGame=null; buildKineticTitle(); show('welcomeView'); };
+    const openExt = () => { stopAll(); curGame=null; show('externalView'); };
+
+    function renderUI(){
+      document.getElementById('xpNum').textContent = st.xp;
+      document.getElementById('lvNum').textContent = Math.floor(st.xp/100)+1;
+      document.getElementById('soundBtn').textContent = st.sound ? '🔊' : '🔇';
+      document.getElementById('poolCount').textContent = poolOf(QUESTIONS).length;
+      ['quiz','tiles','tf','match','sort','rocket'].forEach(k=>{ const el=document.getElementById('best-'+k); if(el) el.textContent=st.best[k]||0; });
+      document.querySelectorAll('.board-btn').forEach(b=>b.className='board-btn px-3 py-1.5 rounded-xl text-xs font-bold '+(b.dataset.board===st.board?'bg-white text-indigo-700':'bg-slate-800 text-slate-200'));
+      document.querySelectorAll('.band-btn').forEach(b=>b.className='band-btn px-3 py-1 rounded-xl text-xs font-bold '+(b.dataset.band===st.band?'bg-indigo-600 text-white':'bg-slate-800 text-slate-300'));
+      document.querySelectorAll('.pace-btn').forEach(b=>b.className='pace-btn py-1 rounded-lg text-[11px] font-bold '+(Number(b.dataset.pace)===st.pace?'bg-cyan-600 text-white':'text-slate-400'));
+      document.getElementById('modePracticeBtn').className = st.mode==='practice'?'py-1 rounded-lg text-[11px] font-bold bg-indigo-600 text-white':'py-1 rounded-lg text-[11px] font-bold text-slate-400';
+      document.getElementById('modeEcatBtn').className = st.mode==='ecat'?'py-1 rounded-lg text-[11px] font-bold bg-rose-600 text-white':'py-1 rounded-lg text-[11px] font-bold text-slate-400';
+    }
+    function renderMissions(){
+      const g=document.getElementById('missionGrid'); g.innerHTML=''; let done=0;
+      MISSIONS.forEach(m=>{ const isD=!!st.done[m.id]; if(isD) done++; const pct=Math.round(((st.m[m.id]||0)/m.target)*100);
+        g.innerHTML+=`<div class="rounded-xl p-2.5 border ${isD?'bg-emerald-500/15 border-emerald-400/40':'bg-slate-900/60 border-slate-700'}"><div class="flex justify-between text-[11px] font-bold"><span>${m.label}</span><span class="text-amber-300">${isD?'✓':'+'+m.xp}</span></div><div class="h-1.5 bg-slate-800 rounded-full mt-2 overflow-hidden"><div class="h-full bg-emerald-400 transition-all" style="width:${pct}%"></div></div></div>`;
+      });
+      document.getElementById('missionBadge').textContent=`${done} / ${MISSIONS.length} Done`;
+    }
+
+    function buildKineticTitle(){
+      const h1=document.getElementById('kineticTitle'); h1.innerHTML=''; let idx=0;
+      [{t:'Welcome to the',c:'text-white'},{t:'ECAT Subha Games.',c:'grad-text'}].forEach((ln,li)=>{
+        const d=document.createElement('div');
+        [...ln.t].forEach(ch=>{ const sp=document.createElement('span'); sp.className=`k-letter ${ln.c}`; sp.textContent=ch===' '?'\u00A0':ch; sp.style.animationDelay=`${0.08+idx*0.026}s`; idx++; d.appendChild(sp); });
+        h1.appendChild(d); if(li===0) d.classList.add('mb-1');
+      });
+    }
+
+    // ---------- 3D BOHR ATOM LAB ----------
+    const ac = document.getElementById('atomCanvas'), ax = ac.getContext('2d');
+    let curEl = ELEMENTS[2], atomAng = 0;
+    function startAtomLab(){
+      stopAll(); curGame='atom'; hitMission('atom'); show('atomView');
+      const eb=document.getElementById('elementBtns'); eb.innerHTML='';
+      ELEMENTS.forEach(el=>{
+        const b=document.createElement('button'); b.type='button';
+        b.className='px-3 py-1.5 rounded-xl text-xs font-extrabold border transition '+(el.sym===curEl.sym?'bg-cyan-600 border-cyan-300 text-white':'bg-slate-800 border-slate-600 text-slate-300 hover:text-white');
+        b.textContent=`${el.sym} (${el.z})`;
+        b.onclick=()=>{ curEl=el; beep(520,.08); startAtomLab(); };
+        eb.appendChild(b);
+      });
+      document.getElementById('atomInfoBadge').textContent=`Z = ${curEl.z} • ${curEl.name}`;
+      document.getElementById('atomStats').innerHTML=`<div><div class="text-slate-400">Protons / Electrons</div><div class="text-base font-black text-cyan-300">${curEl.z}</div></div><div><div class="text-slate-400">Mass Number</div><div class="text-base font-black text-amber-300">${curEl.m}</div></div><div><div class="text-slate-400">Shell Config</div><div class="text-base font-black text-emerald-300">${curEl.shells.join(', ')}</div></div>`;
+      ac.width = Math.max(280, ac.parentElement.clientWidth-32); ac.height=330;
+      rafId = requestAnimationFrame(drawAtom);
+    }
+    function drawAtom(){
+      if(curGame!=='atom') return;
+      const w=ac.width, h=ac.height, cx=w/2, cy=h/2;
+      ax.clearRect(0,0,w,h);
+      atomAng += 0.025;
+      // Nucleus
+      ax.save(); ax.shadowColor=curEl.col; ax.shadowBlur=24;
+      ax.fillStyle=curEl.col; ax.beginPath(); ax.arc(cx,cy,22,0,Math.PI*2); ax.fill(); ax.restore();
+      ax.fillStyle='#020617'; ax.font='900 15px Inter, sans-serif'; ax.textAlign='center'; ax.textBaseline='middle'; ax.fillText(curEl.sym,cx,cy);
+      // Shells & orbiting electrons
+      curEl.shells.forEach((cnt, sIdx)=>{
+        const rx = 56 + sIdx*40, ry = rx * 0.56;
+        ax.save(); ax.translate(cx,cy); ax.rotate(sIdx*0.55 - 0.3);
+        ax.strokeStyle='rgba(148,163,184,0.35)'; ax.lineWidth=1.5;
+        ax.beginPath(); ax.ellipse(0,0,rx,ry,0,0,Math.PI*2); ax.stroke();
+        for(let i=0;i<cnt;i++){
+          const a = atomAng*(1.2 - sIdx*0.22) + (i*Math.PI*2/cnt);
+          const ex = Math.cos(a)*rx, ey = Math.sin(a)*ry;
+          ax.shadowColor='#22d3ee'; ax.shadowBlur=12;
+          ax.fillStyle='#e0f2fe'; ax.beginPath(); ax.arc(ex,ey,6,0,Math.PI*2); ax.fill();
+        }
+        ax.restore();
+      });
+      rafId = requestAnimationFrame(drawAtom);
+    }
+
+    // ---------- WORD RESCUE (ANIMATED SVG) ----------
+    let hm = { w:'', h:'', guessed:new Set(), lives:6 };
+    function startHangman(){
+      stopAll(); curGame='hangman'; hitMission('word');
+      const pick = WORD_BANK[Math.floor(Math.random()*WORD_BANK.length)];
+      hm = { w:pick.w, h:pick.h, guessed:new Set(), lives:6 };
+      document.getElementById('hmHint').textContent = `Hint: ${hm.h}`;
+      document.getElementById('hmMsg').classList.add('hidden');
+      renderHM(); show('hangmanView');
+    }
+    function renderHM(){
+      document.getElementById('hmLives').textContent = hm.lives;
+      document.getElementById('hmShieldRing').style.strokeDashoffset = String(314*(1 - hm.lives/6));
+      document.getElementById('hmShieldRing').setAttribute('stroke', hm.lives<=2?'#fb7185':'#22d3ee');
+      const wBox=document.getElementById('hmWord'); wBox.innerHTML='';
+      let won=true;
+      [...hm.w].forEach(ch=>{
+        const showCh = hm.guessed.has(ch); if(!showCh) won=false;
+        const sp=document.createElement('span'); sp.className='w-9 h-11 rounded-lg bg-slate-800 border-b-2 border-cyan-400 flex items-center justify-center';
+        sp.textContent = showCh ? ch : ''; wBox.appendChild(sp);
+      });
+      const kBox=document.getElementById('hmKeys'); kBox.innerHTML='';
+      [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].forEach(l=>{
+        const used=hm.guessed.has(l);
+        const b=document.createElement('button'); b.type='button'; b.disabled=used||won||hm.lives<=0;
+        b.className='py-2 rounded-lg text-xs font-black '+(used?(hm.w.includes(l)?'bg-emerald-600/40 text-emerald-200':'bg-rose-900/40 text-rose-400'):'bg-slate-800 hover:bg-indigo-600 text-white');
+        b.textContent=l;
+        b.onclick=()=>{
+          hm.guessed.add(l);
+          if(hm.w.includes(l)) beep(620); else { hm.lives--; beep(190,.15,'sawtooth'); }
+          renderHM();
+        };
+        kBox.appendChild(b);
+      });
+      const msg=document.getElementById('hmMsg');
+      if(won){ msg.classList.remove('hidden'); msg.className='text-sm font-extrabold text-emerald-300'; msg.textContent=`🎉 Saved! +25 XP — ${hm.w}`; addXP(25); confettiPop(); }
+      else if(hm.lives<=0){ msg.classList.remove('hidden'); msg.className='text-sm font-extrabold text-rose-300'; msg.textContent=`Shield down! Word was: ${hm.w}`; }
+    }
+
+    // ---------- VOICE FLASHCARDS (WEB SPEECH API) ----------
+    let fcList=[], fcI=0, fcMast=0;
+    function startFlash(){
+      stopAll(); curGame='flash'; fcList=shuffle(poolOf(QUESTIONS)); fcI=0; fcMast=0;
+      document.getElementById('fcTotal').textContent=fcList.length; document.getElementById('fcMastered').textContent=0;
+      renderFlash(); show('flashView');
+    }
+    function renderFlash(){
+      const q=fcList[fcI%fcList.length];
+      document.getElementById('fcCard').classList.remove('flipped');
+      document.getElementById('fcIdx').textContent=(fcI%fcList.length)+1;
+      document.getElementById('fcMeta').textContent=`${q.b} • Class ${q.band} • ${q.sub}`;
+      document.getElementById('fcFront').textContent=q.q;
+      document.getElementById('fcBack').textContent=q.a[q.c];
+      document.getElementById('fcNote').textContent=q.n;
+    }
+    document.getElementById('fcCard').addEventListener('click',()=>document.getElementById('fcCard').classList.toggle('flipped'));
+    document.getElementById('fcNextBtn').addEventListener('click',()=>{ fcI++; renderFlash(); });
+    document.getElementById('fcGotBtn').addEventListener('click',()=>{ fcMast++; document.getElementById('fcMastered').textContent=fcMast; addXP(5); beep(680); fcI++; renderFlash(); });
+    document.getElementById('fcSpeakBtn').addEventListener('click',()=>{
+      const q=fcList[fcI%fcList.length];
+      const flipped=document.getElementById('fcCard').classList.contains('flipped');
+      const txt=flipped ? `Answer: ${q.a[q.c]}. ${q.n}` : q.q;
+      try { window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(txt)); } catch(e){ toast('Speech unavailable'); }
+    });
+
+    // ---------- QUIZ / TILES / WHEEL / TF / MATCH / SORT / ROCKET ----------
+    let qS={};
+    function startQuiz(){ stopAll(); curGame='quiz'; qS={pool:shuffle(poolOf(QUESTIONS)),score:0,streak:0,time:st.pace,lock:false,cur:null}; show('quizView'); nextQ(); timerId=setInterval(()=>{qS.time--; document.getElementById('qTimer').textContent=qS.time; if(qS.time<=0){stopAll();setBest('quiz',qS.score);confettiPop();toast(`Score: ${qS.score}`);openHub();}},1000); }
+    function nextQ(){ qS.lock=false; if(!qS.pool.length) qS.pool=shuffle(poolOf(QUESTIONS)); const raw=qS.pool.pop(); const opts=shuffle(raw.a.map((t,i)=>({t,ok:i===raw.c}))); qS.cur={raw,opts}; document.getElementById('qScore').textContent=qS.score; document.getElementById('qStreak').textContent=qS.streak; document.getElementById('qStreakWrap').classList.toggle('streak-glow',qS.streak>=3); document.getElementById('qTimer').textContent=qS.time; document.getElementById('qMeta').textContent=`${raw.b} • ${raw.band}`; document.getElementById('qSubject').textContent=raw.sub; document.getElementById('qText').textContent=raw.q; document.getElementById('qFeedback').classList.add('hidden'); const box=document.getElementById('qOpts'); box.innerHTML=''; opts.forEach((o,i)=>{ const b=document.createElement('button'); b.type='button'; b.className='text-left px-4 py-3 rounded-xl bg-slate-900/75 border border-slate-600 hover:border-indigo-400 font-semibold text-sm flex gap-3'; b.innerHTML=`<span class="text-indigo-300 font-black">${i+1}</span><span>${o.t}</span>`; b.onclick=()=>pickQ(i); box.appendChild(b); }); }
+    function pickQ(i){ if(qS.lock||!qS.cur) return; qS.lock=true; const ok=qS.cur.opts[i].ok; const fb=document.getElementById('qFeedback'); fb.classList.remove('hidden'); if(ok){ const pts=st.mode==='ecat'?4:1; qS.score+=pts; qS.streak++; beep(660); addXP(10); hitMission('q3'); floatPts(`+${pts}`,true); fb.className='rounded-xl p-3 text-sm font-semibold bg-emerald-500/20 text-emerald-200'; fb.textContent='✓ '+qS.cur.raw.n; } else { const pen=st.mode==='ecat'?-1:0; qS.score+=pen; qS.streak=0; beep(190,.15,'sawtooth'); floatPts(pen<0?'-1':'✗',false); fb.className='rounded-xl p-3 text-sm font-semibold bg-rose-500/20 text-rose-200'; fb.textContent='✗ '+qS.cur.raw.n; } setBest('quiz',qS.score); document.getElementById('qScore').textContent=qS.score; document.getElementById('qStreak').textContent=qS.streak; setTimeout(()=>{if(curGame==='quiz'&&qS.time>0) nextQ();},820); }
+
+    let tScore=0;
+    function startTiles(){ stopAll(); curGame='tiles'; tScore=0; document.getElementById('tileScore').textContent=0; document.getElementById('tileModal').classList.add('hidden'); const g=document.getElementById('tileGrid'); g.innerHTML=''; for(let i=1;i<=12;i++){ const b=document.createElement('button'); b.type='button'; b.className='h-20 sm:h-24 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 font-black text-2xl shadow-lg hover:scale-105 transition'; b.textContent=i; b.onclick=()=>openTile(b); g.appendChild(b); } show('tilesView'); }
+    function openTile(btn){ if(btn.disabled) return; btn.disabled=true; btn.className='h-20 sm:h-24 rounded-2xl bg-slate-800 text-slate-500 font-bold text-sm'; hitMission('tile'); document.getElementById('tileModal').classList.remove('hidden'); const res=document.getElementById('tileResult'); res.classList.add('hidden'); const box=document.getElementById('tileOpts'); box.innerHTML=''; if(Math.random()<0.28){ btn.textContent='★ +50'; tScore+=50; addXP(20); confettiPop(); beep(780); setBest('tiles',tScore); document.getElementById('tileScore').textContent=tScore; document.getElementById('tilePrompt').textContent='POWER-UP! +50 Bonus Points!'; return; } btn.textContent='✓'; const p=poolOf(QUESTIONS); const q=p[Math.floor(Math.random()*p.length)]; document.getElementById('tilePrompt').textContent=`[${q.b} ${q.band}] ${q.q}`; shuffle(q.a.map((t,i)=>({t,ok:i===q.c}))).forEach(o=>{ const ob=document.createElement('button'); ob.type='button'; ob.className='py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-indigo-600 border border-slate-600 text-sm font-semibold'; ob.textContent=o.t; ob.onclick=()=>{ box.innerHTML=''; res.classList.remove('hidden'); if(o.ok){ tScore+=25; addXP(10); beep(660); setBest('tiles',tScore); res.textContent='✓ +25! '+q.n; res.className='text-sm font-bold text-emerald-300'; } else { beep(190,.15,'sawtooth'); res.textContent='✗ '+q.n; res.className='text-sm font-bold text-rose-300'; } document.getElementById('tileScore').textContent=tScore; }; box.appendChild(ob); }); }
+
+    const SLICES=['WBBSE','CISCE','CBSE','ECAT','Math','Science'], WCOL=['#6366f1','#10b981','#f59e0b','#ec4899','#06b6d4','#8b5cf6'];
+    let wheelDeg=0;
+    function startWheel(){ stopAll(); curGame='wheel'; const svg=document.getElementById('wheelSvg'); svg.innerHTML=''; SLICES.forEach((l,i)=>{ const a0=(i*60-90)*Math.PI/180, a1=((i+1)*60-90)*Math.PI/180, x0=100+95*Math.cos(a0), y0=100+95*Math.sin(a0), x1=100+95*Math.cos(a1), y1=100+95*Math.sin(a1), am=(a0+a1)/2; svg.innerHTML+=`<path d="M100,100 L${x0},${y0} A95,95 0 0,1 ${x1},${y1} Z" fill="${WCOL[i]}" stroke="#0f172a" stroke-width="2"/><text x="${100+60*Math.cos(am)}" y="${100+60*Math.sin(am)}" fill="#fff" font-size="11" font-weight="800" text-anchor="middle" dominant-baseline="middle">${l}</text>`; }); document.getElementById('wheelChallenge').classList.add('hidden'); show('wheelView'); }
+    document.getElementById('spinBtn').addEventListener('click',()=>{ wheelDeg+=1080+Math.floor(Math.random()*360); document.getElementById('wheelSvg').style.transform=`rotate(${wheelDeg}deg)`; beep(520,.08); setTimeout(()=>{ const idx=Math.floor(((360-(wheelDeg%360))%360)/60), p=poolOf(QUESTIONS), q=p[Math.floor(Math.random()*p.length)]; document.getElementById('wheelChallenge').classList.remove('hidden'); document.getElementById('wheelTopicLabel').textContent=`Landed on ${SLICES[idx]} (${q.b})`; document.getElementById('wheelQ').textContent=q.q; const fb=document.getElementById('wheelFb'); fb.classList.add('hidden'); const box=document.getElementById('wheelOpts'); box.innerHTML=''; shuffle(q.a.map((t,i)=>({t,ok:i===q.c}))).forEach(o=>{ const b=document.createElement('button'); b.type='button'; b.className='py-2 px-3 rounded-xl bg-slate-800 hover:bg-pink-600 border border-slate-600 text-sm font-semibold'; b.textContent=o.t; b.onclick=()=>{ fb.classList.remove('hidden'); if(o.ok){addXP(15);confettiPop();beep(660);fb.textContent='✓ +15 XP';fb.className='text-sm font-bold text-emerald-300';} else {beep(190,.15,'sawtooth');fb.textContent='✗ '+q.n;fb.className='text-sm font-bold text-rose-300';} }; box.appendChild(b); }); },3150); });
+
+    let tfS={};
+    function startTF(){ stopAll(); curGame='tf'; tfS={pool:shuffle(poolOf(TF_ITEMS)),score:0,time:st.pace,cur:null,lock:false}; show('tfView'); nextTF(); timerId=setInterval(()=>{tfS.time--;document.getElementById('tfTimer').textContent=tfS.time;if(tfS.time<=0){stopAll();setBest('tf',tfS.score);confettiPop();openHub();}},1000); }
+    function nextTF(){ tfS.lock=false; if(!tfS.pool.length) tfS.pool=shuffle(poolOf(TF_ITEMS)); tfS.cur=tfS.pool.pop(); document.getElementById('tfScore').textContent=tfS.score; document.getElementById('tfMeta').textContent=`${tfS.cur.b} • ${tfS.cur.band}`; document.getElementById('tfText').textContent=tfS.cur.s; document.getElementById('tfFb').classList.add('hidden'); }
+    function pickTF(v){ if(tfS.lock||!tfS.cur) return; tfS.lock=true; const fb=document.getElementById('tfFb'); fb.classList.remove('hidden'); if(v===tfS.cur.ans){ const p=st.mode==='ecat'?4:1; tfS.score+=p; addXP(10); beep(660); floatPts(`+${p}`,true); fb.className='rounded-xl p-3 text-sm font-semibold bg-emerald-500/20 text-emerald-200'; } else { const p=st.mode==='ecat'?-1:0; tfS.score+=p; beep(190,.15,'sawtooth'); floatPts(p<0?'-1':'✗',false); fb.className='rounded-xl p-3 text-sm font-semibold bg-rose-500/20 text-rose-200'; } setBest('tf',tfS.score); fb.textContent=tfS.cur.n; document.getElementById('tfScore').textContent=tfS.score; setTimeout(()=>{if(curGame==='tf'&&tfS.time>0) nextTF();},700); }
+
+    let mS={};
+    function startMatch(){ stopAll(); curGame='match'; const deck=[]; MATCH_PAIRS.forEach((p,i)=>deck.push({id:i,t:p[0]},{id:i,t:p[1]})); mS={cards:shuffle(deck),open:[],moves:0,pairs:0,busy:false}; document.getElementById('mMoves').textContent=0; document.getElementById('mPairs').textContent=0; const g=document.getElementById('mGrid'); g.innerHTML=''; mS.cards.forEach(c=>{ const b=document.createElement('button'); b.type='button'; b.className='flip-card h-24 sm:h-28'; b.innerHTML=`<div class="flip-inner"><div class="flip-face bg-gradient-to-br from-purple-600 to-indigo-600 font-black text-2xl">?</div><div class="flip-face flip-back bg-slate-800 border-2 border-purple-400 text-xs sm:text-sm font-extrabold">${c.t}</div></div>`; b.onclick=()=>{ if(mS.busy||b.classList.contains('flipped')||b.classList.contains('matched')) return; b.classList.add('flipped'); mS.open.push({b,id:c.id}); if(mS.open.length===2){ mS.moves++; document.getElementById('mMoves').textContent=mS.moves; const [x,y]=mS.open; if(x.id===y.id){ beep(680); x.b.classList.add('matched'); y.b.classList.add('matched'); mS.open=[]; mS.pairs++; document.getElementById('mPairs').textContent=mS.pairs; if(mS.pairs===6){ const sc=Math.max(10,120-mS.moves*5); setBest('match',sc); addXP(35); confettiPop(); setTimeout(openHub,950); } } else { mS.busy=true; beep(200,.12,'sawtooth'); setTimeout(()=>{x.b.classList.remove('flipped');y.b.classList.remove('flipped');mS.open=[];mS.busy=false;},650); } } }; g.appendChild(b); }); show('matchView'); }
+
+    let sS={};
+    function startSort(){ stopAll(); curGame='sort'; sS={pool:shuffle(SORT_ITEMS),score:0,time:st.pace,cur:null,lock:false}; show('sortView'); nextSort(); timerId=setInterval(()=>{sS.time--;document.getElementById('sTimer').textContent=sS.time;if(sS.time<=0){stopAll();setBest('sort',sS.score);confettiPop();openHub();}},1000); }
+    function nextSort(){ sS.lock=false; if(!sS.pool.length) sS.pool=shuffle(SORT_ITEMS); sS.cur=sS.pool.pop(); document.getElementById('sScore').textContent=sS.score; document.getElementById('sTimer').textContent=sS.time; document.getElementById('sTerm').textContent=sS.cur.t; document.getElementById('sHint').textContent=sS.cur.h; document.getElementById('sFb').classList.add('hidden'); }
+    function pickSort(b){ if(sS.lock||!sS.cur) return; sS.lock=true; const fb=document.getElementById('sFb'); fb.classList.remove('hidden'); if(b===sS.cur.k){ sS.score+=10; addXP(8); beep(660); floatPts('+10',true); fb.className='rounded-xl p-3 text-sm font-semibold bg-emerald-500/20 text-emerald-200'; fb.textContent='✓ Correct!'; } else { beep(190,.14,'sawtooth'); floatPts('✗',false); fb.className='rounded-xl p-3 text-sm font-semibold bg-rose-500/20 text-rose-200'; fb.textContent='✗ Next one!'; } setBest('sort',sS.score); document.getElementById('sScore').textContent=sS.score; setTimeout(()=>{if(curGame==='sort'&&sS.time>0) nextSort();},550); }
+
+    const rc=document.getElementById('rocketCanvas'), rx=rc.getContext('2d');
+    let rS={x:200,score:0,lives:3,orbs:[],l:false,r:false,w:600,h:340};
+    function sizeRocket(){ rS.w=Math.max(280,rc.parentElement.clientWidth-32); rc.width=rS.w; rc.height=rS.h; }
+    function spawnWave(){ const a=2+Math.floor(Math.random()*9), b=2+Math.floor(Math.random()*9), ans=a+b; document.getElementById('rPrompt').textContent=`${a} + ${b} = ?`; const lanes=shuffle([.2,.5,.8]); rS.orbs=[ans,ans+2,Math.max(1,ans-1)].map((v,i)=>({x:lanes[i]*rS.w,y:-25-i*32,v,ok:i===0,vy:1.65+Math.min(2,rS.score*.04)})); }
+    function startRocket(){ stopAll(); curGame='rocket'; show('rocketView'); sizeRocket(); rS.x=rS.w/2; rS.score=0; rS.lives=3; document.getElementById('rScore').textContent=0; document.getElementById('rLives').textContent='❤️❤️❤️'; spawnWave(); rafId=requestAnimationFrame(loopRocket); }
+    function loopRocket(){ if(curGame!=='rocket') return; rx.clearRect(0,0,rS.w,rS.h); if(rS.l) rS.x-=6.5; if(rS.r) rS.x+=6.5; rS.x=Math.max(36,Math.min(rS.w-36,rS.x)); rx.fillStyle='#06b6d4'; rx.beginPath(); rx.roundRect(rS.x-36,rS.h-34,72,16,8); rx.fill(); let next=false; for(const o of rS.orbs){ o.y+=o.vy; rx.fillStyle='#6366f1'; rx.beginPath(); rx.arc(o.x,o.y,24,0,Math.PI*2); rx.fill(); rx.fillStyle='#fff'; rx.font='bold 14px Inter, sans-serif'; rx.textAlign='center'; rx.textBaseline='middle'; rx.fillText(o.v,o.x,o.y); if(Math.abs(o.x-rS.x)<48&&Math.abs(o.y-(rS.h-26))<26){ if(o.ok){beep(680);rS.score+=10;setBest('rocket',rS.score);addXP(5);floatPts('+10',true);}else{beep(190,.15,'sawtooth');rS.lives--;floatPts('MISS',false);} next=true; break; } if(o.y>rS.h+25&&o.ok){rS.lives--;next=true;break;} } document.getElementById('rScore').textContent=rS.score; document.getElementById('rLives').textContent='❤️'.repeat(Math.max(0,rS.lives)); if(rS.lives<=0){stopAll();confettiPop();openHub();return;} if(next) spawnWave(); rafId=requestAnimationFrame(loopRocket); }
+
+    // ---------- Constellation ----------
+    const cosmos=document.getElementById('cosmosCanvas'), cctx=cosmos.getContext('2d');
+    const SYMS=['E=mc²','∫dx','F=ma','V=IR','π','Δ','Σ','Ω','λ','θ'];
+    let mouse={x:-999,y:-999}, nodes=[];
+    function initCosmos(){ cosmos.width=innerWidth; cosmos.height=innerHeight; nodes=Array.from({length:28},(_,i)=>({x:Math.random()*cosmos.width,y:Math.random()*cosmos.height,vx:(Math.random()-.5)*.4,vy:(Math.random()-.5)*.4,sym:i<12?SYMS[i%SYMS.length]:null,r:1.5+Math.random()*1.5})); }
+    function drawCosmos(){ cctx.clearRect(0,0,cosmos.width,cosmos.height); for(const n of nodes){ const dx=n.x-mouse.x,dy=n.y-mouse.y,d=Math.hypot(dx,dy); if(d<120&&d>1){n.vx+=(dx/d)*.05;n.vy+=(dy/d)*.05;} n.vx*=.99;n.vy*=.99;n.x+=n.vx;n.y+=n.vy; if(n.x<0||n.x>cosmos.width)n.vx*=-1; if(n.y<0||n.y>cosmos.height)n.vy*=-1; } for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){const d=Math.hypot(nodes[i].x-nodes[j].x,nodes[i].y-nodes[j].y); if(d<125){cctx.strokeStyle=`rgba(148,163,184,${(1-d/125)*.14})`;cctx.beginPath();cctx.moveTo(nodes[i].x,nodes[i].y);cctx.lineTo(nodes[j].x,nodes[j].y);cctx.stroke();}} cctx.font='700 12px Inter,sans-serif';cctx.textAlign='center';cctx.textBaseline='middle'; for(const n of nodes){ if(n.sym){cctx.fillStyle='rgba(165,180,252,.36)';cctx.fillText(n.sym,n.x,n.y);}else{cctx.fillStyle='rgba(34,211,238,.42)';cctx.beginPath();cctx.arc(n.x,n.y,n.r,0,Math.PI*2);cctx.fill();} } requestAnimationFrame(drawCosmos); }
+
+    // ---------- Wire Events ----------
+    document.getElementById('brandBtn').addEventListener('click',openHub);
+    document.getElementById('navWelcomeBtn').addEventListener('click',openWelcome);
+    document.getElementById('navHubBtn').addEventListener('click',openHub);
+    document.getElementById('navExtBtn').addEventListener('click',openExt);
+    document.querySelectorAll('.back-hub').forEach(b=>b.addEventListener('click',openHub));
+    document.getElementById('soundBtn').addEventListener('click',()=>{st.sound=!st.sound;save();renderUI();});
+
+    const mag=document.getElementById('magneticWrap');
+    mag.addEventListener('pointermove',e=>{const r=mag.getBoundingClientRect();mag.style.transform=`translate(${(e.clientX-(r.left+r.width/2))*.2}px,${(e.clientY-(r.top+r.height/2))*.2}px) scale(1.04)`;});
+    mag.addEventListener('pointerleave',()=>{mag.style.transform='translate(0,0) scale(1)';});
+    document.getElementById('enterHubBtn').addEventListener('click',e=>{beep(660);shockwave(e.clientX,e.clientY);confettiPop(65);setTimeout(openHub,220);});
+
+    const cBtn=document.getElementById('chargeQuickBtn'),cFill=document.getElementById('chargeFill'),cLbl=document.getElementById('chargeLabel');
+    let cVal=0,cT=null;
+    function stopCharge(go){ if(cT){clearInterval(cT);cT=null;} cVal=0; cFill.style.width='0%'; cLbl.textContent='🔥 Hold to Launch Quiz'; if(go){confettiPop(80);beep(780);startQuiz();} }
+    cBtn.addEventListener('pointerdown',e=>{e.preventDefault();if(cT)return;cT=setInterval(()=>{cVal+=5;cFill.style.width=Math.min(100,cVal)+'%';cLbl.textContent=`Charging ${Math.min(100,cVal)}%`;if(cVal>=100)stopCharge(true);},36);});
+    ['pointerup','pointerleave','pointercancel'].forEach(ev=>cBtn.addEventListener(ev,()=>{if(cVal<100)stopCharge(false);}));
+
+    document.querySelectorAll('.theme-btn').forEach(b=>b.addEventListener('click',()=>{const t=b.dataset.themeSet; if(t==='aurora')document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme',t); document.querySelectorAll('.theme-btn').forEach(x=>x.className=x===b?'theme-btn px-3 py-1 rounded-full text-xs font-bold bg-indigo-600 text-white':'theme-btn px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-300');}));
+    document.getElementById('replayWelcomeBtn').addEventListener('click',buildKineticTitle);
+    document.querySelectorAll('.board-btn').forEach(b=>b.addEventListener('click',()=>{st.board=b.dataset.board;save();renderUI();}));
+    document.querySelectorAll('.band-btn').forEach(b=>b.addEventListener('click',()=>{st.band=b.dataset.band;save();renderUI();}));
+    document.querySelectorAll('.pace-btn').forEach(b=>b.addEventListener('click',()=>{st.pace=Number(b.dataset.pace);save();renderUI();}));
+    document.getElementById('modePracticeBtn').addEventListener('click',()=>{st.mode='practice';save();renderUI();});
+    document.getElementById('modeEcatBtn').addEventListener('click',()=>{st.mode='ecat';save();renderUI();});
+    document.getElementById('resetMissionsBtn').addEventListener('click',()=>{st.m={q3:0,tile:0,word:0,atom:0};st.done={};save();renderMissions();toast('Missions reset!');});
+
+    document.querySelectorAll('[data-game]').forEach(b=>b.addEventListener('click',()=>{
+      const g=b.dataset.game;
+      if(g==='quiz')startQuiz(); else if(g==='tiles')startTiles(); else if(g==='wheel')startWheel();
+      else if(g==='tf')startTF(); else if(g==='match')startMatch(); else if(g==='sort')startSort();
+      else if(g==='rocket')startRocket(); else if(g==='atom')startAtomLab(); else if(g==='hangman')startHangman();
+      else if(g==='flash')startFlash();
+    }));
+
+    document.getElementById('hmNewBtn').addEventListener('click',startHangman);
+    document.getElementById('qSkipBtn').addEventListener('click',()=>{if(!qS.lock&&qS.time>0)nextQ();});
+    document.getElementById('tileResetBtn').addEventListener('click',startTiles);
+    document.getElementById('mReset').addEventListener('click',startMatch);
+    document.getElementById('tfTrue').addEventListener('click',()=>pickTF(true));
+    document.getElementById('tfFalse').addEventListener('click',()=>pickTF(false));
+    document.querySelectorAll('.sort-btn').forEach(b=>b.addEventListener('click',()=>pickSort(b.dataset.bucket)));
+    ['mousedown','touchstart'].forEach(ev=>{document.getElementById('rLeft').addEventListener(ev,()=>rS.l=true);document.getElementById('rRight').addEventListener(ev,()=>rS.r=true);});
+    ['mouseup','touchend','mouseleave'].forEach(ev=>{document.getElementById('rLeft').addEventListener(ev,()=>rS.l=false);document.getElementById('rRight').addEventListener(ev,()=>rS.r=false);});
+    rc.addEventListener('pointermove',e=>{if(curGame==='rocket')rS.x=e.clientX-rc.getBoundingClientRect().left;});
+
+    document.addEventListener('keydown',e=>{
+      if(curGame==='quiz'&&['1','2','3','4'].includes(e.key)) pickQ(Number(e.key)-1);
+      if(curGame==='tf'){if(e.key==='ArrowLeft')pickTF(true);if(e.key==='ArrowRight')pickTF(false);}
+      if(curGame==='sort'){if(e.key==='1')pickSort('mech');if(e.key==='2')pickSort('em');if(e.key==='3')pickSort('chem');}
+      if(curGame==='rocket'){if(e.key==='ArrowLeft')rS.l=true;if(e.key==='ArrowRight')rS.r=true;}
+    });
+    document.addEventListener('keyup',e=>{if(e.key==='ArrowLeft')rS.l=false;if(e.key==='ArrowRight')rS.r=false;});
+
+    const modal=document.getElementById('linkModal');
+    document.getElementById('linkBtn').addEventListener('click',()=>modal.classList.remove('hidden'));
+    document.getElementById('closeLink').addEventListener('click',()=>modal.classList.add('hidden'));
+    document.getElementById('doneLink').addEventListener('click',()=>modal.classList.add('hidden'));
+    const copyStr=t=>{if(navigator.clipboard?.writeText)navigator.clipboard.writeText(t).then(()=>toast('Copied!')).catch(()=>fbCopy(t));else fbCopy(t);};
+    const fbCopy=t=>{const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Copied!');}catch(e){}document.body.removeChild(ta);};
+    document.getElementById('copyHtml').addEventListener('click',()=>copyStr(document.getElementById('htmlSnip').textContent));
+    document.getElementById('copyMd').addEventListener('click',()=>copyStr(document.getElementById('mdSnip').textContent));
+
+    window.addEventListener('pointermove',e=>{mouse.x=e.clientX;mouse.y=e.clientY;});
+    window.addEventListener('resize',()=>{initCosmos();if(curGame==='rocket')sizeRocket();});
+
+    window.onload=()=>{initCosmos();drawCosmos();buildKineticTitle();renderUI();renderMissions();};
+  </script>
+<p style="text-align:center;padding:16px">© 2026–2027 ECAT Subha Games. All rights reserved.</p>
+</body>
+</html>
