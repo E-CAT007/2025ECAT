@@ -73,3 +73,8 @@
   #ecatSoundDock .ecat-sound-volume input[type="range"]{width:58px}
 }
 @media(prefers-reduced-motion:reduce){#ecatSoundDock button{transition:none}}
+
+/* Reserve space below the in-flow dock so fixed homepage controls never cover it at page end. */
+.ecat-home-sound #ecatSoundDock{
+  margin-bottom:calc(150px + env(safe-area-inset-bottom,0px));
+}
