@@ -53,8 +53,8 @@ for (const directory of publicDirectories) {
 }
 
 // Add the same optional sound controls to every HTML page in the public allowlist.
-const soundStyleTag = '<link rel="stylesheet" href="assets/ecat-sound.css?v=20261231">';
-const soundScriptTag = '<script src="assets/ecat-sound.js?v=20261231" defer></script>';
+const soundStyleTag = '<link rel="stylesheet" href="assets/ecat-sound.css?v=20261231-inflow">';
+const soundScriptTag = '<script src="assets/ecat-sound.js?v=20261231-collapsible" defer></script>';
 const publicHtmlPages = requiredFiles.filter(file => file.endsWith('.html') && file !== 'google560e3f82636d23c8.html');
 for (const file of publicHtmlPages) {
   const stagedFile = path.join(output, file);

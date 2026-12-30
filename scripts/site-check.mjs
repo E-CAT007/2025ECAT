@@ -799,6 +799,41 @@ for (const file of ["assets/ecat-subha-games.js","assets/ecat-subha-activities.j
   else pass(file + ": game controller is externalised from the page");
 }
 
+// Targeted regression checks for the 31 December 2026 six-item UI repair.
+const soundSource = read("assets/ecat-sound.js");
+const soundCss = read("assets/ecat-sound.css");
+if (!soundSource.includes('id="ecatSoundToggle"') || !soundSource.includes('controls.hidden=true') ||
+    !soundSource.includes('dock.append(toggle,controls)') || !soundCss.includes('position:relative;') ||
+    soundCss.includes('position:fixed')) {
+  fail("shared Sound Studio must be collapsed by default and remain in normal document flow");
+} else pass("shared Sound Studio is collapsible, in-flow and cannot cover page controls");
+
+const homeOverrides = read("assets/homepage-overrides.css");
+if (!homeOverrides.includes("flex-wrap:nowrap!important") ||
+    !homeOverrides.includes("gap:clamp(8px,1vw,14px)") ||
+    !homeOverrides.includes("#route #r .route-extra") ||
+    !homeOverrides.includes("min-width:155px!important")) {
+  fail("homepage desktop navigation, Route Finder spacing or Mitra language dropdown fix is missing");
+} else pass("homepage navigation, Route Finder result spacing and Mitra language selector have dedicated fixes");
+
+const activityCss = read("assets/ecat-subha-activities.css");
+if (!activityCss.includes("#welcomeView #kineticTitle .k-letter") ||
+    !activityCss.includes("opacity:1!important") ||
+    !activityCss.includes("animation:none!important")) {
+  fail("ECAT Subha Activities welcome heading must be readable immediately without entrance-animation dependence");
+} else pass("ECAT Subha Activities welcome heading is readable on first paint");
+
+const uiQuizPage = read("learning-games.html");
+const uiQuizCss = read("assets/learning-games.css");
+const uiLandingCss = read("assets/landing-pages.css");
+if (!uiQuizPage.includes("<title>Five-question Quiz Arena") ||
+    !uiQuizPage.includes("<h1>Five-question <span>Quiz Arena</span></h1>") ||
+    !uiQuizPage.includes("five-question quizzes in Bengali, English or bilingual mode") ||
+    !uiQuizCss.includes(".games-hero h1") ||
+    !uiLandingCss.includes("grid-template-columns:94px minmax(170px,.85fr) minmax(0,2fr)")) {
+  fail("Five-question Quiz Arena title, hero contrast or learning-page navigation repair is missing");
+} else pass("Five-question Quiz Arena title, contrast and learning-page navigation have dedicated fixes");
+
 if (failures.length) {
   console.error("\nFAILED CHECKS:");
   for (const message of failures) console.error("FAIL  " + message);

@@ -90,9 +90,12 @@ async function openPage(path, viewport, name) {
     record(cardsOpacity >= 0.99, name + ": game choices remain visible without an unobserved reveal animation");
   }
   const soundDock = page.locator("#ecatSoundDock");
+  const soundToggle = page.locator("#ecatSoundToggle");
+  const soundControls = page.locator("#ecatSoundControls");
   const calmThemeButton = page.locator("#ecatThemeToggle");
-  record(await soundDock.isVisible().catch(() => false), name + ": shared sound dock is visible");
-  record(await calmThemeButton.isVisible().catch(() => false), name + ": calm theme control is available on every published page");
+  record(await soundDock.isVisible().catch(() => false), name + ": compact sound dock is visible");
+  record(await soundToggle.isVisible().catch(() => false), name + ": sound settings toggle is available on every published page");
+  record(await soundControls.isHidden().catch(() => false), name + ": sound settings start collapsed");
   const initialSound = await page.evaluate(() => ({
     enabled: window.ECATSound?.enabled ?? null,
     themeOn: window.ECATSound?.themeOn ?? null,
@@ -103,39 +106,49 @@ async function openPage(path, viewport, name) {
   const soundBoot = await page.evaluate(() => ({
     apiType: typeof window.ECATSound,
     dockExists: Boolean(document.getElementById("ecatSoundDock")),
+    toggleExists: Boolean(document.getElementById("ecatSoundToggle")),
+    controlsHidden: document.getElementById("ecatSoundControls")?.hidden ?? null,
     themeExists: Boolean(document.getElementById("ecatThemeToggle")),
     soundScripts: [...document.scripts].map(script => script.src).filter(src => src.includes("ecat-sound"))
   }));
-  if (await calmThemeButton.count() > 0 && await calmThemeButton.isVisible().catch(() => false)) {
-    await calmThemeButton.click();
-    await page.waitForTimeout(80);
-    const themeStarted = await page.evaluate(() => ({
-      enabled: window.ECATSound?.enabled ?? false,
-      themeOn: window.ECATSound?.themeOn ?? false,
-      pressed: document.getElementById("ecatThemeToggle")?.getAttribute("aria-pressed")
-    }));
-    record(themeStarted.enabled && themeStarted.themeOn && themeStarted.pressed === "true",
-      name + ": calm theme starts only after an explicit click");
-    await page.locator("#snd").click();
-    const themeMuted = await page.evaluate(() => ({
-      enabled: window.ECATSound?.enabled ?? true,
-      themeOn: window.ECATSound?.themeOn ?? true,
-      pressed: document.getElementById("ecatThemeToggle")?.getAttribute("aria-pressed")
-    }));
-    record(!themeMuted.enabled && !themeMuted.themeOn && themeMuted.pressed === "false",
-      name + ": master mute stops the calm theme");
+  if (await soundToggle.isVisible().catch(() => false)) {
+    await soundToggle.click();
+    record(await soundControls.isVisible().catch(() => false), name + ": sound settings expand on request");
+    record(await calmThemeButton.isVisible().catch(() => false), name + ": calm theme control is available inside expanded settings");
+    if (await calmThemeButton.count() > 0 && await calmThemeButton.isVisible().catch(() => false)) {
+      await calmThemeButton.click();
+      await page.waitForTimeout(80);
+      const themeStarted = await page.evaluate(() => ({
+        enabled: window.ECATSound?.enabled ?? false,
+        themeOn: window.ECATSound?.themeOn ?? false,
+        pressed: document.getElementById("ecatThemeToggle")?.getAttribute("aria-pressed")
+      }));
+      record(themeStarted.enabled && themeStarted.themeOn && themeStarted.pressed === "true",
+        name + ": calm theme starts only after an explicit click");
+      await page.locator("#snd").click();
+      const themeMuted = await page.evaluate(() => ({
+        enabled: window.ECATSound?.enabled ?? true,
+        themeOn: window.ECATSound?.themeOn ?? true,
+        pressed: document.getElementById("ecatThemeToggle")?.getAttribute("aria-pressed")
+      }));
+      record(!themeMuted.enabled && !themeMuted.themeOn && themeMuted.pressed === "false",
+        name + ": master mute stops the calm theme");
+    } else {
+      record(false, name + ": sound engine boot diagnostic " + JSON.stringify(soundBoot));
+    }
+    await soundToggle.click();
+    record(await soundControls.isHidden().catch(() => false), name + ": sound settings collapse after use");
   } else {
     record(false, name + ": sound engine boot diagnostic " + JSON.stringify(soundBoot));
   }
   if (path === "index.html" && viewport.width <= 760) {
-    if (await page.locator("#ecatSoundDock").count() > 0) {
-      const dockRect = await page.locator("#ecatSoundDock").evaluate(el => el.getBoundingClientRect().toJSON());
-      const quickBarRect = await page.locator(".bar").evaluate(el => el.getBoundingClientRect().toJSON());
-      record(quickBarRect.height === 0 || dockRect.bottom <= quickBarRect.top - 4,
-        name + ": sound dock stays above the fixed mobile quick-contact bar");
-    } else {
-      record(false, name + ": sound dock is missing, so mobile position cannot be verified");
-    }
+    const soundPosition = await soundDock.evaluate(el => getComputedStyle(el).position);
+    const dockRect = await soundDock.evaluate(el => el.getBoundingClientRect().toJSON());
+    const quickBarRect = await page.locator(".bar").evaluate(el => el.getBoundingClientRect().toJSON());
+    const overlaps = dockRect.left < quickBarRect.right && dockRect.right > quickBarRect.left &&
+      dockRect.top < quickBarRect.bottom && dockRect.bottom > quickBarRect.top;
+    record(soundPosition !== "fixed" && !overlaps,
+      name + ": in-flow sound dock does not overlap the fixed mobile quick-contact bar");
   }
   const hasArcadeMusic = await page.locator("#ecatMusicToggle").count() > 0;
   record(hasArcadeMusic === ["learning-games.html", "games.html"].includes(path),
@@ -270,10 +283,15 @@ try {
     record(await hubLink.count() > 0 && await hubLink.isVisible().catch(() => false), path + ": visible All Games route");
     record((await gamePage.title()).length > 10, path + ": descriptive page title");
     record(await gamePage.locator("button:visible").count() > 0, path + ": interactive game controls render");
-    record(await gamePage.locator("#ecatThemeToggle").isVisible().catch(() => false), path + ": calm theme control is present");
-    record(await gamePage.locator("#ecatMusicToggle").isVisible().catch(() => false), path + ": separate arcade music control is present");
+    const gameSoundToggle = gamePage.locator("#ecatSoundToggle");
+    const gameSoundControls = gamePage.locator("#ecatSoundControls");
+    await gameSoundToggle.click();
+    record(await gamePage.locator("#ecatThemeToggle").isVisible().catch(() => false), path + ": calm theme control is present inside expandable settings");
+    record(await gamePage.locator("#ecatMusicToggle").isVisible().catch(() => false), path + ": separate arcade music control is present inside expandable settings");
     const gameAudioDefault = await gamePage.evaluate(() => !window.ECATSound?.themeOn && !window.ECATSound?.musicOn);
     record(gameAudioDefault, path + ": background tracks do not autoplay");
+    await gameSoundToggle.click();
+    record(await gameSoundControls.isHidden().catch(() => false), path + ": sound settings remain collapsible on game pages");
 
     const overflow = await gamePage.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
     record(!overflow, path + ": no horizontal overflow at 390px");

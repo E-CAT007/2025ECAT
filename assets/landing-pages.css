@@ -47,3 +47,52 @@ ul.clean{padding-left:20px;color:var(--muted)}ul.clean li{margin:6px 0}
   .site-nav{gap:7px}
   .site-nav a{font-size:.75rem}
 }
+
+
+/* Keep the learning-page navigation inside its own column with a visible start edge. */
+@media(min-width:921px){
+  .site-top-inner{
+    display:grid;
+    grid-template-columns:94px minmax(170px,.85fr) minmax(0,2fr);
+    gap:16px;
+    align-items:center;
+    width:100%;
+    max-width:1120px;
+    min-width:0;
+  }
+  .site-brand-mark{grid-column:1;min-width:0}
+  .site-name{grid-column:2;min-width:0;overflow-wrap:anywhere}
+  .site-nav{
+    grid-column:3;
+    min-width:0;
+    width:100%;
+    margin:0;
+    padding:6px 0 8px 6px;
+    box-sizing:border-box;
+    justify-content:flex-start;
+    align-items:center;
+    gap:8px 12px;
+    flex-wrap:nowrap;
+    overflow-x:auto;
+    overflow-y:hidden;
+    scrollbar-width:none;
+    scroll-padding-left:6px;
+  }
+  .site-nav::-webkit-scrollbar{display:none}
+  .site-nav a{flex:0 0 auto;font-size:.8rem;white-space:nowrap}
+}
+@media(max-width:920px){
+  .site-top{overflow-x:clip}
+  .site-top-inner{width:100%;max-width:100%;min-width:0}
+  .site-nav{
+    box-sizing:border-box;
+    width:100%;
+    min-width:0;
+    margin:0;
+    padding:8px 14px 10px;
+    overflow-x:auto;
+    overflow-y:hidden;
+    scroll-padding-left:14px;
+  }
+  .site-nav>a{flex:0 0 auto}
+}

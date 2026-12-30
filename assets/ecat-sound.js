@@ -99,20 +99,76 @@
     if(!enabled)setEnabled(true,false);
     stopTheme();stopMusic();musicOn=true;musicStep=0;musicTick();musicTimer=setInterval(musicTick,270);updateControls();
   }
-  const dock=document.createElement("div");dock.id="ecatSoundDock";dock.setAttribute("role","group");dock.setAttribute("aria-label","ECAT sound and music controls");
+  // Keep audio controls in normal document flow so they never cover page content.
+  const dock=document.createElement("div");
+  dock.id="ecatSoundDock";
+  dock.setAttribute("role","group");
+  dock.setAttribute("aria-label","ECAT sound and music controls");
+
+  const toggle=document.createElement("button");
+  toggle.id="ecatSoundToggle";
+  toggle.type="button";
+  toggle.className="ecat-sound-toggle";
+  toggle.textContent="♫ Sound settings";
+  toggle.setAttribute("aria-expanded","false");
+  toggle.setAttribute("aria-controls","ecatSoundControls");
+
+  const controls=document.createElement("div");
+  controls.id="ecatSoundControls";
+  controls.className="ecat-sound-controls";
+  controls.hidden=true;
+
   let button=document.getElementById("snd");
   if(!button){button=document.createElement("button");button.id="snd";button.type="button";}
-  dock.append(button);
-  const label=document.createElement("label");label.className="ecat-sound-volume";label.htmlFor="ecatSoundVolume";
-  const caption=document.createElement("span");caption.textContent="Volume";
-  const slider=document.createElement("input");slider.id="ecatSoundVolume";slider.type="range";slider.min="0";slider.max="100";slider.step="5";slider.value=String(volume);slider.setAttribute("aria-label","ECAT sound volume");
-  label.append(caption,slider);dock.append(label);
-  const themeButton=document.createElement("button");themeButton.id="ecatThemeToggle";themeButton.type="button";themeButton.className="ecat-theme-toggle";themeButton.textContent="♫ Calm theme";themeButton.setAttribute("aria-pressed","false");dock.append(themeButton);
+  controls.append(button);
+
+  const label=document.createElement("label");
+  label.className="ecat-sound-volume";
+  label.htmlFor="ecatSoundVolume";
+  const caption=document.createElement("span");
+  caption.textContent="Volume";
+  const slider=document.createElement("input");
+  slider.id="ecatSoundVolume";
+  slider.type="range";
+  slider.min="0";
+  slider.max="100";
+  slider.step="5";
+  slider.value=String(volume);
+  slider.setAttribute("aria-label","ECAT sound volume");
+  label.append(caption,slider);
+  controls.append(label);
+
+  const themeButton=document.createElement("button");
+  themeButton.id="ecatThemeToggle";
+  themeButton.type="button";
+  themeButton.className="ecat-theme-toggle";
+  themeButton.textContent="♫ Calm theme";
+  themeButton.setAttribute("aria-pressed","false");
+  controls.append(themeButton);
+
   let musicButton=null;
-  if(gamePage){musicButton=document.createElement("button");musicButton.id="ecatMusicToggle";musicButton.type="button";musicButton.className="ecat-music-toggle";musicButton.textContent="♫ Arcade music";dock.append(musicButton);}
-  const state=document.createElement("span");state.className="ecat-sound-state";state.setAttribute("aria-live","polite");dock.append(state);
+  if(gamePage){
+    musicButton=document.createElement("button");
+    musicButton.id="ecatMusicToggle";
+    musicButton.type="button";
+    musicButton.className="ecat-music-toggle";
+    musicButton.textContent="♫ Arcade music";
+    controls.append(musicButton);
+  }
+
+  const state=document.createElement("span");
+  state.className="ecat-sound-state";
+  state.setAttribute("aria-live","polite");
+  controls.append(state);
+  dock.append(toggle,controls);
   document.body.append(dock);
-  if(document.querySelector(".bar"))document.body.classList.add("ecat-home-sound");
+  if(document.querySelector(".bar")) document.body.classList.add("ecat-home-sound");
+
+  toggle.addEventListener("click",()=>{
+    const expanded=toggle.getAttribute("aria-expanded")!=="true";
+    toggle.setAttribute("aria-expanded",String(expanded));
+    controls.hidden=!expanded;
+  });
   button.addEventListener("click",()=>setEnabled(!enabled,!enabled));
   slider.addEventListener("input",()=>{volume=Number(slider.value);storage.write("ecat-sound-volume",String(volume));setMaster();});
   themeButton.addEventListener("click",()=>{if(themeOn)stopTheme();else startTheme();});
