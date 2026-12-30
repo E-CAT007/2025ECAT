@@ -43,7 +43,7 @@ jobs:
           check "invalid origin rejected" "403" 'Origin not allowed' -X POST "$BASE/chat" -H 'Origin: https://evil.example' -H 'Content-Type: application/json' --data-raw '{"question":"Hello"}'
           check "missing Turnstile token rejected" "403" 'Security verification did not complete' -X POST "$BASE/chat" -H 'Origin: https://e-cat007.github.io' -H 'Content-Type: application/json' --data-raw '{"question":"Hello"}'
           check "invalid JSON rejected" "400" 'Please send a valid question' -X POST "$BASE/chat" -H 'Origin: https://e-cat007.github.io' -H 'Content-Type: application/json' --data-raw 'not-json'
-          check "blank question rejected" "400" 'Please type your question first' -X POST "$BASE/chat" -H 'Origin: https://e-cat007.github.io' -H 'Content-Type: application/json' --data-raw '{"question":"   "}'
+          check "blank question rejected" "400" 'Please type a question first' -X POST "$BASE/chat" -H 'Origin: https://e-cat007.github.io' -H 'Content-Type: application/json' --data-raw '{"question":"   "}'
 
           # Verify the configured 120 requests / 60 seconds limiter using
           # sequential requests from this single GitHub-hosted runner.
