@@ -93,6 +93,17 @@
 
       form.reset();
       setStatus("Thank you. Your enquiry has been received by ECAT.", "success");
+
+      // Let the parent open WhatsApp and send a follow-up message.
+      // WhatsApp Business can then send its configured greeting message.
+      if (status) {
+        const whatsappLink = document.createElement("a");
+        whatsappLink.href = "https://wa.me/918101375578?text=Hello%20ECAT%2C%20I%20have%20submitted%20an%20admission%20enquiry%20through%20your%20website.%20Please%20guide%20me.";
+        whatsappLink.target = "_blank";
+        whatsappLink.rel = "noopener noreferrer";
+        whatsappLink.textContent = " Message ECAT on WhatsApp";
+        status.append(whatsappLink);
+      }
     } catch (error) {
       setStatus(error?.message || "Network error. Please try again or contact ECAT by phone or WhatsApp.", "error");
     } finally {
