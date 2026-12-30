@@ -382,11 +382,11 @@ if (!robots.includes("https://e-cat007.github.io/2025ECAT/sitemap.xml")) fail("r
 else pass("robots.txt points to the canonical sitemap");
 if (/https:\/\/e-cat007\.github\.io\/ecat\//.test(sitemap)) fail("sitemap contains the old short URL");
 const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-if (sitemapUrls.length !== 6) fail("sitemap should list the homepage, four useful pages and the privacy page");
+if (sitemapUrls.length !== 10) fail("sitemap should list the homepage, four main information pages, games hub, three game pages and privacy page");
 const requiredSitemapUrls = Object.values(expectedCanonicals);
-if (requiredSitemapUrls.some((url) => !sitemapUrls.includes(url))) fail("sitemap is missing one or more of the six canonical ECAT pages");
+if (requiredSitemapUrls.some((url) => !sitemapUrls.includes(url))) fail("sitemap is missing one or more canonical ECAT routes");
 if (sitemapUrls.some((url) => !url.startsWith("https://e-cat007.github.io/2025ECAT/"))) fail("sitemap contains a non-canonical URL");
-else pass("sitemap lists all six canonical ECAT pages");
+else pass("sitemap lists all ten canonical ECAT routes");
 
 const feeScan = ["index.html", "assets/ecat-core.js"].map(read).join("\n");
 if (/no admission fee|ভর্তি ফি নেই|कोई Admission Fee नहीं/i.test(feeScan)) fail("old no-admission-fee promise remains");
