@@ -6,10 +6,10 @@ const fail = (message) => failures.push(message);
 const read = (file) => fs.readFileSync(file, "utf8");
 
 for (const file of [
-  "index.html","about-ecat.html","boards-and-classes.html","coaching-danrpur-hooghly.html","learning-games.html","privacy-policy.html",
+  "index.html","about-ecat.html","boards-and-classes.html","coaching-danrpur-hooghly.html","learning-games.html","games.html","ecat-subha-games.html","ecat-subha-activities.html","ecat-prep-arcade.html","privacy-policy.html",
   "google560e3f82636d23c8.html",
   "assets/ecat-core.js","assets/ecat-security.js","assets/ecat-premium.js","assets/mitra-ai.js","assets/ecat-icon.svg","assets/ecat-logo-original.jpg","assets/mitra-human-teacher.webp",
-  "assets/landing-pages.css","assets/programme-slideshow.css","assets/programme-slideshow.js","assets/ecat-vector-foundation.svg","assets/ecat-vector-mentoring.svg","assets/ecat-vector-science.svg","assets/ecat-brand-promo.svg","assets/learning-games.css","assets/learning-games.js","assets/homepage.css","assets/homepage-overrides.css","assets/method-section.css","assets/page-motion.css","assets/page-motion.js","scripts/browser-check.mjs","assets/privacy-policy.css","assets/ecat-gallery.js","robots.txt","sitemap.xml","SECURITY.md"
+  "assets/landing-pages.css","assets/programme-slideshow.css","assets/programme-slideshow.js","assets/ecat-vector-foundation.svg","assets/ecat-vector-mentoring.svg","assets/ecat-vector-science.svg","assets/ecat-brand-promo.svg","assets/learning-games.css","assets/learning-games.js","assets/game-hub.css","assets/ecat-subha-games.css","assets/ecat-subha-games.js","assets/ecat-subha-activities.css","assets/ecat-subha-activities.js","assets/ecat-prep-arcade.css","assets/ecat-prep-arcade.js","assets/homepage.css","assets/homepage-overrides.css","assets/method-section.css","assets/page-motion.css","assets/page-motion.js","scripts/browser-check.mjs","assets/privacy-policy.css","assets/ecat-gallery.js","robots.txt","sitemap.xml","SECURITY.md"
 ]) {
   if (fs.existsSync(file)) pass("required file exists: " + file);
   else fail("missing required file: " + file);
@@ -28,6 +28,10 @@ const pageFiles = [
   "boards-and-classes.html",
   "coaching-danrpur-hooghly.html",
   "learning-games.html",
+  "games.html",
+  "ecat-subha-games.html",
+  "ecat-subha-activities.html",
+  "ecat-prep-arcade.html",
   "privacy-policy.html"
 ];
 const expectedCanonicals = {
@@ -36,6 +40,10 @@ const expectedCanonicals = {
   "boards-and-classes.html": "https://e-cat007.github.io/2025ECAT/boards-and-classes.html",
   "coaching-danrpur-hooghly.html": "https://e-cat007.github.io/2025ECAT/coaching-danrpur-hooghly.html",
   "learning-games.html": "https://e-cat007.github.io/2025ECAT/learning-games.html",
+  "games.html": "https://e-cat007.github.io/2025ECAT/games.html",
+  "ecat-subha-games.html": "https://e-cat007.github.io/2025ECAT/ecat-subha-games.html",
+  "ecat-subha-activities.html": "https://e-cat007.github.io/2025ECAT/ecat-subha-activities.html",
+  "ecat-prep-arcade.html": "https://e-cat007.github.io/2025ECAT/ecat-prep-arcade.html",
   "privacy-policy.html": "https://e-cat007.github.io/2025ECAT/privacy-policy.html"
 };
 for (const file of pageFiles) {
@@ -609,7 +617,8 @@ const breadcrumbPages = {
   "about-ecat.html": {name: "About ECAT", canonical: "https://e-cat007.github.io/2025ECAT/about-ecat.html"},
   "boards-and-classes.html": {name: "Boards & classes", canonical: "https://e-cat007.github.io/2025ECAT/boards-and-classes.html"},
   "coaching-danrpur-hooghly.html": {name: "Our learning centres", canonical: "https://e-cat007.github.io/2025ECAT/coaching-danrpur-hooghly.html"},
-  "learning-games.html": {name: "Learning games & quizzes", canonical: "https://e-cat007.github.io/2025ECAT/learning-games.html"}
+  "learning-games.html": {name: "Learning games & quizzes", canonical: "https://e-cat007.github.io/2025ECAT/learning-games.html"},
+  "games.html": {name: "Games & activities", canonical: "https://e-cat007.github.io/2025ECAT/games.html"}
 };
 for (const [file, expected] of Object.entries(breadcrumbPages)) {
   const page = read(file);
@@ -648,7 +657,7 @@ else pass("each learning illustration has a relevant class, guidance or practice
 if (!read("assets/homepage-overrides.css").includes(".gallery-card-action:focus-visible") || !read("index.html").includes("gallery-how-to")) fail("learning gallery needs clear usage guidance and accessible action styling");
 else pass("learning gallery explains how to explore and provides keyboard-accessible action links");
 
-for (const pagePath of ["about-ecat.html","boards-and-classes.html","coaching-danrpur-hooghly.html","learning-games.html","privacy-policy.html"]) {
+for (const pagePath of ["about-ecat.html","boards-and-classes.html","coaching-danrpur-hooghly.html","learning-games.html","games.html","privacy-policy.html"]) {
   const page = read(pagePath);
   if (!page.includes('href="assets/page-motion.css"') || !page.includes('src="assets/page-motion.js"')) fail(pagePath + " is missing the accessible page-motion layer");
   else pass(pagePath + " includes the shared motion layer");
@@ -660,6 +669,26 @@ if (!gamesHtml.includes("20 unique questions") || !gamesHtml.includes("not yet a
 else pass("Prep Arcade accurately discloses its current 20-question starter bank");
 if (!read(".github/workflows/site-check.yml").includes("node scripts/browser-check.mjs") || !read(".github/workflows/site-check.yml").includes("actions/upload-artifact@v4")) fail("CI must run rendered browser journeys and upload screenshot evidence");
 else pass("CI runs rendered desktop/mobile journeys and stores screenshot evidence");
+
+
+const gameHubMarkup = read("games.html");
+for (const destination of ["ecat-subha-games.html","ecat-subha-activities.html","ecat-prep-arcade.html","learning-games.html"]) {
+  if (!gameHubMarkup.includes('href="' + destination + '"')) fail("games hub is missing a route to " + destination);
+  else pass("games hub links to " + destination);
+}
+if (!read("index.html").includes('href="games.html"') || !read("learning-games.html").includes('href="games.html"')) fail("homepage and existing quiz page must both link to the all-games hub");
+else pass("homepage and existing quiz page both link to the all-games hub");
+for (const file of ["ecat-subha-games.html","ecat-subha-activities.html","ecat-prep-arcade.html"]) {
+  const page = read(file);
+  if (!page.includes('aria-label="Return to ECAT homepage"') || !page.includes('href="games.html"')) fail(file + ": ECAT Home and All Games routes are required");
+  else pass(file + ": ECAT Home and All Games routes are present");
+}
+if (read("ecat-subha-games.html").includes("ecat_games_sw.js")) fail("Subha Games still registers a missing service worker");
+else pass("Subha Games does not register a missing service worker");
+for (const file of ["assets/ecat-subha-games.js","assets/ecat-subha-activities.js","assets/ecat-prep-arcade.js"]) {
+  if (!read(file).trim()) fail(file + ": extracted game controller is empty");
+  else pass(file + ": game controller is externalised from the page");
+}
 
 if (failures.length) {
   console.error("\nFAILED CHECKS:");

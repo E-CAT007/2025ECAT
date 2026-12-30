@@ -8,6 +8,10 @@ const requiredFiles = [
   "boards-and-classes.html",
   "coaching-danrpur-hooghly.html",
   "learning-games.html",
+  "games.html",
+  "ecat-subha-games.html",
+  "ecat-subha-activities.html",
+  "ecat-prep-arcade.html",
   "privacy-policy.html",
   "google560e3f82636d23c8.html",
   "robots.txt",
@@ -54,7 +58,7 @@ for (const name of forbiddenNames) {
 }
 const expectedTopLevel = new Set([
   "index.html", "about-ecat.html", "boards-and-classes.html",
-  "coaching-danrpur-hooghly.html", "learning-games.html", "privacy-policy.html", "google560e3f82636d23c8.html", "robots.txt", "sitemap.xml",
+  "coaching-danrpur-hooghly.html", "learning-games.html", "games.html", "ecat-subha-games.html", "ecat-subha-activities.html", "ecat-prep-arcade.html", "privacy-policy.html", "google560e3f82636d23c8.html", "robots.txt", "sitemap.xml",
   ".nojekyll", ".well-known", "assets"
 ]);
 for (const name of fs.readdirSync(output)) {
@@ -62,5 +66,5 @@ for (const name of fs.readdirSync(output)) {
     throw new Error("Unexpected top-level file in Pages output: " + name);
   }
 }
-console.log("PASS: staged only the approved public ECAT website and assets.");
+console.log("PASS: staged the approved ECAT website, Games hub and selected game pages.");
 console.log("PASS: excluded Worker source, setup notes, CI scripts and legacy login demos.");

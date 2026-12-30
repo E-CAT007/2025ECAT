@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://cdn.tailwindcss.com https://cdn.jsdelivr.net 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self'; worker-src 'self' blob:; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="description" content="Explore ten ECAT learning activities, an interactive Atom Lab, voice flashcards, daily missions, quizzes and links to selected external learning platforms.">
+<link rel="canonical" href="https://e-cat007.github.io/2025ECAT/ecat-subha-activities.html">
+<link rel="icon" href="assets/ecat-icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/game-hub.css">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ECAT Subha Activities | 10 Games, Atom Lab &amp; Voice Cards">
+<meta property="og:description" content="Explore ten ECAT learning activities, an interactive Atom Lab, voice flashcards, daily missions, quizzes and links to selected external learning platforms.">
+<meta property="og:url" content="https://e-cat007.github.io/2025ECAT/ecat-subha-activities.html">
+<meta property="og:image" content="https://e-cat007.github.io/2025ECAT/assets/ecat-advertisement.webp">
+<meta property="og:image:alt" content="ECAT Coaching Centre learning and admissions advertisement">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ECAT Subha Activities | 10 Games, Atom Lab &amp; Voice Cards">
+<meta name="twitter:description" content="Explore ten ECAT learning activities, an interactive Atom Lab, voice flashcards, daily missions, quizzes and links to selected external learning platforms.">
+<meta name="twitter:image" content="https://e-cat007.github.io/2025ECAT/assets/ecat-advertisement.webp>
+  <title>ECAT Subha Activities | 10 Games, Atom Lab &amp; Voice Cards</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/ecat-subha-activities.css">
+</head>
+<body class="relative flex flex-col">
+<nav class="ecat-game-return" aria-label="ECAT game navigation"><a href="index.html" aria-label="Return to ECAT homepage">← ECAT Home</a><span class="ecat-game-return-note">Keep learning. Explore another challenge.</span><a href="games.html">All Games ↗</a></nav>
+
+  <canvas id="cosmosCanvas"></canvas>
+  <div class="aurora-a fixed -top-32 -left-32 w-[420px] h-[420px] rounded-full opacity-20 blur-3xl pointer-events-none"></div>
+  <div class="aurora-b fixed -bottom-32 -right-32 w-[440px] h-[440px] rounded-full opacity-20 blur-3xl pointer-events-none"></div>
+
+  <!-- Header -->
+  <header class="sticky top-[44px] z-30 glass border-b border-slate-700/60">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <button id="brandBtn" type="button" class="flex items-center gap-2.5 text-left shrink-0">
+        <div class="relative w-9 h-9 flex items-center justify-center">
+          <div class="orbit-1 absolute inset-0 rounded-full border border-dashed border-cyan-400/70"></div>
+          <span class="w-7 h-7 rounded-lg bg-gradient-to-br from-indigo-500 to-fuchsia-500 font-black text-xs flex items-center justify-center">ES</span>
+        </div>
+        <div>
+          <div class="font-extrabold text-sm sm:text-base leading-tight text-white">ECAT Subha Games</div>
+          <div class="text-[11px] text-slate-400 hidden sm:block">10 Games &bull; Atom Lab &bull; External Platforms</div>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="navWelcomeBtn" type="button" class="hidden md:inline-flex px-2.5 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-600/70 text-xs font-bold text-slate-200 transition">✨ Welcome</button>
+        <button id="navHubBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-600/70 text-xs font-bold text-cyan-300 transition">🎮 Games</button>
+        <button id="navExtBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-600/70 text-xs font-bold text-emerald-300 transition">🌐 Sites</button>
+        <div class="bg-amber-500/15 border border-amber-400/30 text-amber-300 px-2.5 py-1.5 rounded-full text-xs font-extrabold">
+          Lv.<span id="lvNum">1</span> <span class="hidden sm:inline">&bull; <span id="xpNum">0</span> XP</span>
+        </div>
+        <button id="soundBtn" type="button" aria-label="Toggle sound" class="px-2 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-xs font-bold">🔊</button>
+        <button id="linkBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">↗</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
+
+    <!-- PAGE 1: WELCOME -->
+    <section id="welcomeView" class="min-h-[72vh] flex flex-col items-center justify-center text-center space-y-8 pop">
+      <div class="relative w-28 h-28 sm:w-32 sm:h-32 flex items-center justify-center">
+        <div class="orbit-1 absolute inset-0 rounded-full border-2 border-transparent border-t-cyan-400 border-r-indigo-500"></div>
+        <div class="orbit-2 absolute inset-2.5 rounded-full border border-dashed border-fuchsia-400/70"></div>
+        <div class="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-slate-900/90 border border-white/25 shadow-2xl flex flex-col items-center justify-center">
+          <span class="text-xl sm:text-2xl font-black grad-text">ECAT</span>
+          <span class="text-[9px] tracking-[0.2em] uppercase text-cyan-300 font-bold">1–12</span>
+        </div>
+      </div>
+
+      <div class="space-y-3 max-w-3xl">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/5 border border-white/15 text-xs font-bold text-cyan-300">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>10 Built-in Games &bull; 3D Atom Lab &bull; Voice Flashcards &bull; External Hub</span>
+        </div>
+        <h1 id="kineticTitle" class="text-4xl sm:text-6xl font-black tracking-tight leading-[1.08]"></h1>
+        <p class="text-sm sm:text-lg text-slate-300 max-w-xl mx-auto">
+          All-in-one arcade powered by <strong class="text-white">Canvas 2D, SVG, 3D CSS, Web Audio &amp; Web Speech</strong> for <strong class="text-white">ECAT, WBBSE, CISCE &amp; CBSE (1–12)</strong>.
+        </p>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center gap-4">
+        <div id="magneticWrap" class="btn-aurora-wrap">
+          <button id="enterHubBtn" type="button" class="btn-aurora-inner text-base sm:text-lg">
+            <span class="text-xl">⚡</span>
+            <span>Enter 10-Game Hub</span>
+            <span class="text-cyan-300 font-black">&rarr;</span>
+          </button>
+        </div>
+        <button id="chargeQuickBtn" type="button" class="btn-charge px-6 py-4 font-extrabold text-sm text-white min-w-[210px]">
+          <span id="chargeFill" class="charge-fill"></span>
+          <span id="chargeLabel" class="relative z-10">🔥 Hold to Launch Quiz</span>
+        </button>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-2 pt-2">
+        <span class="text-xs font-semibold text-slate-400 mr-1">Theme:</span>
+        <button type="button" data-theme-set="aurora" class="theme-btn px-3 py-1 rounded-full text-xs font-bold bg-indigo-600 text-white">Aurora</button>
+        <button type="button" data-theme-set="cyber" class="theme-btn px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-300">Cyber</button>
+        <button type="button" data-theme-set="solar" class="theme-btn px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-300">Solar</button>
+        <button id="replayWelcomeBtn" type="button" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-900 border border-slate-700 text-slate-300 hover:text-white">↻ Replay</button>
+      </div>
+    </section>
+
+    <!-- PAGE 2: GAMING HUB (10 GAMES + FILTERS + MISSIONS) -->
+    <section id="hubView" class="hidden space-y-6 pop">
+      <div class="glass rounded-3xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        <div class="space-y-3">
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-cyan-300 mb-1.5">1. Board / Exam</div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-board="ALL" class="board-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-indigo-700">All</button>
+              <button type="button" data-board="ECAT" class="board-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-200">ECAT</button>
+              <button type="button" data-board="WBBSE" class="board-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-200">WBBSE</button>
+              <button type="button" data-board="CISCE" class="board-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-200">CISCE</button>
+              <button type="button" data-board="CBSE" class="board-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-200">CBSE</button>
+            </div>
+          </div>
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-300 mb-1.5">2. Class Band</div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-band="ALL" class="band-btn px-3 py-1 rounded-xl text-xs font-bold bg-indigo-600 text-white">All</button>
+              <button type="button" data-band="1-5" class="band-btn px-3 py-1 rounded-xl text-xs font-bold bg-slate-800 text-slate-300">1–5</button>
+              <button type="button" data-band="6-8" class="band-btn px-3 py-1 rounded-xl text-xs font-bold bg-slate-800 text-slate-300">6–8</button>
+              <button type="button" data-band="9-12" class="band-btn px-3 py-1 rounded-xl text-xs font-bold bg-slate-800 text-slate-300">9–12</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-slate-900/70 border border-slate-700/80 rounded-2xl p-4 min-w-[230px] space-y-2.5">
+          <div class="flex justify-between text-xs font-bold"><span class="text-slate-400">Questions Ready</span><span id="poolCount" class="text-amber-300 font-black">0</span></div>
+          <div class="grid grid-cols-2 gap-1 bg-slate-950 p-1 rounded-xl">
+            <button id="modePracticeBtn" type="button" class="py-1 rounded-lg text-[11px] font-bold bg-indigo-600 text-white">Practice +1/0</button>
+            <button id="modeEcatBtn" type="button" class="py-1 rounded-lg text-[11px] font-bold text-slate-400">ECAT +4/-1</button>
+          </div>
+          <div class="grid grid-cols-3 gap-1 bg-slate-950 p-1 rounded-xl">
+            <button type="button" data-pace="90" class="pace-btn py-1 rounded-lg text-[11px] font-bold text-slate-400">90s</button>
+            <button type="button" data-pace="60" class="pace-btn py-1 rounded-lg text-[11px] font-bold bg-cyan-600 text-white">60s</button>
+            <button type="button" data-pace="35" class="pace-btn py-1 rounded-lg text-[11px] font-bold text-slate-400">35s</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Daily Missions -->
+      <div class="glass rounded-2xl p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2"><h2 class="text-sm sm:text-base font-extrabold text-white">🎯 Daily Missions</h2><span id="missionBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">0 / 4 Done</span></div>
+          <button id="resetMissionsBtn" type="button" class="text-xs font-semibold text-slate-400 hover:text-white">Reset</button>
+        </div>
+        <div id="missionGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+      </div>
+
+      <!-- 10 Built-in Games -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <button type="button" data-game="atom" class="glass-card text-left rounded-2xl p-5 hover:border-cyan-400 space-y-2.5 relative overflow-hidden">
+          <span class="absolute top-3 right-3 text-[10px] font-black px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300">NEW &bull; 3D Lab</span>
+          <span class="text-3xl">⚛️</span>
+          <div><h3 class="font-extrabold text-lg text-white">3D Atom &amp; Bohr Lab</h3><p class="text-xs text-slate-300 mt-1">Animated glowing electrons orbiting shells for H, He, C, N, O, Na, Cl + quick quiz.</p></div>
+          <div class="text-xs font-bold text-cyan-300">Canvas Orbital Sim &rarr;</div>
+        </button>
+
+        <button type="button" data-game="hangman" class="glass-card text-left rounded-2xl p-5 hover:border-rose-400 space-y-2.5 relative overflow-hidden">
+          <span class="absolute top-3 right-3 text-[10px] font-black px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300">NEW &bull; SVG</span>
+          <span class="text-3xl">🛡️</span>
+          <div><h3 class="font-extrabold text-lg text-white">Word Rescue (Shield)</h3><p class="text-xs text-slate-300 mt-1">Guess ECAT/Science terms letter by letter before the animated energy shield drains!</p></div>
+          <div class="text-xs font-bold text-rose-300">Play Word Game &rarr;</div>
+        </button>
+
+        <button type="button" data-game="flash" class="glass-card text-left rounded-2xl p-5 hover:border-amber-400 space-y-2.5 relative overflow-hidden">
+          <span class="absolute top-3 right-3 text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300">NEW &bull; Voice</span>
+          <span class="text-3xl">🎙️</span>
+          <div><h3 class="font-extrabold text-lg text-white">Voice Flashcards</h3><p class="text-xs text-slate-300 mt-1">3D flip revision cards with Web Speech API read-aloud and mastery counter.</p></div>
+          <div class="text-xs font-bold text-amber-300">Study &amp; Listen &rarr;</div>
+        </button>
+
+        <button type="button" data-game="quiz" class="glass-card text-left rounded-2xl p-5 hover:border-indigo-400 space-y-2.5">
+          <div class="flex justify-between"><span class="text-3xl">⚡</span><span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300">Quizizz Style</span></div>
+          <div><h3 class="font-extrabold text-lg text-white">Speed Quiz Blitz</h3><p class="text-xs text-slate-300 mt-1">Timed questions with streak glow, explanations, and keyboard keys 1–4.</p></div>
+          <div class="text-xs font-bold text-indigo-300 flex justify-between"><span>Best: <span id="best-quiz">0</span></span><span>Play &rarr;</span></div>
+        </button>
+
+        <button type="button" data-game="tiles" class="glass-card text-left rounded-2xl p-5 hover:border-orange-400 space-y-2.5">
+          <div class="flex justify-between"><span class="text-3xl">🎁</span><span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-300">Baamboozle</span></div>
+          <div><h3 class="font-extrabold text-lg text-white">Mystery Tile Board</h3><p class="text-xs text-slate-300 mt-1">Flip tiles 1–12 hiding syllabus questions and +50 bonus XP power-ups.</p></div>
+          <div class="text-xs font-bold text-orange-300 flex justify-between"><span>Best: <span id="best-tiles">0</span></span><span>Play &rarr;</span></div>
+        </button>
+
+        <button type="button" data-game="wheel" class="glass-card text-left rounded-2xl p-5 hover:border-pink-400 space-y-2.5">
+          <div class="flex justify-between"><span class="text-3xl">🎡</span><span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-pink-500/20 text-pink-300">Wordwall Style</span></div>
+          <div><h3 class="font-extrabold text-lg text-white">Spin-the-Topic Wheel</h3><p class="text-xs text-slate-300 mt-1">Spin the animated SVG wheel for random board &amp; ECAT challenges.</p></div>
+          <div class="text-xs font-bold text-pink-300">Spin &rarr;</div>
+        </button>
+
+        <button type="button" data-game="tf" class="glass-card text-left rounded-2xl p-5 hover:border-rose-400 space-y-2.5">
+          <span class="text-3xl">🔥</span>
+          <div><h3 class="font-extrabold text-lg text-white">True / False Dash</h3><p class="text-xs text-slate-300 mt-1">Bust myths across CBSE, WBBSE, CISCE &amp; ECAT using &larr; / &rarr; keys.</p></div>
+          <div class="text-xs font-bold text-rose-300 flex justify-between"><span>Best: <span id="best-tf">0</span></span><span>Play &rarr;</span></div>
+        </button>
+
+        <button type="button" data-game="match" class="glass-card text-left rounded-2xl p-5 hover:border-purple-400 space-y-2.5">
+          <span class="text-3xl">🃏</span>
+          <div><h3 class="font-extrabold text-lg text-white">Syllabus Pair Match</h3><p class="text-xs text-slate-300 mt-1">3D flip memory cards for Chemistry, CS Logic Gates &amp; West Bengal GK.</p></div>
+          <div class="text-xs font-bold text-purple-300 flex justify-between"><span>Best: <span id="best-match">0</span></span><span>Play &rarr;</span></div>
+        </button>
+
+        <button type="button" data-game="sort" class="glass-card text-left rounded-2xl p-5 hover:border-emerald-400 space-y-2.5">
+          <span class="text-3xl">🧩</span>
+          <div><h3 class="font-extrabold text-lg text-white">Unit &amp; Concept Sort</h3><p class="text-xs text-slate-300 mt-1">Sort units into Mechanics, Electricity/Mag, or Chemistry buckets (1–3).</p></div>
+          <div class="text-xs font-bold text-emerald-300 flex justify-between"><span>Best: <span id="best-sort">0</span></span><span>Play &rarr;</span></div>
+        </button>
+
+        <button type="button" data-game="rocket" class="glass-card text-left rounded-2xl p-5 hover:border-cyan-400 sm:col-span-2 lg:col-span-3 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <span class="text-4xl">🚀</span>
+            <div><h3 class="font-extrabold text-lg text-white">Answer Catcher Arcade (60 FPS Canvas)</h3><p class="text-xs sm:text-sm text-slate-300 mt-0.5">Blooket-style space arcade! Slide your ship to catch the glowing orb with the right math answer.</p></div>
+          </div>
+          <div class="flex items-center gap-4 text-xs font-bold text-cyan-300 shrink-0"><span>Best: <span id="best-rocket">0</span></span><span class="btn-keycap px-4 py-2 text-white">Launch &rarr;</span></div>
+        </button>
+      </div>
+    </section>
+
+    <!-- PAGE 3: VERIFIED EXTERNAL PLATFORMS & SIMS DIRECTORY -->
+    <section id="externalView" class="hidden space-y-6 pop">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-black text-white">Free External Games &amp; Virtual Labs</h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">Every button opens in a <strong class="text-cyan-300">new tab</strong> (<code class="bg-slate-800 px-1 rounded">target="_blank"</code>) so students never lose their place here.</p>
+        </div>
+        <button type="button" class="back-hub text-sm font-bold text-cyan-300 hover:text-white">&larr; Back to Games</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <a href="https://phet.colorado.edu/en/simulations" target="_blank" rel="noopener noreferrer" class="glass-card rounded-2xl p-5 hover:border-cyan-400 flex flex-col justify-between gap-3">
+          <div><span class="text-2xl">🔬</span><h3 class="font-extrabold text-base text-white mt-2">PhET Simulations</h3><p class="text-xs text-slate-300 mt-1">Free University of Colorado physics, chemistry, math &amp; biology interactive labs.</p></div>
+          <span class="text-xs font-bold text-cyan-300">Open Lab ↗</span>
+        </a>
+        <a href="https://www.desmos.com/calculator" target="_blank" rel="noopener noreferrer" class="glass-card rounded-2xl p-5 hover:border-emerald-400 flex flex-col justify-between gap-3">
+          <div><span class="text-2xl">📈</span><h3 class="font-extrabold text-base text-white mt-2">Desmos Graphing</h3><p class="text-xs text-slate-300 mt-1">Interactive equation graphing, sliders, and trigonometry visualization.</p></div>
+          <span class="text-xs font-bold text-emerald-300">Open Grapher ↗</span>
+        </a>
+        <a href="https://www.desmos.com/scientific" target="_blank" rel="noopener noreferrer" class="glass-card rounded-2xl p-5 hover:border-teal-400 flex flex-col justify-between gap-3">
+          <div><span class="text-2xl">🧮</span><h3 class="font-extrabold text-base text-white mt-2">Desmos Scientific</h3><p class="text-xs text-slate-300 mt-1">Free scientific calculator for trig, logs, powers, and fractions.</p></div>
+          <span class="text-xs font-bold text-teal-300">Open Calc ↗</span>
+        </a>
+        <a href="https://www.khanacademy.org/" target="_blank" rel="noopener noreferrer" class="glass-card rounded-2xl p-5 hover:border-indigo-400 flex flex-col justify-between gap-3">
+          <div><span class="text-2xl">📚</span><h3 class="font-extrabold text-base text-white mt-2">Khan Academy</h3><p class="text-xs text-slate-300 mt-1">Free Class 1–12 math, physics, chemistry &amp; mastery practice.</p></div>
+          <span class="text-xs font-bold text-indigo-300">Open Site ↗</span>
+        </a>
+        <a href="https://wayground.com/" target="_blank" rel="noopener noreferrer" class="glass-card rounded-2xl p-5 hover:border-purple-400 flex flex-col justify-between gap-3">
+          <div><span class="text-2xl">🏆</span><h3 class="font-extrabold text-base text-white mt-2">Wayground (Quizizz)</h3><p class="text-xs text-slate-300 mt-1">Self-paced and live gamified quizzes with instant feedback and leaderboards.</p></div>
+          <span class="text-xs font-bold text-purple-300">Open Quizzes ↗</span>
+        </a>
+        <a href="https://wordwall.net/en-hk/community/blooket" target="_blank" rel="noopener noreferrer" class="glass-card rounded-2xl p-5 hover:border-pink-400 flex flex-col justify-between gap-3">
+          <div><span class="text-2xl">🎡</span><h3 class="font-extrabold text-base text-white mt-2">Wordwall Community</h3><p class="text-xs text-slate-300 mt-1">Spin wheels, match-ups, quizzes, and interactive review templates.</p></div>
+          <span class="text-xs font-bold text-pink-300">Open Games ↗</span>
+        </a>
+        <a href="https://quizmasterindia.com/" target="_blank" rel="noopener noreferrer" class="glass-card rounded-2xl p-5 hover:border-amber-400 flex flex-col justify-between gap-3">
+          <div><span class="text-2xl">🇮🇳</span><h3 class="font-extrabold text-base text-white mt-2">QuizMaster India</h3><p class="text-xs text-slate-300 mt-1">CBSE &amp; ICSE aligned Class 1–10 Social Science &amp; GK quizzes with trophies.</p></div>
+          <span class="text-xs font-bold text-amber-300">Open App ↗</span>
+        </a>
+        <a href="https://www.aistudyguru.in/ncert-quiz-games" target="_blank" rel="noopener noreferrer" class="glass-card rounded-2xl p-5 hover:border-orange-400 flex flex-col justify-between gap-3">
+          <div><span class="text-2xl">🎮</span><h3 class="font-extrabold text-base text-white mt-2">NCERT Quiz Arcade</h3><p class="text-xs text-slate-300 mt-1">24 free NCERT &amp; CBSE Class 1–12 interactive quiz games online.</p></div>
+          <span class="text-xs font-bold text-orange-300">Open Arcade ↗</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- NEW: 3D BOHR ATOM LAB -->
+    <section id="atomView" class="hidden max-w-3xl mx-auto space-y-4 pop">
+      <div class="flex flex-wrap justify-between items-center gap-2 font-extrabold text-sm">
+        <button type="button" class="back-hub text-slate-300 hover:text-white">&larr; Games</button>
+        <span class="text-cyan-300">3D Bohr Atom Orbital Lab</span>
+        <span id="atomInfoBadge" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs text-amber-300">Z = 6 &bull; Carbon</span>
+      </div>
+      <div class="glass rounded-3xl p-4 sm:p-6 space-y-4">
+        <div class="flex flex-wrap gap-1.5 justify-center" id="elementBtns"></div>
+        <canvas id="atomCanvas" height="330"></canvas>
+        <div id="atomStats" class="grid grid-cols-3 gap-2 text-center text-xs bg-slate-900/70 rounded-xl p-3 border border-slate-700"></div>
+      </div>
+    </section>
+
+    <!-- NEW: WORD RESCUE (ANIMATED SVG HANGMAN) -->
+    <section id="hangmanView" class="hidden max-w-2xl mx-auto space-y-4 pop">
+      <div class="flex justify-between items-center font-extrabold text-sm">
+        <button type="button" class="back-hub text-slate-300 hover:text-white">&larr; Games</button>
+        <span class="text-rose-300">Shield: <span id="hmLives">6</span> / 6</span>
+        <button id="hmNewBtn" type="button" class="text-xs text-cyan-300 underline">New Word</button>
+      </div>
+      <div class="glass rounded-3xl p-6 text-center space-y-5">
+        <svg viewBox="0 0 120 120" class="w-28 h-28 mx-auto">
+          <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(148,163,184,0.2)" stroke-width="8"/>
+          <circle id="hmShieldRing" cx="60" cy="60" r="50" fill="none" stroke="#22d3ee" stroke-width="8" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="0" transform="rotate(-90 60 60)"/>
+          <text id="hmCoreEmoji" x="60" y="66" text-anchor="middle" font-size="30">🛡️</text>
+        </svg>
+        <div id="hmHint" class="text-xs sm:text-sm text-cyan-300 font-bold"></div>
+        <div id="hmWord" class="flex flex-wrap justify-center gap-2 text-2xl sm:text-3xl font-black tracking-widest"></div>
+        <div id="hmKeys" class="grid grid-cols-7 sm:grid-cols-9 gap-1.5 max-w-lg mx-auto"></div>
+        <div id="hmMsg" class="hidden text-sm font-extrabold"></div>
+      </div>
+    </section>
+
+    <!-- NEW: VOICE FLASHCARDS (WEB SPEECH API) -->
+    <section id="flashView" class="hidden max-w-2xl mx-auto space-y-4 pop">
+      <div class="flex justify-between items-center font-extrabold text-sm">
+        <button type="button" class="back-hub text-slate-300 hover:text-white">&larr; Games</button>
+        <span class="text-amber-300">Card <span id="fcIdx">1</span> / <span id="fcTotal">1</span></span>
+        <span class="text-emerald-300">Mastered: <span id="fcMastered">0</span></span>
+      </div>
+      <div class="flip-card h-64 cursor-pointer" id="fcCard">
+        <div class="flip-inner">
+          <div class="flip-face glass border-2 border-indigo-400/50 flex-col gap-3 p-6">
+            <span id="fcMeta" class="text-[11px] font-bold uppercase text-cyan-300"></span>
+            <div id="fcFront" class="text-lg sm:text-2xl font-extrabold text-white"></div>
+            <span class="text-xs text-slate-400">Tap card to flip for answer</span>
+          </div>
+          <div class="flip-face flip-back glass border-2 border-emerald-400/60 flex-col gap-2 p-6">
+            <span class="text-[11px] font-bold uppercase text-emerald-300">Answer</span>
+            <div id="fcBack" class="text-xl sm:text-2xl font-black text-emerald-200"></div>
+            <div id="fcNote" class="text-xs text-slate-300 max-w-md"></div>
+          </div>
+        </div>
+      </div>
+      <div class="grid grid-cols-3 gap-2.5">
+        <button id="fcSpeakBtn" type="button" class="py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 font-bold text-xs sm:text-sm">🔊 Speak</button>
+        <button id="fcNextBtn" type="button" class="py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 font-bold text-xs sm:text-sm">Skip &rarr;</button>
+        <button id="fcGotBtn" type="button" class="py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-xs sm:text-sm">✓ Got It!</button>
+      </div>
+    </section>
+
+    <!-- EXISTING GAMES: QUIZ, TILES, WHEEL, TF, MATCH, SORT, ROCKET -->
+    <section id="quizView" class="hidden max-w-2xl mx-auto space-y-4 pop">
+      <div class="flex justify-between items-center text-xs sm:text-sm font-extrabold">
+        <button type="button" class="back-hub text-slate-300 hover:text-white">&larr; Games</button>
+        <div class="flex gap-2">
+          <span class="px-2.5 py-1 rounded-lg bg-slate-800">Score: <span id="qScore">0</span></span>
+          <span id="qStreakWrap" class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300">🔥 <span id="qStreak">0</span></span>
+          <span class="px-2.5 py-1 rounded-lg bg-indigo-500/25 text-indigo-200"><span id="qTimer">60</span>s</span>
+        </div>
+      </div>
+      <div class="glass rounded-3xl p-6 space-y-4">
+        <div class="flex justify-between text-[11px] font-bold"><span id="qMeta" class="uppercase text-cyan-300"></span><span id="qSubject" class="text-slate-400"></span></div>
+        <h2 id="qText" class="text-lg sm:text-xl font-extrabold text-white leading-snug"></h2>
+        <div id="qOpts" class="grid gap-2.5"></div>
+        <div id="qFeedback" class="hidden rounded-xl p-3 text-sm font-semibold"></div>
+        <div class="flex justify-between text-xs text-slate-400"><span>Keys 1–4 for speed</span><button id="qSkipBtn" type="button" class="underline hover:text-white">Skip</button></div>
+      </div>
+    </section>
+
+    <section id="tilesView" class="hidden max-w-3xl mx-auto space-y-4 pop">
+      <div class="flex justify-between items-center font-extrabold text-sm">
+        <button type="button" class="back-hub text-slate-300 hover:text-white">&larr; Games</button>
+        <span class="px-3 py-1 rounded-lg bg-amber-500/20 text-amber-300">Score: <span id="tileScore">0</span></span>
+        <button id="tileResetBtn" type="button" class="text-xs text-cyan-300 underline">New Board</button>
+      </div>
+      <div id="tileGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-3"></div>
+      <div id="tileModal" class="hidden glass rounded-2xl p-5 space-y-3 border border-amber-400/50">
+        <div id="tilePrompt" class="font-extrabold text-base sm:text-lg text-white"></div>
+        <div id="tileOpts" class="grid sm:grid-cols-2 gap-2"></div>
+        <div id="tileResult" class="hidden text-sm font-bold"></div>
+      </div>
+    </section>
+
+    <section id="wheelView" class="hidden max-w-2xl mx-auto space-y-4 pop text-center">
+      <div class="flex justify-between items-center font-extrabold text-sm"><button type="button" class="back-hub text-slate-300 hover:text-white">&larr; Games</button><span class="text-pink-300">Spin-the-Topic Wheel</span><span></span></div>
+      <div class="glass rounded-3xl p-6 space-y-4 flex flex-col items-center">
+        <div class="relative w-64 h-64 sm:w-72 sm:h-72 flex items-center justify-center"><div class="absolute -top-2 z-10 text-2xl">▼</div><svg id="wheelSvg" viewBox="0 0 200 200" class="w-full h-full drop-shadow-2xl"></svg></div>
+        <button id="spinBtn" type="button" class="px-8 py-3 rounded-2xl bg-gradient-to-r from-pink-500 to-indigo-500 font-black text-base shadow-lg">SPIN WHEEL</button>
+        <div id="wheelChallenge" class="hidden w-full text-left bg-slate-900/80 border border-pink-400/40 rounded-2xl p-4 space-y-3">
+          <div id="wheelTopicLabel" class="text-xs font-extrabold uppercase text-pink-300"></div>
+          <div id="wheelQ" class="font-bold text-base text-white"></div>
+          <div id="wheelOpts" class="grid sm:grid-cols-2 gap-2"></div>
+          <div id="wheelFb" class="hidden text-sm font-bold"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tfView" class="hidden max-w-2xl mx-auto space-y-4 pop">
+      <div class="flex justify-between items-center font-extrabold text-sm">
+        <button type="button" class="back-hub text-slate-300 hover:text-white">&larr; Games</button>
+        <div class="flex gap-2"><span class="px-2.5 py-1 rounded-lg bg-slate-800">Score: <span id="tfScore">0</span></span><span class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-200"><span id="tfTimer">60</span>s</span></div>
+      </div>
+      <div class="glass rounded-3xl p-6 sm:p-8 text-center space-y-6">
+        <span id="tfMeta" class="text-xs font-extrabold uppercase px-3 py-1 rounded-full bg-rose-500/20 text-rose-300"></span>
+        <h2 id="tfText" class="text-xl sm:text-2xl font-extrabold text-white min-h-[70px] flex items-center justify-center"></h2>
+        <div class="grid grid-cols-2 gap-3">
+          <button id="tfTrue" type="button" class="py-5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 font-black text-lg">✓ TRUE (&larr;)</button>
+          <button id="tfFalse" type="button" class="py-5 rounded-2xl bg-rose-600 hover:bg-rose-500 font-black text-lg">✗ FALSE (&rarr;)</button>
+        </div>
+        <div id="tfFb" class="hidden rounded-xl p-3 text-sm font-semibold"></div>
+      </div>
+    </section>
+
+    <section id="matchView" class="hidden max-w-3xl mx-auto space-y-4 pop">
+      <div class="flex justify-between items-center font-extrabold text-sm">
+        <button type="button" class="back-hub text-slate-300 hover:text-white">&larr; Games</button>
+        <div class="flex gap-2"><span class="px-2.5 py-1 rounded-lg bg-slate-800">Moves: <span id="mMoves">0</span></span><span class="px-2.5 py-1 rounded-lg bg-purple-500/20 text-purple-200">Pairs: <span id="mPairs">0</span>/6</span></div>
+        <button id="mReset" type="button" class="text-xs text-purple-300 underline">Shuffle</button>
+      </div>
+      <div id="mGrid" class="glass rounded-3xl p-4 sm:p-6 grid grid-cols-3 sm:grid-cols-4 gap-3"></div>
+    </section>
+
+    <section id="sortView" class="hidden max-w-3xl mx-auto space-y-4 pop">
+      <div class="flex justify-between items-center font-extrabold text-sm">
+        <button type="button" class="back-hub text-slate-300 hover:text-white">&larr; Games</button>
+        <div class="flex gap-2"><span class="px-2.5 py-1 rounded-lg bg-slate-800">Score: <span id="sScore">0</span></span><span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-200"><span id="sTimer">60</span>s</span></div>
+      </div>
+      <div class="glass rounded-3xl p-6 sm:p-8 text-center space-y-6">
+        <div id="sToken" class="mx-auto max-w-sm bg-slate-900/90 border-2 border-emerald-400/60 rounded-2xl p-6 pop"><div id="sTerm" class="text-2xl sm:text-3xl font-black text-white"></div><div id="sHint" class="text-xs text-slate-400 mt-1"></div></div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <button type="button" data-bucket="mech" class="sort-btn py-5 rounded-2xl bg-blue-600/20 border-2 border-blue-400/50 font-extrabold text-sm">⚙️ Mechanics (1)</button>
+          <button type="button" data-bucket="em" class="sort-btn py-5 rounded-2xl bg-purple-600/20 border-2 border-purple-400/50 font-extrabold text-sm">⚡ Elec &amp; Mag (2)</button>
+          <button type="button" data-bucket="chem" class="sort-btn py-5 rounded-2xl bg-emerald-600/20 border-2 border-emerald-400/50 font-extrabold text-sm">🧪 Chemistry (3)</button>
+        </div>
+        <div id="sFb" class="hidden rounded-xl p-3 text-sm font-semibold"></div>
+      </div>
+    </section>
+
+    <section id="rocketView" class="hidden max-w-3xl mx-auto space-y-3 pop">
+      <div class="flex justify-between items-center font-extrabold text-sm"><button type="button" class="back-hub text-slate-300 hover:text-white">&larr; Games</button><span class="px-3 py-1 rounded-lg bg-slate-800">Score: <span id="rScore">0</span></span><span id="rLives">❤️❤️❤️</span></div>
+      <div class="glass rounded-3xl p-4 space-y-3">
+        <div class="bg-slate-900 border border-cyan-500/30 rounded-xl px-4 py-2.5 flex justify-between items-center"><span class="text-xs font-bold text-cyan-300 uppercase">Catch Right Answer:</span><span id="rPrompt" class="text-base sm:text-xl font-black text-white"></span></div>
+        <canvas id="rocketCanvas" height="340"></canvas>
+        <div class="grid grid-cols-2 gap-3"><button id="rLeft" type="button" class="py-2.5 rounded-xl bg-slate-800 font-bold">&larr; Left</button><button id="rRight" type="button" class="py-2.5 rounded-xl bg-slate-800 font-bold">Right &rarr;</button></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="relative z-10 text-center text-[11px] text-slate-500 py-4 px-4 border-t border-slate-800/70">
+    Canvas 2D &bull; SVG &bull; 3D CSS &bull; Web Audio &bull; Web Speech API &bull; GitHub Pages Ready
+  </footer>
+
+  <!-- GitHub Modal -->
+  <div id="linkModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-lg w-full p-6 space-y-4">
+      <div class="flex justify-between items-start"><div><h3 class="font-extrabold text-lg text-white">Host on GitHub &amp; Open in New Tab</h3><p class="text-xs text-slate-400">Upload as <code>index.html</code>, enable Settings &rarr; Pages &rarr; main.</p></div><button id="closeLink" type="button" class="text-slate-400 hover:text-white font-bold text-lg">&times;</button></div>
+      <div><div class="flex justify-between text-xs font-bold mb-1"><span>HTML Link</span><button id="copyHtml" type="button" class="text-cyan-300">Copy</button></div><pre id="htmlSnip" class="bg-slate-950 border border-slate-700 text-emerald-300 text-xs p-3 rounded-xl overflow-x-auto">&lt;a href="https://e-cat007.github.io/2025ECAT/" target="_blank" rel="noopener noreferrer"&gt;Play ECAT Subha Games ↗&lt;/a&gt;</pre></div>
+      <div><div class="flex justify-between text-xs font-bold mb-1"><span>Markdown / ChatGPT Link</span><button id="copyMd" type="button" class="text-cyan-300">Copy</button></div><pre id="mdSnip" class="bg-slate-950 border border-slate-700 text-cyan-300 text-xs p-3 rounded-xl overflow-x-auto">[Play ECAT Subha Games](https://e-cat007.github.io/2025ECAT/)</pre></div>
+      <button id="doneLink" type="button" class="w-full py-2.5 rounded-xl bg-indigo-600 font-bold text-sm">Done</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden-toast bg-emerald-400 text-slate-950 text-xs font-extrabold px-4 py-2 rounded-full shadow-lg">Copied!</div>
+
+  <script src="assets/ecat-subha-activities.js" defer></script>
+<p style="text-align:center;padding:16px">© 2026–2027 ECAT Subha Games. All rights reserved.</p>
+</body>
+</html>

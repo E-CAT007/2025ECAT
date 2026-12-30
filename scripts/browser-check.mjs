@@ -9,6 +9,7 @@ const pages = [
   "boards-and-classes.html",
   "coaching-danrpur-hooghly.html",
   "learning-games.html",
+  "games.html",
   "privacy-policy.html"
 ];
 const failures = [];
@@ -152,6 +153,34 @@ try {
       }
       await page.close();
     }
+  }
+
+
+  // Smoke-test the three newly published standalone game experiences.
+  for (const path of ["ecat-subha-games.html","ecat-subha-activities.html","ecat-prep-arcade.html"]) {
+    const gamePage = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+    const errors = [];
+    const missingAssets = [];
+    gamePage.on("pageerror", error => errors.push(error.message));
+    gamePage.on("response", response => {
+      if (response.url().startsWith(base) && response.status() >= 400) missingAssets.push(response.status() + " " + response.url());
+    });
+    const response = await gamePage.goto(new URL(path, base).href, { waitUntil: "domcontentloaded" });
+    record(Boolean(response && response.status() === 200), path + ": HTTP 200");
+    await gamePage.waitForTimeout(900);
+    const homeLink = gamePage.locator('a[aria-label="Return to ECAT homepage"]').first();
+    const hubLink = gamePage.locator('a[href="games.html"]').first();
+    record(await homeLink.count() > 0 && await homeLink.isVisible().catch(() => false), path + ": visible return-to-home route");
+    record(await hubLink.count() > 0 && await hubLink.isVisible().catch(() => false), path + ": visible All Games route");
+    record((await gamePage.title()).length > 10, path + ": descriptive page title");
+    record(await gamePage.locator("button:visible").count() > 0, path + ": interactive game controls render");
+    const overflow = await gamePage.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+    record(!overflow, path + ": no horizontal overflow at 390px");
+    record(errors.length === 0, path + ": no uncaught JavaScript errors" + (errors.length ? " (" + errors.join("; ") + ")" : ""));
+    record(missingAssets.length === 0, path + ": no missing same-origin assets" + (missingAssets.length ? " (" + missingAssets.join("; ") + ")" : ""));
+    if (path === "ecat-subha-games.html") record(await gamePage.locator("#v button").count() > 0, path + ": class-wise game selector is populated");
+    await gamePage.screenshot({ path: artifacts + "/" + path.replace(".html","") + "-mobile.png", animations: "disabled" });
+    await gamePage.close();
   }
 
   const reducedMotion = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });

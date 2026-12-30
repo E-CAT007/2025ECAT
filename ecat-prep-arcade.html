@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://cdn.tailwindcss.com 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self'; worker-src 'self' blob:; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="description" content="Play four quick ECAT revision games for Physics, Mathematics, Chemistry, Computer Science and English: formula blitz, mental maths, subject pair match and vocabulary practice.">
+<link rel="canonical" href="https://e-cat007.github.io/2025ECAT/ecat-prep-arcade.html">
+<link rel="icon" href="assets/ecat-icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/game-hub.css">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ECAT Prep Arcade | Physics, Mathematics, Chemistry &amp; English Games">
+<meta property="og:description" content="Play four quick ECAT revision games for Physics, Mathematics, Chemistry, Computer Science and English: formula blitz, mental maths, subject pair match and vocabulary practice.">
+<meta property="og:url" content="https://e-cat007.github.io/2025ECAT/ecat-prep-arcade.html">
+<meta property="og:image" content="https://e-cat007.github.io/2025ECAT/assets/ecat-advertisement.webp">
+<meta property="og:image:alt" content="ECAT Coaching Centre learning and admissions advertisement">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ECAT Prep Arcade | Physics, Mathematics, Chemistry &amp; English Games">
+<meta name="twitter:description" content="Play four quick ECAT revision games for Physics, Mathematics, Chemistry, Computer Science and English: formula blitz, mental maths, subject pair match and vocabulary practice.">
+<meta name="twitter:image" content="https://e-cat007.github.io/2025ECAT/assets/ecat-advertisement.webp>
+  <title>ECAT Prep Arcade | Physics, Mathematics, Chemistry &amp; English Games</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/ecat-prep-arcade.css">
+</head>
+<body class="min-h-screen flex flex-col">
+<nav class="ecat-game-return" aria-label="ECAT game navigation"><a href="index.html" aria-label="Return to ECAT homepage">← ECAT Home</a><span class="ecat-game-return-note">Keep learning. Explore another challenge.</span><a href="games.html">All Games ↗</a></nav>
+
+  <!-- Top Navigation -->
+  <header class="sticky top-[44px] z-30 bg-white/90 backdrop-blur border-b border-slate-200">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <button id="homeBtn" type="button" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-extrabold text-sm shadow-sm group-hover:bg-indigo-700 transition">EC</span>
+        <div>
+          <div class="font-bold text-slate-900 leading-tight text-sm sm:text-base">ECAT Prep Arcade</div>
+          <div class="text-[11px] text-slate-500 hidden sm:block">Quick, easy games for Physics, Math, Chem/CS &amp; English</div>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <div class="hidden sm:flex items-center gap-1.5 bg-amber-50 border border-amber-200 text-amber-800 px-3 py-1.5 rounded-full text-xs font-semibold">
+          <span>XP</span>
+          <span id="xpCounter">0</span>
+        </div>
+        <button id="soundToggleBtn" type="button" aria-label="Toggle sound" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5 transition">
+          <span id="soundIcon">🔊</span>
+          <span class="hidden sm:inline" id="soundLabel">Sound</span>
+        </button>
+        <button id="embedBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition flex items-center gap-1.5">
+          <span>↗</span>
+          <span>GitHub / Link</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+
+    <!-- HUB VIEW -->
+    <section id="hubView" class="space-y-6 animate-pop">
+      <div class="bg-gradient-to-br from-indigo-600 via-indigo-600 to-violet-700 rounded-2xl p-6 sm:p-8 text-white shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-2 max-w-xl">
+            <span class="inline-block text-[11px] uppercase tracking-wider font-bold bg-white/15 px-2.5 py-1 rounded-full">Single-file &bull; GitHub Pages ready</span>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Warm up for ECAT in 60 seconds</h1>
+            <p class="text-indigo-100 text-sm sm:text-base leading-relaxed">Pick an easy game below to practice formulas, mental math, chemistry or CS pairs, and English vocabulary with instant feedback.</p>
+          </div>
+          <div class="bg-white/10 border border-white/20 rounded-xl p-3.5 text-sm min-w-[180px] space-y-2">
+            <div class="flex justify-between text-indigo-100 text-xs font-medium">
+              <span>Scoring Mode</span>
+              <span id="modeBadge" class="font-bold text-white">+1 / 0</span>
+            </div>
+            <div class="grid grid-cols-2 gap-1 bg-indigo-950/30 p-1 rounded-lg">
+              <button id="modePracticeBtn" type="button" class="text-xs font-semibold py-1 rounded-md bg-white text-indigo-700 shadow-sm transition">Practice</button>
+              <button id="modeEcatBtn" type="button" class="text-xs font-semibold py-1 rounded-md text-indigo-100 hover:text-white transition">ECAT +4/-1</button>
+            </div>
+            <div class="flex justify-between text-xs text-indigo-100 pt-1 border-t border-white/15">
+              <span>Best Total Score</span>
+              <span id="bestTotalBadge" class="font-bold text-white">0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Difficulty / Pace Selector -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 class="text-lg font-bold text-slate-900">Choose a game</h2>
+        <div class="flex items-center gap-1.5 bg-white border border-slate-200 p-1 rounded-xl">
+          <button type="button" data-pace="easy" class="pace-btn px-3 py-1 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition">Easy (90s)</button>
+          <button type="button" data-pace="normal" class="pace-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">Standard (60s)</button>
+          <button type="button" data-pace="rush" class="pace-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">Rush (35s)</button>
+        </div>
+      </div>
+
+      <!-- Game Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <!-- Physics -->
+        <button type="button" data-start-game="physics" class="game-card text-left bg-white border border-slate-200 hover:border-indigo-400 hover:shadow-md rounded-2xl p-5 transition group flex flex-col justify-between gap-4">
+          <div class="flex items-start justify-between gap-3">
+            <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-2xl">⚡</div>
+            <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Best: <span id="best-physics">0</span></span>
+          </div>
+          <div>
+            <h3 class="font-bold text-slate-900 text-lg group-hover:text-indigo-700 transition">Physics Formula Blitz</h3>
+            <p class="text-sm text-slate-600 mt-1">Match core ECAT formulas, SI units, and quick concepts in kinematics, electricity, waves, and modern physics.</p>
+          </div>
+          <div class="flex items-center justify-between text-xs font-semibold text-indigo-600">
+            <span>Play Quiz &bull; Keys 1–4</span>
+            <span>Start &rarr;</span>
+          </div>
+        </button>
+
+        <!-- Math -->
+        <button type="button" data-start-game="math" class="game-card text-left bg-white border border-slate-200 hover:border-emerald-400 hover:shadow-md rounded-2xl p-5 transition group flex flex-col justify-between gap-4">
+          <div class="flex items-start justify-between gap-3">
+            <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-2xl">📐</div>
+            <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Best: <span id="best-math">0</span></span>
+          </div>
+          <div>
+            <h3 class="font-bold text-slate-900 text-lg group-hover:text-emerald-700 transition">Mental Math Sprint</h3>
+            <p class="text-sm text-slate-600 mt-1">No-calculator warm-up covering trig values, logs, quick derivatives, powers, and fast algebra tricks.</p>
+          </div>
+          <div class="flex items-center justify-between text-xs font-semibold text-emerald-600">
+            <span>Play Sprint &bull; Keys 1–4</span>
+            <span>Start &rarr;</span>
+          </div>
+        </button>
+
+        <!-- Chem / CS Pair Match -->
+        <button type="button" data-start-game="match" class="game-card text-left bg-white border border-slate-200 hover:border-purple-400 hover:shadow-md rounded-2xl p-5 transition group flex flex-col justify-between gap-4">
+          <div class="flex items-start justify-between gap-3">
+            <div class="w-11 h-11 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-2xl">🧪</div>
+            <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Best: <span id="best-match">0</span></span>
+          </div>
+          <div>
+            <h3 class="font-bold text-slate-900 text-lg group-hover:text-purple-700 transition">Chem &amp; CS Pair Match</h3>
+            <p class="text-sm text-slate-600 mt-1">Flip and pair 6 matches! Switch between Chemistry symbols/functional groups and CS logic gates/binary.</p>
+          </div>
+          <div class="flex items-center justify-between text-xs font-semibold text-purple-600">
+            <span>Memory Flip &bull; Tap Cards</span>
+            <span>Start &rarr;</span>
+          </div>
+        </button>
+
+        <!-- English -->
+        <button type="button" data-start-game="english" class="game-card text-left bg-white border border-slate-200 hover:border-amber-400 hover:shadow-md rounded-2xl p-5 transition group flex flex-col justify-between gap-4">
+          <div class="flex items-start justify-between gap-3">
+            <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-2xl">📖</div>
+            <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Best: <span id="best-english">0</span></span>
+          </div>
+          <div>
+            <h3 class="font-bold text-slate-900 text-lg group-hover:text-amber-700 transition">English Vocab Dash</h3>
+            <p class="text-sm text-slate-600 mt-1">Quick synonyms, antonyms, and analogies styled for the ECAT English section so you lock in easy marks.</p>
+          </div>
+          <div class="flex items-center justify-between text-xs font-semibold text-amber-600">
+            <span>Play Dash &bull; Keys 1–4</span>
+            <span>Start &rarr;</span>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- QUIZ GAME VIEW (Physics, Math, English) -->
+    <section id="quizView" class="hidden max-w-2xl mx-auto space-y-5 animate-pop">
+      <div class="flex items-center justify-between gap-3">
+        <button type="button" id="quizBackBtn" class="text-sm font-semibold text-slate-600 hover:text-slate-900 flex items-center gap-1">&larr; All Games</button>
+        <div class="flex items-center gap-2 text-xs sm:text-sm font-bold">
+          <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">Score: <span id="quizScore">0</span></span>
+          <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700">Streak: <span id="quizStreak">0</span>🔥</span>
+          <span id="quizTimerBadge" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700">60s</span>
+        </div>
+      </div>
+
+      <!-- Progress bar -->
+      <div class="h-2 bg-slate-200 rounded-full overflow-hidden">
+        <div id="quizTimerBar" class="h-full bg-indigo-600 transition-all duration-300" style="width: 100%"></div>
+      </div>
+
+      <div id="quizCard" class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-7 shadow-sm space-y-5">
+        <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+          <span id="quizSubjectTag" class="uppercase tracking-wider text-indigo-600">Physics</span>
+          <span id="quizProgressLabel">Question 1</span>
+        </div>
+        <h2 id="quizPrompt" class="text-lg sm:text-xl font-bold text-slate-900 leading-snug">Loading...</h2>
+
+        <div id="quizOptions" class="grid grid-cols-1 gap-2.5"></div>
+
+        <div id="quizFeedback" class="hidden rounded-xl p-3.5 text-sm font-medium"></div>
+
+        <div class="flex items-center justify-between pt-1">
+          <span class="text-xs text-slate-400">Tip: Press keys 1–4 to answer faster</span>
+          <button type="button" id="quizSkipBtn" class="text-xs font-semibold text-slate-500 hover:text-slate-800 underline">Skip question</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MEMORY MATCH VIEW (Chem & CS) -->
+    <section id="matchView" class="hidden max-w-3xl mx-auto space-y-5 animate-pop">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button type="button" id="matchBackBtn" class="text-sm font-semibold text-slate-600 hover:text-slate-900 flex items-center gap-1">&larr; All Games</button>
+        <div class="flex items-center gap-1.5 bg-white border border-slate-200 p-1 rounded-xl">
+          <button type="button" id="deckChemBtn" class="px-3 py-1 rounded-lg text-xs font-semibold bg-purple-600 text-white transition">Chemistry</button>
+          <button type="button" id="deckCsBtn" class="px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">Computer Sci</button>
+        </div>
+        <div class="flex items-center gap-2 text-xs sm:text-sm font-bold">
+          <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">Moves: <span id="matchMoves">0</span></span>
+          <span class="px-2.5 py-1 rounded-lg bg-purple-50 text-purple-700">Pairs: <span id="matchPairs">0</span>/6</span>
+          <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700"><span id="matchTime">0</span>s</span>
+        </div>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+          <p class="text-xs sm:text-sm text-slate-600">Flip two cards to match each term with its pair.</p>
+          <button type="button" id="matchRestartBtn" class="text-xs font-semibold text-purple-600 hover:text-purple-800">Shuffle &amp; Reset</button>
+        </div>
+        <div id="matchGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- RESULT VIEW -->
+    <section id="resultView" class="hidden max-w-lg mx-auto animate-pop">
+      <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 text-center shadow-sm space-y-5">
+        <div id="resultEmoji" class="text-5xl">🎉</div>
+        <div>
+          <h2 id="resultTitle" class="text-2xl font-extrabold text-slate-900">Round Complete!</h2>
+          <p id="resultSubtitle" class="text-sm text-slate-600 mt-1">Great warm-up session.</p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div class="bg-slate-50 rounded-xl p-3">
+            <div class="text-[11px] font-semibold text-slate-500 uppercase">Score</div>
+            <div id="resScore" class="text-2xl font-extrabold text-indigo-600 mt-0.5">0</div>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-3">
+            <div class="text-[11px] font-semibold text-slate-500 uppercase" id="resStat2Label">Accuracy</div>
+            <div id="resStat2" class="text-2xl font-extrabold text-emerald-600 mt-0.5">0%</div>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-3">
+            <div class="text-[11px] font-semibold text-slate-500 uppercase">XP Earned</div>
+            <div id="resXp" class="text-2xl font-extrabold text-amber-600 mt-0.5">+0</div>
+          </div>
+        </div>
+
+        <div id="resNewBest" class="hidden text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-full py-1.5 px-4 inline-block">New Personal Best!</div>
+
+        <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
+          <button type="button" id="playAgainBtn" class="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition">Play Again</button>
+          <button type="button" id="resultHomeBtn" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm transition">Back to Hub</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 bg-white mt-6">
+    <div class="max-w-5xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>ECAT Prep Arcade &bull; Self-contained single HTML file</span>
+      <span>Works in a new tab on GitHub Pages, your website, or ChatGPT links</span>
+    </div>
+  </footer>
+
+  <!-- Embed / GitHub Modal -->
+  <div id="embedModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4 animate-pop">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Host on GitHub &amp; Open in a New Tab</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Use these snippets to link this game from your website or ChatGPT.</p>
+        </div>
+        <button type="button" id="closeModalBtn" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">&times;</button>
+      </div>
+
+      <div class="space-y-3 text-sm text-slate-700">
+        <div>
+          <div class="font-semibold text-slate-900 mb-1">1. Host free on GitHub Pages</div>
+          <p class="text-xs text-slate-600 leading-relaxed">Upload this single file to a GitHub repo as <code class="bg-slate-100 px-1 rounded">index.html</code>, then go to <strong>Settings &rarr; Pages &rarr; Deploy from main branch</strong>. Your live link will be <code class="bg-slate-100 px-1 rounded">https://e-cat007.github.io/2025ECAT/</code>.</p>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-semibold text-slate-900 text-xs">2. HTML Link (opens in another tab)</span>
+            <button type="button" id="copyHtmlBtn" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">Copy</button>
+          </div>
+          <pre id="htmlSnippet" class="bg-slate-900 text-slate-100 text-xs p-3 rounded-xl overflow-x-auto">&lt;a href="https://e-cat007.github.io/2025ECAT/" target="_blank" rel="noopener noreferrer"&gt;Play ECAT Prep Games ↗&lt;/a&gt;</pre>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-semibold text-slate-900 text-xs">3. Markdown / ChatGPT link</span>
+            <button type="button" id="copyMdBtn" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">Copy</button>
+          </div>
+          <pre id="mdSnippet" class="bg-slate-900 text-slate-100 text-xs p-3 rounded-xl overflow-x-auto">[Play ECAT Prep Arcade](https://e-cat007.github.io/2025ECAT/)</pre>
+        </div>
+      </div>
+
+      <button type="button" id="modalDoneBtn" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition">Done</button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden-toast bg-slate-900 text-white text-xs font-semibold px-4 py-2 rounded-full shadow-lg">Copied!</div>
+
+  <script src="assets/ecat-prep-arcade.js" defer></script>
+<p style="text-align:center;padding:16px">© 2026–2027 ECAT Subha Games. All rights reserved.</p>
+</body>
+</html>
