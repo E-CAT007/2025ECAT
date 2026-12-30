@@ -112,7 +112,7 @@
   if(gamePage){musicButton=document.createElement("button");musicButton.id="ecatMusicToggle";musicButton.type="button";musicButton.className="ecat-music-toggle";musicButton.textContent="♫ Arcade music";dock.append(musicButton);}
   const state=document.createElement("span");state.className="ecat-sound-state";state.setAttribute("aria-live","polite");dock.append(state);
   document.body.append(dock);
-  if(document.getElementById("bar"))document.body.classList.add("ecat-home-sound");
+  if(document.querySelector(".bar"))document.body.classList.add("ecat-home-sound");
   button.addEventListener("click",()=>setEnabled(!enabled,!enabled));
   slider.addEventListener("input",()=>{volume=Number(slider.value);storage.write("ecat-sound-volume",String(volume));setMaster();});
   themeButton.addEventListener("click",()=>{if(themeOn)stopTheme();else startTheme();});

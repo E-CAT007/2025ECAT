@@ -116,6 +116,12 @@ async function openPage(path, viewport, name) {
   }));
   record(!themeMuted.enabled && !themeMuted.themeOn && themeMuted.pressed === "false",
     name + ": master mute stops the calm theme");
+  if (path === "index.html" && viewport.width <= 760) {
+    const dockRect = await page.locator("#ecatSoundDock").evaluate(el => el.getBoundingClientRect().toJSON());
+    const quickBarRect = await page.locator(".bar").evaluate(el => el.getBoundingClientRect().toJSON());
+    record(quickBarRect.height === 0 || dockRect.bottom <= quickBarRect.top - 4,
+      name + ": sound dock stays above the fixed mobile quick-contact bar");
+  }
   const hasArcadeMusic = await page.locator("#ecatMusicToggle").count() > 0;
   record(hasArcadeMusic === ["learning-games.html", "games.html"].includes(path),
     name + ": separate arcade soundtrack is limited to game-hub pages");
