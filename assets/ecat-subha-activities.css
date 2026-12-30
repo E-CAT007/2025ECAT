@@ -52,3 +52,32 @@
     .toast.hidden-toast { opacity:0; transform:translate(-50%,10px); pointer-events:none; }
 
 html{width:100%;max-width:100%;overflow-x:clip}body{width:100%;max-width:100%;overflow-x:clip}img,canvas,svg,video{max-width:100%}
+
+
+/* Keep the welcome heading readable immediately; the letter entrance must not hide text. */
+#welcomeView #kineticTitle{
+  display:block;
+  min-height:2.25em;
+  color:#f8fafc!important;
+  opacity:1!important;
+  visibility:visible!important;
+}
+#welcomeView #kineticTitle .k-letter{
+  display:inline-block;
+  opacity:1!important;
+  visibility:visible!important;
+  transform:none!important;
+  filter:none!important;
+  animation:none!important;
+}
+#welcomeView #kineticTitle .k-letter.text-white{
+  color:#f8fafc!important;
+  -webkit-text-fill-color:#f8fafc!important;
+}
+#welcomeView #kineticTitle .k-letter.grad-text{
+  background:linear-gradient(120deg,#fff 10%,#22d3ee 48%,#f9a8d4 90%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent!important;
+  -webkit-text-fill-color:transparent!important;
+}
