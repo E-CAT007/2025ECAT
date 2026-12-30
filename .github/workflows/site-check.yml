@@ -62,6 +62,7 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check assets/ecat-core.js
+          node --check assets/ecat-sound.js
           node --check assets/ecat-premium.js
           node --check assets/mitra-ai.js
           node --check assets/programme-slideshow.js

@@ -88,6 +88,7 @@
     let actx = null;
     function beep(freq, dur=0.11, type='triangle', vol=0.07) {
       if(!st.sound) return;
+      if(window.ECATSound){window.ECATSound.play(freq>=500?'correct':'wrong');return;}
       try { if(!actx) actx = new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==='suspended') actx.resume().catch(()=>{}); const o=actx.createOscillator(), g=actx.createGain(); o.type=type; o.frequency.value=freq; g.gain.setValueAtTime(vol,actx.currentTime); g.gain.exponentialRampToValueAtTime(0.0001,actx.currentTime+dur); o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime+dur+0.02); } catch(e){}
     }
     const confettiPop = (n=55) => { if(typeof confetti==='function') confetti({particleCount:n, spread:72, origin:{y:.65}}); };

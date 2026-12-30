@@ -132,7 +132,9 @@
     if (answered) return;
     answered = true;
     selectedAnswer = choiceIndex;
-    if (choiceIndex === questionBank[activeTopic][questionIndex].answer) score += 1;
+    const isCorrect = choiceIndex === questionBank[activeTopic][questionIndex].answer;
+    if (isCorrect) score += 1;
+    if (window.ECATSound) window.ECATSound.play(isCorrect ? "correct" : "wrong");
     paintAnsweredState();
   }
 
@@ -245,6 +247,7 @@
   }
 
   function finishRound() {
+    if (window.ECATSound) window.ECATSound.play("victory");
     saveCompletedAttempt();
     const total = questionBank[activeTopic].length;
     const t = copy();
@@ -269,6 +272,7 @@
 
   function startGame(topic) {
     if (!questionBank[topic]) return;
+    if (window.ECATSound) window.ECATSound.play("start");
     activeTopic = topic;
     questionIndex = 0;
     score = 0;

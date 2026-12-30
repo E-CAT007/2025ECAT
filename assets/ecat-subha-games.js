@@ -186,7 +186,7 @@ function pic(n,c="mini"){const i=el("img","");i.src=IMG[n];i.alt="ECAT Subha Gam
 const go=f=>document.startViewTransition?document.startViewTransition(f):f();let band="All",g,score,miss,left,timers=[];
 const el=(t,txt,p=v,fn)=>{const e=document.createElement(t);e.textContent=txt;if(fn)e.onclick=fn;p.append(e);return e};
 const get=()=>{try{return JSON.parse(localStorage.ecatHub)||{}}catch(e){return{}}};
-let ac;function beep(f){try{ac=ac||new AudioContext;const o=ac.createOscillator(),n=ac.createGain(),t=ac.currentTime;o.frequency.value=f;n.gain.setValueAtTime(.1,t);n.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(n).connect(ac.destination);o.start();o.stop(t+.2)}catch(e){}}
+let ac;function beep(f){if(window.ECATSound){window.ECATSound.play(f>=500?'correct':'wrong');return;}try{ac=ac||new AudioContext;const o=ac.createOscillator(),n=ac.createGain(),t=ac.currentTime;o.frequency.value=f;n.gain.setValueAtTime(.1,t);n.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(n).connect(ac.destination);o.start();o.stop(t+.2)}catch(e){}}
 function party(){if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;for(let i=0;i<24;i++){const s=el("i",["⭐","✨","🎉"][i%3],document.body);s.className="fly";s.style.setProperty("--x",R(-200,200)+"px");s.style.setProperty("--y",R(-300,300)+"px");setTimeout(()=>s.remove(),900)}}
 function mark(b,ok){b.classList.add(ok?"ok":"no");beep(ok?700:180);if(!ok){miss++;setTimeout(()=>b.classList.remove("no"),500)}}
 const later=(f,ms=600)=>timers.push(setTimeout(f,ms));

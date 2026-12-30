@@ -71,31 +71,9 @@
   if(viewButton){viewButton.addEventListener('click',()=>{forcedView=root.dataset.view==='mobile'?'desktop':'mobile';history.replaceState(null,'','#'+forcedView);updateView();});}
   addEventListener('hashchange',updateView); addEventListener('resize',updateView); updateView();
 
-  // Sound logo: user initiated only, no autoplay.
-  const soundButton=byId('snd'); let audioContext=null, soundTimer=null, soundOn=false, toneIndex=0;
-  function playTone(frequency,length=.55,volume=.035){
-    if(!audioContext)return;
-    const oscillator=audioContext.createOscillator(),gain=audioContext.createGain(),now=audioContext.currentTime;
-    oscillator.type='sine'; oscillator.frequency.value=frequency;
-    gain.gain.setValueAtTime(volume,now); gain.gain.exponentialRampToValueAtTime(.001,now+length);
-    oscillator.connect(gain).connect(audioContext.destination); oscillator.start(now); oscillator.stop(now+length);
-  }
-  if(soundButton){soundButton.addEventListener('click',async()=>{
-    soundOn=!soundOn; soundButton.setAttribute('aria-pressed',String(soundOn));
-    soundButton.textContent=soundOn?'🔊 Sound off':'🔈 Sound on'; clearInterval(soundTimer);
-    if(!soundOn)return;
-    try{
-      const AudioCtx=window.AudioContext||window.webkitAudioContext;
-      if(!AudioCtx){soundButton.textContent='Sound unavailable';soundOn=false;return;}
-      audioContext=audioContext||new AudioCtx(); await audioContext.resume();
-      const melody=[523,659,784,880,784,659,587,659,523,784,1047,880];
-      soundTimer=setInterval(()=>playTone(melody[toneIndex++%melody.length]),650);
-      playTone(659,.35,.05); playTone(784,.35,.05);
-    }catch(error){soundButton.textContent='Sound unavailable';soundOn=false;soundButton.setAttribute('aria-pressed','false');}
-  });}
-  document.addEventListener('visibilitychange',()=>{if(audioContext){if(document.hidden)audioContext.suspend();else if(soundOn)audioContext.resume();}});
+  // Shared site-wide audio controls are implemented in assets/ecat-sound.js.
 
-  // The nine-slide Explore ECAT showcase auto-advances unless paused, hidden, focused or reduced-motion is enabled.
+    // The nine-slide Explore ECAT showcase auto-advances unless paused, hidden, focused or reduced-motion is enabled.
   const carousel=byId('ecatCarousel');
   if(carousel){
     document.querySelectorAll('[data-source]').forEach(img=>{

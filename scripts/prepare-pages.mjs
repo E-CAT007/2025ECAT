@@ -51,6 +51,21 @@ for (const file of requiredFiles) {
 for (const directory of publicDirectories) {
   fs.cpSync(directory, path.join(output, directory), { recursive: true });
 }
+
+// Add the same optional sound controls to every HTML page in the public allowlist.
+const soundStyleTag = '<link rel="stylesheet" href="assets/ecat-sound.css?v=20261231">';
+const soundScriptTag = '<script src="assets/ecat-sound.js?v=20261231" defer></script>';
+const publicHtmlPages = requiredFiles.filter(file => file.endsWith('.html') && file !== 'google560e3f82636d23c8.html');
+for (const file of publicHtmlPages) {
+  const stagedFile = path.join(output, file);
+  let html = fs.readFileSync(stagedFile, 'utf8');
+  if (!html.includes(soundStyleTag)) {
+    if (!html.includes('</head>') || !html.includes('</body>')) throw new Error('Cannot install ECAT sound controls in ' + file);
+    html = html.replace('</head>', '  ' + soundStyleTag + '\\n</head>');
+    html = html.replace('</body>', '  ' + soundScriptTag + '\\n</body>');
+    fs.writeFileSync(stagedFile, html, 'utf8');
+  }
+}
 fs.mkdirSync(path.join(output, ".well-known"), { recursive: true });
 fs.copyFileSync(".well-known/security.txt", path.join(output, ".well-known/security.txt"));
 
