@@ -171,9 +171,9 @@
       osc.start(t);
       osc.stop(t + dur + 0.02);
     }
-    function sfxCorrect() { playTone(523.25, 0.1, 'triangle', 0.09); playTone(659.25, 0.14, 'triangle', 0.09, 0.07); }
-    function sfxWrong() { playTone(210, 0.18, 'sawtooth', 0.05); }
-    function sfxWin() { playTone(523, 0.12, 'triangle', 0.09); playTone(659, 0.12, 'triangle', 0.09, 0.09); playTone(784, 0.22, 'triangle', 0.1, 0.18); }
+    function sfxCorrect() { if(window.ECATSound){window.ECATSound.play('correct');return;} playTone(523.25, 0.1, 'triangle', 0.09); playTone(659.25, 0.14, 'triangle', 0.09, 0.07); }
+    function sfxWrong() { if(window.ECATSound){window.ECATSound.play('wrong');return;} playTone(210, 0.18, 'sawtooth', 0.05); }
+    function sfxWin() { if(window.ECATSound){window.ECATSound.play('victory');return;} playTone(523, 0.12, 'triangle', 0.09); playTone(659, 0.12, 'triangle', 0.09, 0.09); playTone(784, 0.22, 'triangle', 0.1, 0.18); }
 
     // ---------- Persistent State ----------
     const STORE_KEY = 'ecat_prep_arcade_v1';
@@ -592,9 +592,10 @@
 
     document.getElementById('soundToggleBtn').addEventListener('click', () => {
       soundOn = !soundOn;
+      if(window.ECATSound) window.ECATSound.setEnabled(soundOn);
       document.getElementById('soundIcon').textContent = soundOn ? '🔊' : '🔇';
       document.getElementById('soundLabel').textContent = soundOn ? 'Sound' : 'Muted';
-      if (soundOn) playTone(520, 0.08, 'sine', 0.06);
+      if (soundOn && !window.ECATSound) playTone(520, 0.08, 'sine', 0.06);
     });
 
     document.getElementById('modePracticeBtn').addEventListener('click', () => {

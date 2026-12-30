@@ -108,6 +108,6 @@
     if(document.hidden){if(musicTimer){clearInterval(musicTimer);musicTimer=null;}context.suspend().catch(()=>{});}
     else{if(enabled)context.resume().catch(()=>{});if(musicOn&&!musicTimer)musicTimer=setInterval(musicTick,270);}
   });
-  window.ECATSound={play,get enabled(){return enabled;},get volume(){return volume;},get musicOn(){return musicOn;}};
+  window.ECATSound={play,setEnabled(value){setEnabled(value,false);},get enabled(){return enabled;},get volume(){return volume;},get musicOn(){return musicOn;}};
   updateControls();
 })();
