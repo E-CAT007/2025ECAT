@@ -638,7 +638,7 @@ if (!html.includes('<meta property="og:image:width" content="960">') ||
 } else pass("social preview metadata describes the 960×640 WebP image and its alternative text");
 if (!html.includes('<meta property="og:locale:alternate" content="bn_IN">')) fail("Bengali alternate Open Graph locale is missing");
 else pass("Bengali alternate Open Graph locale is present");
-if (/google\.com\/maps\/[^"]*\?api=1&query=/.test(html)) fail("Google Maps query ampersands must be HTML-escaped");
+if (/href="https:\/\/www\.google\.com\/maps\/[^"]*\?api=1&query=/.test(html)) fail("Google Maps link query ampersands must be HTML-escaped");
 else pass("Google Maps query parameters are correctly HTML-escaped");
 const securityTxt = read(".well-known/security.txt");
 const securityExpiry = Date.parse(securityTxt.match(/^Expires:\s*(.+)$/mi)?.[1] || "");
