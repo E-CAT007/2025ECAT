@@ -36,6 +36,9 @@ for (const directory of publicDirectories) {
     throw new Error("Required public asset directory is missing: " + directory);
   }
 }
+if (!fs.existsSync("assets/ecat-advertisement.jpg") || fs.statSync("assets/ecat-advertisement.jpg").size < 10_000) {
+  throw new Error("The generated 960x640 JPEG social-preview image is missing or invalid.");
+}
 if (!fs.existsSync(".well-known/security.txt")) {
   throw new Error("Missing .well-known/security.txt disclosure file");
 }

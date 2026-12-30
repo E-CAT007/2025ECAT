@@ -25,10 +25,13 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Install Tailwind CSS build tool
-        run: npm install --no-save --package-lock=false tailwindcss@3.4.17
+        run: npm install --no-save --package-lock=false tailwindcss@3.4.17 sharp
 
       - name: Compile local game utility styles
         run: npx tailwindcss -c tailwind.games.config.cjs -i assets/game-tailwind.input.css -o assets/game-tailwind.css --minify
+
+      - name: Generate JPEG-compatible social preview image
+        run: node scripts/build-social-image.mjs
 
       - name: Prepare the public website only
         run: node scripts/prepare-pages.mjs

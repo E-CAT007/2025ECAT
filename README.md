@@ -51,7 +51,7 @@ ECAT is a student-first, not-for-profit educational initiative serving learners 
 
 ## Mitra
 
-Mitra is designed as an academic assistant for the boards and subjects listed above. The public website must never contain model/search API secrets. The AI endpoint is not active until the owner deploys the Worker and configures private Cloudflare secrets. See MITRA_SETUP.md.
+Mitra is designed as an ECAT information assistant for classes, admission, fees policy, batches, centres and official contacts. School-subject explanations and question solutions are handed off to the teaching team. The public website must never contain model/search API secrets. The AI endpoint is not active until the owner deploys the Worker and configures private Cloudflare secrets. See MITRA_SETUP.md.
 
 ## GitHub Pages
 

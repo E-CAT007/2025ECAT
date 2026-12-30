@@ -63,7 +63,8 @@ for (const file of pageFiles) {
   const canonical = page.match(/<link\s+rel="canonical"\s+href="([^"]+)"/i)?.[1];
   const pageCsp = page.match(/http-equiv="Content-Security-Policy"\s+content="([^"]+)"/i)?.[1] || "";
   const pageCspCount = (page.match(/http-equiv="Content-Security-Policy"/gi) || []).length;
-  const ogImage = page.match(/<meta\s+property="og:image"\s+content="([^"]+)"/i)?.[1];
+  const ogImages = [...page.matchAll(/<meta\s+property="og:image"\s+content="([^"]+)"/gi)].map(match => match[1]);
+  const ogImage = ogImages[0];
   if (!title) fail(file + ": page title missing");
   if (!description) fail(file + ": meta description missing");
   if (canonical !== expectedCanonicals[file]) fail(file + ": canonical URL missing or incorrect");
@@ -71,8 +72,11 @@ for (const file of pageFiles) {
     fail(file + ": expected restrictive Content Security Policy meta tag missing");
   }
   if (pageCspCount !== 1) fail(file + ": exactly one Content Security Policy meta tag is required");
-  const expectedOgImage = "https://e-cat007.github.io/2025ECAT/assets/ecat-advertisement.webp";
-  if (ogImage !== expectedOgImage) fail(file + ": Open Graph image missing or incorrect");
+  const expectedOgImage = "https://e-cat007.github.io/2025ECAT/assets/ecat-advertisement.jpg";
+  const expectedFallbackOgImage = "https://e-cat007.github.io/2025ECAT/assets/ecat-advertisement.webp";
+  if (ogImage !== expectedOgImage || ogImages[1] !== expectedFallbackOgImage || ogImages.length !== 2) {
+    fail(file + ": Open Graph JPEG primary image or WebP fallback is missing or incorrectly ordered");
+  }
   const pageIds = [...page.matchAll(/\bid=["']([^"']+)["']/g)].map((m) => m[1]);
   const pageDuplicates = pageIds.filter((id, index) => pageIds.indexOf(id) !== index);
   if (pageDuplicates.length) fail(file + ": duplicate IDs: " + [...new Set(pageDuplicates)].join(", "));
@@ -622,6 +626,9 @@ const advertisementAsset = "assets/ecat-advertisement.webp";
 if (!fs.existsSync(advertisementAsset) || fs.statSync(advertisementAsset).size < 1000) {
   fail("shared ECAT advertisement image asset is missing or unexpectedly small");
 } else pass("shared ECAT advertisement image asset exists for browser caching");
+if (!fs.existsSync("assets/ecat-advertisement.jpg") || fs.statSync("assets/ecat-advertisement.jpg").size < 10_000) {
+  fail("generated JPEG social preview image is missing; run scripts/build-social-image.mjs");
+} else pass("generated JPEG social preview fallback exists and is large enough to serve");
 if (/data:image\/webp;base64,/i.test(performanceHomepage)) {
   fail("homepage must not duplicate the large advertisement as embedded base64 data");
 } else pass("homepage uses a cacheable image file instead of repeated embedded base64");
@@ -632,10 +639,11 @@ if ((performanceHomepage.match(/assets\/ecat-advertisement\.webp/g) || []).lengt
 } else pass("homepage references the shared advertisement asset for slide and social previews");
 if (!html.includes('<meta property="og:image:width" content="960">') ||
     !html.includes('<meta property="og:image:height" content="640">') ||
+    !html.includes('<meta property="og:image:type" content="image/jpeg">') ||
     !html.includes('<meta property="og:image:type" content="image/webp">') ||
     !html.includes('<meta name="twitter:image:alt"')) {
-  fail("social preview image dimensions, type or Twitter alternative text are missing");
-} else pass("social preview metadata describes the 960×640 WebP image and its alternative text");
+  fail("social preview image dimensions, JPEG/WebP types or Twitter alternative text are missing");
+} else pass("social preview metadata provides 960×640 JPEG primary and WebP fallback images with alt text");
 if (!html.includes('<meta property="og:locale:alternate" content="bn_IN">')) fail("Bengali alternate Open Graph locale is missing");
 else pass("Bengali alternate Open Graph locale is present");
 if (/href="https:\/\/www\.google\.com\/maps\/[^"]*\?api=1&query=/.test(html)) fail("Google Maps link query ampersands must be HTML-escaped");
@@ -688,7 +696,7 @@ const breadcrumbPages = {
 for (const [file, expected] of Object.entries(breadcrumbPages)) {
   const page = read(file);
   if (!page.includes('<meta name="twitter:card" content="summary_large_image">') ||
-      !page.includes('<meta name="twitter:image" content="https://e-cat007.github.io/2025ECAT/assets/ecat-advertisement.webp">')) {
+      !page.includes('<meta name="twitter:image" content="https://e-cat007.github.io/2025ECAT/assets/ecat-advertisement.jpg">')) {
     fail(file + " is missing a large-image social sharing preview");
   } else pass(file + " has social sharing preview metadata");
   const schemaText = page.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/i)?.[1];

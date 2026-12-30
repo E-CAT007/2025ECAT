@@ -22,10 +22,13 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Install game CSS and browser-test dependencies
-        run: npm install --no-save --package-lock=false tailwindcss@3.4.17 playwright
+        run: npm install --no-save --package-lock=false tailwindcss@3.4.17 playwright sharp
 
       - name: Compile local game utility styles
         run: npx tailwindcss -c tailwind.games.config.cjs -i assets/game-tailwind.input.css -o assets/game-tailwind.css --minify
+
+      - name: Generate JPEG-compatible social preview image
+        run: node scripts/build-social-image.mjs
 
       - name: Validate website, SEO and security basics
         run: node scripts/site-check.mjs
@@ -54,7 +57,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Test Mitra Worker request security and history handling
-        run: node --test tests/mitra-worker.test.mjs
+        run: node --test tests/*.test.mjs
 
       - name: Check JavaScript syntax
         run: |
@@ -64,4 +67,6 @@ jobs:
           node --check assets/programme-slideshow.js
           node --check assets/page-motion.js
           node --check scripts/browser-check.mjs
+          node --check scripts/build-social-image.mjs
+          node --check scripts/configure-mitra-frontend.mjs
           node --check assets/learning-games.js

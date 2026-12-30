@@ -19,3 +19,6 @@ Thumbs.db
 
 # Generated public Pages staging directory
 _site/
+
+# Generated JPEG social-preview variant (created in CI from the WebP source)
+assets/ecat-advertisement.jpg
