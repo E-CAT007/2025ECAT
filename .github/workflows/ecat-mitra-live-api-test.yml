@@ -1,0 +1,46 @@
+name: Temporary ECAT Mitra live API test
+
+on:
+  push:
+    branches:
+      - test/ecat-mitra-live-api-20261231
+
+permissions:
+  contents: read
+
+jobs:
+  live-api-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Test live ECAT Mitra API
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE="https://ecat-mitra-api.ecat007.workers.dev"
+          BODY_FILE="$(mktemp)"
+          trap 'rm -f "$BODY_FILE"' EXIT
+
+          check() {
+            local name="$1"
+            local expected_status="$2"
+            local expected_text="$3"
+            shift 3
+            local status
+            status="$(curl --silent --show-error --max-time 20 --output "$BODY_FILE" --write-out '%{http_code}' "$@")"
+            local body
+            body="$(cat "$BODY_FILE")"
+            if [[ "$status" == "$expected_status" && "$body" == *"$expected_text"* ]]; then
+              printf 'PASS | %s | HTTP %s | %s\n' "$name" "$status" "$body"
+            else
+              printf 'FAIL | %s | HTTP %s (expected %s) | %s\n' "$name" "$status" "$expected_status" "$body"
+              exit 1
+            fi
+          }
+
+          check "health" "200" '"ok":true' "$BASE/health"
+          check "GET chat rejected" "404" 'Not found' "$BASE/chat"
+          check "invalid origin rejected" "403" 'Origin not allowed' -X POST "$BASE/chat" -H 'Origin: https://evil.example' -H 'Content-Type: application/json' --data-raw '{"question":"Hello"}'
+          check "missing Turnstile token rejected" "403" 'Security verification did not complete' -X POST "$BASE/chat" -H 'Origin: https://e-cat007.github.io' -H 'Content-Type: application/json' --data-raw '{"question":"Hello"}'
+          check "invalid JSON rejected" "400" 'Please send a valid question' -X POST "$BASE/chat" -H 'Origin: https://e-cat007.github.io' -H 'Content-Type: application/json' --data-raw 'not-json'
+          check "blank question rejected" "400" 'Please type a question first' -X POST "$BASE/chat" -H 'Origin: https://e-cat007.github.io' -H 'Content-Type: application/json' --data-raw '{"question":"   "}'
