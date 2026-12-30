@@ -42,7 +42,7 @@ jobs:
             fi
           done
           if [ "${#missing[@]}" -gt 0 ]; then
-            printf 'Missing GitHub Actions configuration: %s\n' "\${missing[*]}"
+            printf 'Missing GitHub Actions configuration: %s\n' "${missing[*]}"
             echo "Add the four required repository secrets, then run this workflow again."
             exit 1
           fi
