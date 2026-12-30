@@ -59,6 +59,8 @@ async function openPage(path, viewport, name) {
     }
   }
   if (path === "index.html") {
+    record(await page.locator("#contactEmail").isVisible() && await page.locator("#contactEmail").getAttribute("type") === "email", name + ": admission form exposes the parent/guardian email field");
+    record(await page.locator("#f button[type='submit']").count() === 1 && await page.locator(".cf-turnstile").count() === 1, name + ": one secure submit action and one Turnstile widget are present");
     const arcadeCards = page.locator(".ecat-arcade-card");
     record(await arcadeCards.count() === 4, name + ": all four featured game experiences are present");
     record(await page.locator(".ecat-arcade-quick-grid a").count() === 5, name + ": five quick subject quiz links are present");

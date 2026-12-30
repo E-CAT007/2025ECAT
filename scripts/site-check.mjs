@@ -9,7 +9,7 @@ for (const file of [
   "index.html","about-ecat.html","boards-and-classes.html","coaching-danrpur-hooghly.html","learning-games.html","games.html","ecat-subha-games.html","ecat-subha-activities.html","ecat-prep-arcade.html","privacy-policy.html",
   "google560e3f82636d23c8.html",
   "tailwind.games.config.cjs","assets/game-tailwind.input.css","assets/game-tailwind.css",
-  "assets/ecat-core.js","assets/ecat-security.js","assets/ecat-premium.js","assets/mitra-ai.js","assets/ecat-icon.svg","assets/ecat-logo-original.jpg","assets/mitra-human-teacher.webp",
+  "assets/ecat-core.js","assets/ecat-security.js","assets/contact-form.js","assets/ecat-premium.js","assets/mitra-ai.js","assets/ecat-icon.svg","assets/ecat-logo-original.jpg","assets/mitra-human-teacher.webp",
   "assets/landing-pages.css","assets/programme-slideshow.css","assets/programme-slideshow.js","assets/ecat-vector-foundation.svg","assets/ecat-vector-mentoring.svg","assets/ecat-vector-science.svg","assets/ecat-brand-promo.svg","assets/learning-games.css","assets/learning-games.js","assets/game-hub.css","assets/ecat-subha-games.css","assets/ecat-subha-games.js","assets/ecat-subha-activities.css","assets/ecat-subha-activities.js","assets/ecat-prep-arcade.css","assets/ecat-prep-arcade.js","assets/homepage.css","assets/homepage-overrides.css","assets/method-section.css","assets/page-motion.css","assets/page-motion.js","scripts/browser-check.mjs","assets/privacy-policy.css","assets/ecat-gallery.js","robots.txt","sitemap.xml","SECURITY.md"
 ]) {
   if (fs.existsSync(file)) pass("required file exists: " + file);
@@ -231,7 +231,7 @@ if (mitraEndpoint) {
     else pass("Mitra Worker endpoint is configured with an exact HTTPS CSP origin");
   } catch (_) { fail("Mitra Worker endpoint is not a valid absolute URL"); }
 } else pass("Mitra remote endpoint remains disabled until its exact Worker URL is deployed; the public Turnstile site key is ready");
-if (homepageCsp.includes("https://*.workers.dev") || /style-src[^;]*unsafe-inline/.test(homepageCsp) || !homepageCsp.includes("style-src-elem 'self'") || !homepageCsp.includes("style-src-attr 'none'") || !homepageCsp.includes("img-src 'self' data: https://images.pexels.com") || !homepageCsp.includes("connect-src 'self' https://challenges.cloudflare.com")) {
+if (homepageCsp.includes("https://*.workers.dev") || /style-src[^;]*unsafe-inline/.test(homepageCsp) || !homepageCsp.includes("style-src-elem 'self'") || !homepageCsp.includes("style-src-attr 'none'") || !homepageCsp.includes("img-src 'self' data: https://images.pexels.com") || !homepageCsp.includes("connect-src 'self' https://challenges.cloudflare.com https://turnstile-verify.ecat007.workers.dev")) {
   fail("homepage CSP must deny inline styles and wildcard Worker origins while allowing only the required Pexels image CDN");
 } else pass("homepage CSP denies inline styles and wildcard Worker origins, with a single approved stock-image CDN");
 if ((html.match(/alt="Mitra, ECAT’s information assistant for classes, admission and centre details"/g)||[]).length !== 2) fail("both Mitra images need accurate alternative text describing the information-assistant role");
@@ -245,8 +245,15 @@ if (!/id="n" type="text"[^>]*minlength="2"[^>]*maxlength="80"[^>]*pattern=/.test
 else pass("admission name input has type, pattern and length validation");
 if (!/id="ci" name="chat-question" minlength="2" maxlength="300"/.test(html) || !/id="cf" class="mitra-compose" autocomplete="off"/.test(html)) fail("Mitra question field needs required 2–300 character limits and autocomplete disabled");
 else pass("Mitra question field has a 2–300 character limit and autocomplete disabled");
-if (!/id="f" action="#enquiry" method="post" autocomplete="on"/.test(html) || !/id="c" name="class_course" required/.test(html) || !/id="learningPoint" name="learning_point" required/.test(html) || !/id="contactChoice" name="contact_choice" required/.test(html) || !/id="m" name="question" rows="3" maxlength="400"/.test(html)) fail("admission form must keep named, bounded and required course/contact fields");
-else pass("admission form has named fields, required selections and a bounded question");
+if (!/id="f" action="#enquiry" method="post" autocomplete="on"/.test(html) || !/id="n" type="text" name="name" minlength="2" maxlength="80"/.test(html) || !/id="contactEmail" type="email" name="email" maxlength="254" autocomplete="email" required/.test(html) || !/id="c" name="class_course" required/.test(html) || !/id="learningPoint" name="learning_point" required/.test(html) || !/id="contactChoice" name="contact_choice" required/.test(html) || !/id="m" name="message" rows="4" minlength="4" maxlength="800" placeholder="Write your question here…" required/.test(html)) fail("secure admission form must keep bounded identity, email, course, contact and message fields");
+else pass("secure admission form has required identity, email, course, contact and message fields");
+if (!html.includes('class="cf-turnstile" data-sitekey="0x4AAAAAAHJy_-0XXud3UH73"')) fail("admission form must include the verified public Turnstile widget");
+else pass("admission form includes the configured public Turnstile widget");
+if (!html.includes('<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>') || !html.includes('<script src="assets/contact-form.js" defer></script>')) fail("Turnstile API and secure contact form controller must be loaded");
+else pass("Turnstile API and secure contact form controller are loaded");
+const contactFormSource = read("assets/contact-form.js");
+if (!contactFormSource.includes('https://turnstile-verify.ecat007.workers.dev') || !contactFormSource.includes('"cf-turnstile-response"') || !contactFormSource.includes('result.success !== true') || !contactFormSource.includes('credentials: "omit"')) fail("contact form must send the Turnstile token to the exact Worker and handle its success result");
+else pass("contact form posts the Turnstile token to the exact Worker and handles success without credentials");
 if (!html.includes('<script src="assets/ecat-security.js" defer></script>')) fail("browser-side form hardening script is not loaded");
 else pass("browser-side form hardening script is loaded");
 if (!html.includes('href="privacy-policy.html">Privacy Policy</a>')) fail("homepage footer is missing the privacy policy link");
@@ -679,7 +686,7 @@ if (!read("assets/mitra-ai.js").includes("if (MITRA_READY)") || !read("assets/mi
 else pass("Mitra retains its local help fallback until the remote Worker and Turnstile are configured");
 if (!read("mitra-worker/src/index.js").includes("const MAX_QUESTION_CHARS = 300") || !read("mitra-worker/src/index.js").includes("rawQuestion.length > MAX_QUESTION_CHARS")) fail("Mitra Worker must enforce the same 300-character question limit server-side");
 else pass("Mitra Worker enforces the 300-character question limit server-side");
-const publicScripts = ["assets/ecat-core.js","assets/ecat-security.js","assets/ecat-premium.js","assets/mitra-ai.js","assets/learning-games.js","assets/programme-slideshow.js","assets/ecat-gallery.js"].map(read).join("\n");
+const publicScripts = ["assets/ecat-core.js","assets/ecat-security.js","assets/contact-form.js","assets/ecat-premium.js","assets/mitra-ai.js","assets/learning-games.js","assets/programme-slideshow.js","assets/ecat-gallery.js"].map(read).join("\n");
 const sourceScan = publicScripts + "\n" + read("mitra-worker/src/index.js");
 if (/sk-[A-Za-z0-9_-]{15,}|AIza[0-9A-Za-z_-]{20,}/.test(sourceScan)) fail("A common provider API-key pattern appears in public JavaScript or Worker source");
 else pass("No common provider API-key pattern is hard-coded in public JavaScript or Worker source");
