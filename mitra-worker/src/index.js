@@ -159,7 +159,7 @@ function cleanHistory(history) {
 function stripPersonalData(text, maxChars = MAX_QUESTION_CHARS) {
   return String(text || "")
     .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[email]")
-    .replace(/(?<![\d.])(?:\+?91[\s.-]?)?[6-9]\d{4}[\s.-]?\d{5}(?![\d.])/g, "[phone number]")
+    .replace(/(?<![\d.])(?:\+?91[\s.-]?)?[6-9]\d{4}[\s.-]?\d{5}(?!\d|\.\d)/g, "[phone number]")
     .slice(0, maxChars);
 }
 
