@@ -682,6 +682,8 @@ else pass("CI runs rendered desktop/mobile journeys and stores screenshot eviden
 
 
 const gameHubMarkup = read("games.html");
+if (gameHubMarkup.includes('class="game-hub-grid page-motion-target"')) fail("game hub choices must not be hidden by an unobserved scroll-reveal class");
+else pass("game hub choice cards are not hidden by an unobserved scroll-reveal class");
 for (const destination of ["ecat-subha-games.html","ecat-subha-activities.html","ecat-prep-arcade.html","learning-games.html"]) {
   if (!gameHubMarkup.includes('href="' + destination + '"')) fail("games hub is missing a route to " + destination);
   else pass("games hub links to " + destination);

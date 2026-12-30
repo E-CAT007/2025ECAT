@@ -58,6 +58,12 @@ async function openPage(path, viewport, name) {
       }
     }
   }
+  if (path === "games.html") {
+    const cards = page.locator(".game-hub-card");
+    record(await cards.count() === 4, name + ": all four game choices are rendered");
+    const cardsOpacity = await page.locator(".game-hub-grid").evaluate(el => Number(getComputedStyle(el).opacity));
+    record(cardsOpacity >= 0.99, name + ": game choices remain visible without an unobserved reveal animation");
+  }
   await page.screenshot({ path: artifacts + "/" + name + ".png", animations: "disabled" });
   record(runtimeErrors.length === 0, name + ": no uncaught JavaScript errors" + (runtimeErrors.length ? " (" + runtimeErrors.join("; ") + ")" : ""));
   record(assetErrors.length === 0, name + ": no missing same-origin assets" + (assetErrors.length ? " (" + assetErrors.join("; ") + ")" : ""));
