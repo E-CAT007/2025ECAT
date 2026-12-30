@@ -115,3 +115,25 @@
 .quiz-share-status{min-height:1.5em;margin:10px 0 0!important;color:#52627d;font-size:.82rem!important}
 .quiz-share-status a{color:#234a9a;font-weight:800}
 @media(prefers-reduced-motion:reduce){.quiz-result-share input{scroll-behavior:auto}}
+
+
+/* Five-question Quiz Arena hero: fixed high-contrast colours on first paint. */
+.games-hero{color:#f8fbff!important;isolation:isolate}
+.games-eyebrow,.games-kicker{color:#ffe29a!important;opacity:1!important}
+.games-hero h1{
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  opacity:1!important;
+  visibility:visible!important;
+  filter:none!important;
+  transform:none!important;
+}
+.games-hero h1 span{color:#ffe29a!important;-webkit-text-fill-color:#ffe29a!important}
+.games-hero p{color:#eaf0ff!important;opacity:1!important}
+.games-hero-tags span{
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  background:rgba(255,255,255,.12)!important;
+  border-color:rgba(255,255,255,.48)!important;
+  opacity:1!important;
+}
