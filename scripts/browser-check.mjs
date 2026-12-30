@@ -23,6 +23,8 @@ async function openPage(path, viewport, name) {
   const page = await browser.newPage({ viewport, deviceScaleFactor: 1, reducedMotion: "no-preference" });
   const runtimeErrors = [];
   const assetErrors = [];
+  page.on("console", message => { if (message.type() === "error") runtimeErrors.push("console: " + message.text()); });
+  page.on("requestfailed", request => { if (request.url().includes("ecat-sound")) assetErrors.push("request failed: " + request.url() + " · " + request.failure()?.errorText); });
   page.on("pageerror", error => {
     // The production Turnstile widget only authorises e-cat007.github.io.
     // GitHub Actions serves the preview from localhost, so 110200 is expected only there.
@@ -99,23 +101,33 @@ async function openPage(path, viewport, name) {
   }));
   record(initialSound.enabled === false && initialSound.themeOn === false && initialSound.musicOn === false,
     name + ": no sound or background music starts automatically");
-  await calmThemeButton.click();
-  await page.waitForTimeout(80);
-  const themeStarted = await page.evaluate(() => ({
-    enabled: window.ECATSound?.enabled ?? false,
-    themeOn: window.ECATSound?.themeOn ?? false,
-    pressed: document.getElementById("ecatThemeToggle")?.getAttribute("aria-pressed")
+  const soundBoot = await page.evaluate(() => ({
+    apiType: typeof window.ECATSound,
+    dockExists: Boolean(document.getElementById("ecatSoundDock")),
+    themeExists: Boolean(document.getElementById("ecatThemeToggle")),
+    soundScripts: [...document.scripts].map(script => script.src).filter(src => src.includes("ecat-sound"))
   }));
-  record(themeStarted.enabled && themeStarted.themeOn && themeStarted.pressed === "true",
-    name + ": calm theme starts only after an explicit click");
-  await page.locator("#snd").click();
-  const themeMuted = await page.evaluate(() => ({
-    enabled: window.ECATSound?.enabled ?? true,
-    themeOn: window.ECATSound?.themeOn ?? true,
-    pressed: document.getElementById("ecatThemeToggle")?.getAttribute("aria-pressed")
-  }));
-  record(!themeMuted.enabled && !themeMuted.themeOn && themeMuted.pressed === "false",
-    name + ": master mute stops the calm theme");
+  if (await calmThemeButton.count() > 0 && await calmThemeButton.isVisible().catch(() => false)) {
+    await calmThemeButton.click();
+    await page.waitForTimeout(80);
+    const themeStarted = await page.evaluate(() => ({
+      enabled: window.ECATSound?.enabled ?? false,
+      themeOn: window.ECATSound?.themeOn ?? false,
+      pressed: document.getElementById("ecatThemeToggle")?.getAttribute("aria-pressed")
+    }));
+    record(themeStarted.enabled && themeStarted.themeOn && themeStarted.pressed === "true",
+      name + ": calm theme starts only after an explicit click");
+    await page.locator("#snd").click();
+    const themeMuted = await page.evaluate(() => ({
+      enabled: window.ECATSound?.enabled ?? true,
+      themeOn: window.ECATSound?.themeOn ?? true,
+      pressed: document.getElementById("ecatThemeToggle")?.getAttribute("aria-pressed")
+    }));
+    record(!themeMuted.enabled && !themeMuted.themeOn && themeMuted.pressed === "false",
+      name + ": master mute stops the calm theme");
+  } else {
+    record(false, name + ": sound engine boot diagnostic " + JSON.stringify(soundBoot));
+  }
   if (path === "index.html" && viewport.width <= 760) {
     const dockRect = await page.locator("#ecatSoundDock").evaluate(el => el.getBoundingClientRect().toJSON());
     const quickBarRect = await page.locator(".bar").evaluate(el => el.getBoundingClientRect().toJSON());
