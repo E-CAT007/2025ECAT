@@ -23,7 +23,13 @@ async function openPage(path, viewport, name) {
   const page = await browser.newPage({ viewport, deviceScaleFactor: 1, reducedMotion: "no-preference" });
   const runtimeErrors = [];
   const assetErrors = [];
-  page.on("pageerror", error => runtimeErrors.push(error.message));
+  page.on("pageerror", error => {
+    // The production Turnstile widget only authorises e-cat007.github.io.
+    // GitHub Actions serves the preview from localhost, so 110200 is expected only there.
+    const isLocalPreview = /^https?:\\/\\/(?:127\\.0\\.0\\.1|localhost)(?::|\\/)/i.test(base);
+    if (isLocalPreview && /\\[Cloudflare Turnstile\\] Error: 110200\\.?/.test(error.message)) return;
+    runtimeErrors.push(error.message);
+  });
   page.on("response", response => {
     if (response.url().startsWith(base) && response.status() >= 400) {
       assetErrors.push(response.status() + " " + response.url());
