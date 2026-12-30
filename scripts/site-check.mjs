@@ -692,6 +692,11 @@ for (const destination of ["ecat-subha-games.html","ecat-subha-activities.html",
   else pass("homepage Learning Arcade links directly to " + destination);
 }
 if (!arcadeHome.includes('href="#games"') || !arcadeHome.includes('data-i18n="arcadeHeroLink"')) fail("hero must provide a direct Learning Arcade shortcut");
+if (!arcadeHome.includes('data-i18n="arcadeHeroLink"') || !read("assets/ecat-core.js").includes("arcadeHeroLink")) fail("hero Learning Arcade shortcut must be translated");
+else pass("hero Learning Arcade shortcut has language translations");
+const arcadeStyles = read("assets/game-hub.css");
+if (!arcadeStyles.includes("@keyframes ecatArcadePulse") || !arcadeStyles.includes("@keyframes ecatHubEmblem") || !arcadeStyles.includes("@media(prefers-reduced-motion:reduce)")) fail("Learning Arcade needs subtle motion and a reduced-motion fallback");
+else pass("Learning Arcade includes restrained animation and a reduced-motion fallback");
 else pass("hero has a direct, translated shortcut to the Learning Arcade");
 if ((arcadeHome.match(/class="ecat-arcade-card /g)||[]).length !== 4 || (arcadeHome.match(/class="ecat-arcade-quick-grid"/g)||[]).length !== 1 ||
     ["mathematics","english","science","general","mixed"].some(topic=>!arcadeHome.includes('href="learning-games.html?topic='+topic+'"'))) fail("homepage needs four featured game experiences and five quick subject quiz routes");

@@ -81,6 +81,16 @@ async function openPage(path, viewport, name) {
     record(cardsOpacity >= 0.99, name + ": game choices remain visible without an unobserved reveal animation");
   }
   await page.screenshot({ path: artifacts + "/" + name + ".png", animations: "disabled" });
+  if (path === "index.html") {
+    await page.locator("#games").scrollIntoViewIfNeeded();
+    await page.waitForTimeout(260);
+    await page.screenshot({ path: artifacts + "/" + name + "-arcade.png", animations: "disabled" });
+  }
+  if (path === "games.html") {
+    await page.locator("#game-options").scrollIntoViewIfNeeded();
+    await page.waitForTimeout(220);
+    await page.screenshot({ path: artifacts + "/" + name + "-game-cards.png", animations: "disabled" });
+  }
   record(runtimeErrors.length === 0, name + ": no uncaught JavaScript errors" + (runtimeErrors.length ? " (" + runtimeErrors.join("; ") + ")" : ""));
   record(assetErrors.length === 0, name + ": no missing same-origin assets" + (assetErrors.length ? " (" + assetErrors.join("; ") + ")" : ""));
   if (path !== "index.html") {
