@@ -114,3 +114,8 @@ button,a[role="button"],.button,.btn,.gallery-card-action,.programme-control,.ca
 /* Keep the Mitra portrait visible in the mobile quick-access bar. */
 .bar .mitra-bar-button{display:inline-flex;align-items:center;justify-content:center;gap:4px}
 .bar .mitra-bar-button img{display:block;width:28px;height:28px;object-fit:cover;border-radius:50%;flex:0 0 28px}
+
+/* Keep contact numbers and call actions on separate lines. */
+.contact-directory .contact-entry{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
+.contact-directory .contact-number{display:block;white-space:nowrap}
+.contact-directory .contact-action{display:inline-flex;align-items:center;gap:5px;min-height:44px;margin-top:auto}
