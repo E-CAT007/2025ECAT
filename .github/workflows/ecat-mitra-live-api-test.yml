@@ -43,4 +43,25 @@ jobs:
           check "invalid origin rejected" "403" 'Origin not allowed' -X POST "$BASE/chat" -H 'Origin: https://evil.example' -H 'Content-Type: application/json' --data-raw '{"question":"Hello"}'
           check "missing Turnstile token rejected" "403" 'Security verification did not complete' -X POST "$BASE/chat" -H 'Origin: https://e-cat007.github.io' -H 'Content-Type: application/json' --data-raw '{"question":"Hello"}'
           check "invalid JSON rejected" "400" 'Please send a valid question' -X POST "$BASE/chat" -H 'Origin: https://e-cat007.github.io' -H 'Content-Type: application/json' --data-raw 'not-json'
-          check "blank question rejected" "400" 'Please type a question first' -X POST "$BASE/chat" -H 'Origin: https://e-cat007.github.io' -H 'Content-Type: application/json' --data-raw '{"question":"   "}'
+          check "blank question rejected" "400" 'Please type your question first' -X POST "$BASE/chat" -H 'Origin: https://e-cat007.github.io' -H 'Content-Type: application/json' --data-raw '{"question":"   "}'
+
+          # Generate requests from one runner IP. Calls that are not rate-limited
+          # must fail at Turnstile (403); eventually the configured limiter must return 429.
+          saw_429=false
+          for i in $(seq 1 125); do
+            status="$(curl --silent --show-error --max-time 20 --output "$BODY_FILE" --write-out '%{http_code}' -X POST "$BASE/chat" -H 'Origin: https://e-cat007.github.io' -H 'Content-Type: application/json' --data-raw '{"question":"rate-limit-check"}')"
+            body="$(cat "$BODY_FILE")"
+            if [[ "$status" == "429" && "$body" == *"too many requests"* ]]; then
+              printf 'PASS | rate limiting | HTTP 429 after %s burst requests | %s\n' "$i" "$body"
+              saw_429=true
+              break
+            fi
+            if [[ "$status" != "403" ]]; then
+              printf 'FAIL | rate limiting | unexpected HTTP %s | %s\n' "$status" "$body"
+              exit 1
+            fi
+          done
+          if [[ "$saw_429" != "true" ]]; then
+            printf 'FAIL | rate limiting | no HTTP 429 observed within 125 requests\n'
+            exit 1
+          fi
