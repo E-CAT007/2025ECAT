@@ -110,3 +110,7 @@ button,a[role="button"],.button,.btn,.gallery-card-action,.programme-control,.ca
 }
 @keyframes ecm-reveal{from{opacity:0;translate:0 24px}}
 @keyframes ecm-progress{from{transform:scaleX(0)}}
+
+/* Keep the Mitra portrait visible in the mobile quick-access bar. */
+.bar .mitra-bar-button{display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.bar .mitra-bar-button img{display:block;width:28px;height:28px;object-fit:cover;border-radius:50%;flex:0 0 28px}
