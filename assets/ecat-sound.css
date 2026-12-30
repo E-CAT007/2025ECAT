@@ -1,13 +1,13 @@
 /* ECAT Sound Studio — shared, accessible controls on every published page. */
 #ecatSoundDock{
   position:fixed;z-index:1200;left:max(12px,env(safe-area-inset-left,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));
-  display:flex;align-items:center;gap:9px;max-width:calc(100vw - 24px);padding:8px 10px;
+  display:flex;align-items:center;gap:7px;max-width:calc(100vw - 24px);width:max-content;flex-wrap:wrap;padding:8px 10px;
   border:1px solid #93a8d8;border-radius:18px;background:linear-gradient(135deg,#091a3aee,#202b58f2 68%,#3a2868f2);
   box-shadow:0 12px 32px #07132b40,inset 0 1px #ffffff25;color:#fff;backdrop-filter:blur(14px);font-family:inherit;
 }
 .ecat-home-sound #ecatSoundDock{bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 #ecatSoundDock button{
-  display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:9px 12px;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:9px 12px;
   border:1px solid #ffffff38;border-radius:12px;background:#ffffff12;color:#fff;font:inherit;font-size:.78rem;font-weight:800;line-height:1.2;
   cursor:pointer;white-space:nowrap;transition:background .18s ease,border-color .18s ease,transform .18s ease;
 }
@@ -17,12 +17,14 @@
 #ecatSoundDock button[aria-pressed="true"]{border-color:#74dfc0;background:#0e8d7940}
 #ecatSoundDock .ecat-sound-volume{display:flex;align-items:center;gap:7px;color:#dce6ff;font-size:.68rem;font-weight:800;white-space:nowrap}
 #ecatSoundDock input[type="range"]{width:76px;accent-color:#f4d27b;cursor:pointer}
+#ecatSoundDock .ecat-theme-toggle{border-color:#e8d49c;color:#fff2c9}
+#ecatSoundDock .ecat-theme-toggle[aria-pressed="true"]{border-color:#f3dfa4;background:#9a762b44}
 #ecatSoundDock .ecat-music-toggle{border-color:#d9bcff;color:#f0e4ff}
 #ecatSoundDock .ecat-music-toggle[aria-pressed="true"]{border-color:#9fe9d4;background:#087f6944}
 #ecatSoundDock .ecat-sound-state{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(max-width:560px){
-  #ecatSoundDock{gap:6px;padding:6px 7px;border-radius:15px}
-  #ecatSoundDock button{min-height:40px;padding:8px 9px;font-size:.72rem}
+  #ecatSoundDock{gap:6px;padding:6px 7px;border-radius:15px;width:min(100%,calc(100vw - 24px))}
+  #ecatSoundDock button{min-height:44px;padding:8px 9px;font-size:.72rem}
   #ecatSoundDock .ecat-sound-volume{gap:5px;font-size:.62rem}
   #ecatSoundDock input[type="range"]{width:58px}
   .ecat-home-sound #ecatSoundDock{bottom:calc(80px + env(safe-area-inset-bottom,0px))}

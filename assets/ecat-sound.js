@@ -10,7 +10,7 @@
   let enabled=storage.read("ecat-sound-enabled","false")==="true";
   const savedVolume=Number(storage.read("ecat-sound-volume","68"));
   let volume=Number.isFinite(savedVolume)?Math.max(0,Math.min(100,savedVolume)):68;
-  let context=null,master=null,musicTimer=null,musicOn=false,musicStep=0;
+  let context=null,master=null,musicTimer=null,musicOn=false,musicStep=0,themeTimer=null,themeOn=false,themeStep=0;
   function getContext(){
     if(context)return context;
     const AudioContext=window.AudioContext||window.webkitAudioContext;
@@ -35,6 +35,16 @@
     envelope.gain.exponentialRampToValueAtTime(.0001,start+duration);
     oscillator.connect(envelope);envelope.connect(master);oscillator.start(start);oscillator.stop(start+duration+.015);
   }
+  function ambientTone(frequency,duration,level,delay){
+    const ctx=resume();if(!ctx||!master||document.hidden)return;
+    const start=ctx.currentTime+(delay||0),oscillator=ctx.createOscillator(),envelope=ctx.createGain();
+    oscillator.type="sine";oscillator.frequency.setValueAtTime(frequency,start);
+    envelope.gain.setValueAtTime(.0001,start);
+    envelope.gain.exponentialRampToValueAtTime(Math.max(.00015,level),start+.22);
+    envelope.gain.setValueAtTime(Math.max(.00015,level),start+Math.max(.24,duration-.42));
+    envelope.gain.exponentialRampToValueAtTime(.0001,start+duration);
+    oscillator.connect(envelope);envelope.connect(master);oscillator.start(start);oscillator.stop(start+duration+.02);
+  }
   const patterns={
     click(){tone(760,.045,.038,"sine");tone(1120,.035,.015,"sine",null,.012);},
     navigate(){tone(390,.115,.035,"triangle",710);},
@@ -49,14 +59,16 @@
   };
   function play(name){if(!enabled||!patterns[name]||!resume())return false;patterns[name]();return true;}
   function updateControls(){
-    const button=document.getElementById("snd"),music=document.getElementById("ecatMusicToggle");
+    const button=document.getElementById("snd"),theme=document.getElementById("ecatThemeToggle"),music=document.getElementById("ecatMusicToggle");
     if(button){button.textContent=enabled?"🔊 Sound on":"🔈 Sound off";button.setAttribute("aria-pressed",String(enabled));button.setAttribute("aria-label",enabled?"Turn website sounds off":"Turn website sounds on");button.title=enabled?"Turn website sounds off":"Turn website sounds on";}
-    if(music){music.textContent=musicOn?"♫ Music on":"♫ Game music";music.setAttribute("aria-pressed",String(musicOn));music.title=musicOn?"Stop arcade background music":"Start optional arcade background music";}
+    if(theme){theme.textContent=themeOn?"♫ Theme on":"♫ Calm theme";theme.setAttribute("aria-pressed",String(themeOn));theme.title=themeOn?"Stop the calm ECAT theme":"Play the calm ECAT theme";}
+    if(music){music.textContent=musicOn?"♫ Arcade on":"♫ Arcade music";music.setAttribute("aria-pressed",String(musicOn));music.title=musicOn?"Stop arcade background music":"Start optional arcade background music";}
   }
   function stopMusic(){if(musicTimer)clearInterval(musicTimer);musicTimer=null;musicOn=false;updateControls();}
+  function stopTheme(){if(themeTimer)clearInterval(themeTimer);themeTimer=null;themeOn=false;updateControls();}
   function setEnabled(value,welcome){
     enabled=Boolean(value);storage.write("ecat-sound-enabled",String(enabled));
-    if(!enabled)stopMusic();else resume();
+    if(!enabled){stopTheme();stopMusic();}else resume();
     setMaster();updateControls();if(enabled&&welcome)play("notification");
   }
   const melody=[523.25,659.25,783.99,659.25,587.33,783.99,880,783.99,523.25,659.25,880,783.99,587.33,659.25,783.99,659.25];
@@ -68,9 +80,24 @@
     if(beat%8===0)tone(melody[beat]/2,.52,.013,"sine");
     musicStep=(musicStep+1)%16;
   }
+  const calmMelody=[523.25,587.33,659.25,587.33,493.88,587.33,659.25,587.33,523.25,493.88,440,493.88];
+  const calmChords=[[261.63,329.63,392],[220,261.63,329.63],[174.61,220,261.63],[196,246.94,293.66]];
+  function themeTick(){
+    if(!themeOn||!enabled||document.hidden)return;
+    const beat=themeStep%12;
+    ambientTone(calmMelody[beat],.95,.008);
+    if(beat%3===0)calmChords[Math.floor(beat/3)].forEach((note,index)=>ambientTone(note,2.35,.0045,index*.035));
+    themeStep=(themeStep+1)%12;
+  }
+  function startTheme(){
+    if(!enabled)setEnabled(true,false);
+    stopMusic();stopTheme();themeOn=true;themeStep=0;themeTick();themeTimer=setInterval(themeTick,700);updateControls();
+  }
+  const gamePage=/game|arcade|activities|quiz/i.test(location.pathname);
   function startMusic(){
-    if(!/game|arcade|activities|quiz/i.test(location.pathname))return;
-    if(!enabled)setEnabled(true,false);stopMusic();musicOn=true;musicStep=0;musicTick();musicTimer=setInterval(musicTick,270);updateControls();
+    if(!gamePage)return;
+    if(!enabled)setEnabled(true,false);
+    stopTheme();stopMusic();musicOn=true;musicStep=0;musicTick();musicTimer=setInterval(musicTick,270);updateControls();
   }
   const dock=document.createElement("div");dock.id="ecatSoundDock";dock.setAttribute("role","group");dock.setAttribute("aria-label","ECAT sound and music controls");
   let button=document.getElementById("snd");
@@ -80,13 +107,15 @@
   const caption=document.createElement("span");caption.textContent="Volume";
   const slider=document.createElement("input");slider.id="ecatSoundVolume";slider.type="range";slider.min="0";slider.max="100";slider.step="5";slider.value=String(volume);slider.setAttribute("aria-label","ECAT sound volume");
   label.append(caption,slider);dock.append(label);
-  const gamePage=/game|arcade|activities|quiz/i.test(location.pathname);let musicButton=null;
-  if(gamePage){musicButton=document.createElement("button");musicButton.id="ecatMusicToggle";musicButton.type="button";musicButton.className="ecat-music-toggle";musicButton.textContent="♫ Game music";dock.append(musicButton);}
+  const themeButton=document.createElement("button");themeButton.id="ecatThemeToggle";themeButton.type="button";themeButton.className="ecat-theme-toggle";themeButton.textContent="♫ Calm theme";themeButton.setAttribute("aria-pressed","false");dock.append(themeButton);
+  let musicButton=null;
+  if(gamePage){musicButton=document.createElement("button");musicButton.id="ecatMusicToggle";musicButton.type="button";musicButton.className="ecat-music-toggle";musicButton.textContent="♫ Arcade music";dock.append(musicButton);}
   const state=document.createElement("span");state.className="ecat-sound-state";state.setAttribute("aria-live","polite");dock.append(state);
   document.body.append(dock);
   if(document.getElementById("bar"))document.body.classList.add("ecat-home-sound");
   button.addEventListener("click",()=>setEnabled(!enabled,!enabled));
   slider.addEventListener("input",()=>{volume=Number(slider.value);storage.write("ecat-sound-volume",String(volume));setMaster();});
+  themeButton.addEventListener("click",()=>{if(themeOn)stopTheme();else startTheme();});
   if(musicButton)musicButton.addEventListener("click",()=>{if(musicOn)stopMusic();else startMusic();});
   function targetFrom(target){return target&&target.closest?target.closest("button,a[href],summary,[role='button'],input[type='button'],input[type='submit']"):null;}
   function playForTarget(target){
@@ -105,9 +134,9 @@
   },true);
   document.addEventListener("visibilitychange",()=>{
     if(!context)return;
-    if(document.hidden){if(musicTimer){clearInterval(musicTimer);musicTimer=null;}context.suspend().catch(()=>{});}
-    else{if(enabled)context.resume().catch(()=>{});if(musicOn&&!musicTimer)musicTimer=setInterval(musicTick,270);}
+    if(document.hidden){if(musicTimer){clearInterval(musicTimer);musicTimer=null;}if(themeTimer){clearInterval(themeTimer);themeTimer=null;}context.suspend().catch(()=>{});}
+    else{if(enabled)context.resume().catch(()=>{});if(themeOn&&!themeTimer){themeTick();themeTimer=setInterval(themeTick,700);}if(musicOn&&!musicTimer){musicTick();musicTimer=setInterval(musicTick,270);}}
   });
-  window.ECATSound={play,setEnabled(value){setEnabled(value,false);},get enabled(){return enabled;},get volume(){return volume;},get musicOn(){return musicOn;}};
+  window.ECATSound={play,setEnabled(value){setEnabled(value,false);},get enabled(){return enabled;},get volume(){return volume;},get themeOn(){return themeOn;},get musicOn(){return musicOn;}};
   updateControls();
 })();

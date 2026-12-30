@@ -88,6 +88,37 @@ async function openPage(path, viewport, name) {
     const cardsOpacity = await page.locator(".game-hub-grid").evaluate(el => Number(getComputedStyle(el).opacity));
     record(cardsOpacity >= 0.99, name + ": game choices remain visible without an unobserved reveal animation");
   }
+  const soundDock = page.locator("#ecatSoundDock");
+  const calmThemeButton = page.locator("#ecatThemeToggle");
+  record(await soundDock.isVisible().catch(() => false), name + ": shared sound dock is visible");
+  record(await calmThemeButton.isVisible().catch(() => false), name + ": calm theme control is available on every published page");
+  const initialSound = await page.evaluate(() => ({
+    enabled: window.ECATSound?.enabled ?? null,
+    themeOn: window.ECATSound?.themeOn ?? null,
+    musicOn: window.ECATSound?.musicOn ?? null
+  }));
+  record(initialSound.enabled === false && initialSound.themeOn === false && initialSound.musicOn === false,
+    name + ": no sound or background music starts automatically");
+  await calmThemeButton.click();
+  await page.waitForTimeout(80);
+  const themeStarted = await page.evaluate(() => ({
+    enabled: window.ECATSound?.enabled ?? false,
+    themeOn: window.ECATSound?.themeOn ?? false,
+    pressed: document.getElementById("ecatThemeToggle")?.getAttribute("aria-pressed")
+  }));
+  record(themeStarted.enabled && themeStarted.themeOn && themeStarted.pressed === "true",
+    name + ": calm theme starts only after an explicit click");
+  await page.locator("#snd").click();
+  const themeMuted = await page.evaluate(() => ({
+    enabled: window.ECATSound?.enabled ?? true,
+    themeOn: window.ECATSound?.themeOn ?? true,
+    pressed: document.getElementById("ecatThemeToggle")?.getAttribute("aria-pressed")
+  }));
+  record(!themeMuted.enabled && !themeMuted.themeOn && themeMuted.pressed === "false",
+    name + ": master mute stops the calm theme");
+  const hasArcadeMusic = await page.locator("#ecatMusicToggle").count() > 0;
+  record(hasArcadeMusic === ["learning-games.html", "games.html"].includes(path),
+    name + ": separate arcade soundtrack is limited to game-hub pages");
   await page.screenshot({ path: artifacts + "/" + name + ".png", animations: "disabled" });
   if (path === "index.html") {
     await page.locator("#games").scrollIntoViewIfNeeded();
@@ -218,6 +249,11 @@ try {
     record(await hubLink.count() > 0 && await hubLink.isVisible().catch(() => false), path + ": visible All Games route");
     record((await gamePage.title()).length > 10, path + ": descriptive page title");
     record(await gamePage.locator("button:visible").count() > 0, path + ": interactive game controls render");
+    record(await gamePage.locator("#ecatThemeToggle").isVisible().catch(() => false), path + ": calm theme control is present");
+    record(await gamePage.locator("#ecatMusicToggle").isVisible().catch(() => false), path + ": separate arcade music control is present");
+    const gameAudioDefault = await gamePage.evaluate(() => !window.ECATSound?.themeOn && !window.ECATSound?.musicOn);
+    record(gameAudioDefault, path + ": background tracks do not autoplay");
+
     const overflow = await gamePage.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
     record(!overflow, path + ": no horizontal overflow at 390px");
     record(errors.length === 0, path + ": no uncaught JavaScript errors" + (errors.length ? " (" + errors.join("; ") + ")" : ""));

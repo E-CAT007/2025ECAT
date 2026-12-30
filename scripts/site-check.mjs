@@ -113,6 +113,11 @@ for (const stylesheet of ["assets/homepage-overrides.css", "assets/page-motion.c
 const deploymentAllowlist = read("scripts/prepare-pages.mjs");
 if (!deploymentAllowlist.includes("soundStyleTag") || !deploymentAllowlist.includes("soundScriptTag")) fail("all published HTML pages must receive ECAT Sound Studio assets during Pages staging");
 else pass("all public Pages are configured to receive ECAT Sound Studio controls");
+const soundStudio = read("assets/ecat-sound.js");
+if (!soundStudio.includes("ecatThemeToggle") || !soundStudio.includes("function startTheme") || !soundStudio.includes("get themeOn()") || !soundStudio.includes("calmChords")) fail("every public page must expose the optional calm ECAT theme and its distinct music state");
+else pass("all public pages expose the optional calm ECAT theme with original ambient chords");
+if (!soundStudio.includes('if(!gamePage)return;') || !soundStudio.includes("Arcade music")) fail("arcade music must remain a separate optional control limited to game pages");
+else pass("arcade soundtrack remains separate from the calm all-page theme");
 if (!deploymentAllowlist.includes('"privacy-policy.html"')) fail("privacy policy is not included in the public Pages deployment allowlist");
 else pass("privacy policy is included in the public Pages deployment allowlist");
 
