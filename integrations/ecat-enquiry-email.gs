@@ -8,8 +8,8 @@
  * Before deploying, set this Script Property:
  *   MAIL_SECRET = a long random value
  *
- * The matching value must be stored only as the Cloudflare Worker Secret
- * MAIL_SECRET. Never place it in website JavaScript or commit it here.
+ * Store the same value only as the Cloudflare Worker Secret MAIL_SECRET.
+ * Never put it in website JavaScript or commit it to this repository.
  *
  * Expected POST JSON from the Cloudflare Worker:
  * {
@@ -19,12 +19,11 @@
  *     "name": "Parent/student name",
  *     "email": "parent@example.com",
  *     "message": "Class, preferred learning point and question"
- *   },
- *   "replyTo": "parent@example.com"
+ *   }
  * }
  *
- * This endpoint emails ECAT only. It does not email parents automatically.
- * Do not send the Cloudflare Turnstile token or other secrets here.
+ * This sends the enquiry to ECAT only, not to parents automatically.
+ * Do not send the Cloudflare Turnstile token or any other secrets here.
  */
 
 const ECAT_ALERT_RECIPIENT = "chatterjee.subha24@gmail.com";
@@ -39,15 +38,24 @@ function output_(value) {
 
 function cleanText_(value, limit) {
   return String(value == null ? "" : value)
-    .replace(/[\\u0000-\\u001F\\u007F]/g, " ")
-    .replace(/\\s+/g, " ")
+    .replace(/[\u0000-\u001F\u007F]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, limit);
+}
+
+function cleanMessage_(value, limit) {
+  return String(value == null ? "" : value)
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, " ")
+    .replace(/\r\n?/g, "\n")
+    .replace(/[ \t]+\n/g, "\n")
     .trim()
     .slice(0, limit);
 }
 
 function validEmail_(value) {
   const email = cleanText_(value, 254);
-  return /^[^\\s@,]+@[^\\s@,]+\\.[^\\s@,]+$/.test(email) ? email : "";
+  return /^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/.test(email) ? email : "";
 }
 
 function doPost(e) {
@@ -81,8 +89,8 @@ function doPost(e) {
     }
 
     const name = cleanText_(enquiry.name, 80);
-    const parentEmail = validEmail_(enquiry.email || data.replyTo);
-    const message = cleanText_(enquiry.message, 1200);
+    const parentEmail = validEmail_(enquiry.email);
+    const message = cleanMessage_(enquiry.message, 1200);
     const reference = cleanText_(data.reference, 80);
 
     if (name.length < 2 || !parentEmail || !message || !reference) {
@@ -100,7 +108,7 @@ function doPost(e) {
       message,
       "",
       "Reply to the parent using the reply address above."
-    ].join("\\n");
+    ].join("\n");
 
     MailApp.sendEmail({
       to: ECAT_ALERT_RECIPIENT,
