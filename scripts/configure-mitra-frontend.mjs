@@ -3,11 +3,24 @@ import path from "node:path";
 
 const root = path.resolve(process.env.ECAT_ROOT || process.cwd());
 const deploymentUrl = String(process.env.MITRA_DEPLOYMENT_URL || "").trim();
-const siteKey = String(process.env.TURNSTILE_SITE_KEY || "").trim();
+const siteKeyOverride = String(process.env.TURNSTILE_SITE_KEY || "").trim();
 
 if (!deploymentUrl) throw new Error("Cloudflare did not return a Worker deployment URL.");
+
+const frontendPath = path.join(root, "assets", "mitra-ai.js");
+const homepagePath = path.join(root, "index.html");
+const frontend = await fs.readFile(frontendPath, "utf8");
+const endpointPattern = /const MITRA_API_ENDPOINT = "[^"]*";/g;
+const siteKeyPattern = /const TURNSTILE_SITE_KEY = "[^"]*";/g;
+if ((frontend.match(endpointPattern) || []).length !== 1 || (frontend.match(siteKeyPattern) || []).length !== 1) {
+  throw new Error("Mitra frontend configuration markers were not found exactly once.");
+}
+const siteKeyDeclaration = frontend.match(/const TURNSTILE_SITE_KEY = ("(?:\\.|[^"\\])*");/);
+if (!siteKeyDeclaration) throw new Error("The checked-in public Turnstile site key could not be read.");
+const checkedInSiteKey = JSON.parse(siteKeyDeclaration[1]);
+const siteKey = siteKeyOverride || checkedInSiteKey;
 if (siteKey.length < 10 || siteKey.length > 300 || !/^[A-Za-z0-9_-]+$/.test(siteKey)) {
-  throw new Error("TURNSTILE_SITE_KEY is missing or has an invalid format.");
+  throw new Error("The public Turnstile site key is missing or has an invalid format.");
 }
 
 let workerBase;
@@ -24,15 +37,6 @@ if (workerBase.protocol !== "https:" || !workerBase.hostname.toLowerCase().endsW
 
 const apiEndpoint = new URL("/chat", workerBase).href;
 const workerOrigin = workerBase.origin;
-const frontendPath = path.join(root, "assets", "mitra-ai.js");
-const homepagePath = path.join(root, "index.html");
-
-const frontend = await fs.readFile(frontendPath, "utf8");
-const endpointPattern = /const MITRA_API_ENDPOINT = "[^"]*";/g;
-const siteKeyPattern = /const TURNSTILE_SITE_KEY = "[^"]*";/g;
-if ((frontend.match(endpointPattern) || []).length !== 1 || (frontend.match(siteKeyPattern) || []).length !== 1) {
-  throw new Error("Mitra frontend configuration markers were not found exactly once.");
-}
 const configuredFrontend = frontend
   .replace(endpointPattern, "const MITRA_API_ENDPOINT = " + JSON.stringify(apiEndpoint) + ";")
   .replace(siteKeyPattern, "const TURNSTILE_SITE_KEY = " + JSON.stringify(siteKey) + ";");
@@ -55,4 +59,5 @@ await Promise.all([
 ]);
 
 console.log("PASS: connected Mitra to " + apiEndpoint);
+console.log("PASS: reused the checked-in public Turnstile site key.");
 console.log("PASS: added the exact Worker origin to homepage connect-src CSP.");

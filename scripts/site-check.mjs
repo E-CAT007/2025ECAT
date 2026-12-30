@@ -220,7 +220,8 @@ const homepageCsp = html.match(/http-equiv="Content-Security-Policy"\s+content="
 const mitraBridgeSource = read("assets/mitra-ai.js");
 const mitraEndpoint = mitraBridgeSource.match(/const MITRA_API_ENDPOINT = "([^"]*)"/)?.[1] || "";
 const mitraSiteKey = mitraBridgeSource.match(/const TURNSTILE_SITE_KEY = "([^"]*)"/)?.[1] || "";
-if (Boolean(mitraEndpoint) !== Boolean(mitraSiteKey)) fail("Mitra Worker endpoint and Turnstile site key must be configured together");
+if (mitraEndpoint && !mitraSiteKey) fail("Mitra Worker endpoint cannot be enabled without a Turnstile site key");
+if (mitraSiteKey && !/^[A-Za-z0-9_-]{10,300}$/.test(mitraSiteKey)) fail("Mitra public Turnstile site key has an invalid format");
 if (mitraEndpoint) {
   try {
     const endpoint = new URL(mitraEndpoint);
@@ -229,7 +230,7 @@ if (mitraEndpoint) {
     if (!connectDirective.split(/\s+/).includes(endpoint.origin)) fail("Mitra Worker origin is missing from the exact homepage CSP connect-src allowlist");
     else pass("Mitra Worker endpoint is configured with an exact HTTPS CSP origin");
   } catch (_) { fail("Mitra Worker endpoint is not a valid absolute URL"); }
-} else pass("Mitra remote endpoint is intentionally disabled until its exact Worker URL and Turnstile site key are supplied");
+} else pass("Mitra remote endpoint remains disabled until its exact Worker URL is deployed; the public Turnstile site key is ready");
 if (homepageCsp.includes("https://*.workers.dev") || /style-src[^;]*unsafe-inline/.test(homepageCsp) || !homepageCsp.includes("style-src-elem 'self'") || !homepageCsp.includes("style-src-attr 'none'") || !homepageCsp.includes("img-src 'self' data: https://images.pexels.com") || !homepageCsp.includes("connect-src 'self' https://challenges.cloudflare.com")) {
   fail("homepage CSP must deny inline styles and wildcard Worker origins while allowing only the required Pexels image CDN");
 } else pass("homepage CSP denies inline styles and wildcard Worker origins, with a single approved stock-image CDN");

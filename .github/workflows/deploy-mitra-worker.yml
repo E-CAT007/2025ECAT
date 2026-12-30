@@ -29,14 +29,14 @@ jobs:
         run: |
           set -euo pipefail
           missing=()
-          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID TURNSTILE_SECRET_KEY TAVILY_API_KEY TURNSTILE_SITE_KEY; do
+          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID TURNSTILE_SECRET_KEY TAVILY_API_KEY; do
             if [ -z "\${!name:-}" ]; then
               missing+=("$name")
             fi
           done
           if [ "\${#missing[@]}" -gt 0 ]; then
             printf 'Missing GitHub Actions configuration: %s\n' "\${missing[*]}"
-            echo "Add the required repository secrets and the TURNSTILE_SITE_KEY variable, then run this workflow again."
+            echo "Add the four required repository secrets, then run this workflow again."
             exit 1
           fi
           echo "PASS: required credentials and public Turnstile site key are present."

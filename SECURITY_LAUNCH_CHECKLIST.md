@@ -24,9 +24,9 @@ The Worker code, tests and deployment workflow are prepared. The public site's M
 
 Follow MITRA_SETUP.md to:
 
-- Create a Turnstile widget for e-cat007.github.io with action mitra-chat.
-- Add the scoped Cloudflare API token, Cloudflare Account ID, Turnstile secret key and Tavily API key as GitHub Actions repository Secrets.
-- Add the public Turnstile site key as the TURNSTILE_SITE_KEY repository Variable.
+- Reuse the existing Turnstile widget for e-cat007.github.io; the public site key is already in assets/mitra-ai.js.
+- Rotate the private Turnstile secret because it was exposed in chat, then add the replacement along with the scoped Cloudflare API token, Cloudflare Account ID and Tavily API key as GitHub Actions repository Secrets.
+- No public-site-key repository Variable is required; the workflow can use the checked-in public key.
 - Run Actions → Deploy ECAT Mitra Worker → Run workflow on main.
 
 The workflow deploys the Worker, uploads provider keys as Cloudflare Worker Secrets, reads the actual Worker URL from the successful deployment, then updates the website endpoint and exact CSP origin. It does not guess a workers.dev subdomain and does not open a wildcard origin.

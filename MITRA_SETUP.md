@@ -15,17 +15,13 @@ The Worker source is in the mitra-worker folder. It is deliberately excluded fro
 
 The Worker is **not active on the public website** until the owner completes the setup below and runs the deployment workflow.
 
-## 1. Create a Cloudflare Turnstile widget
+## 1. Reuse the existing Cloudflare Turnstile widget
 
-1. Open the Cloudflare dashboard: https://dash.cloudflare.com/
-2. Go to Turnstile and create a widget.
-3. Add the exact hostname e-cat007.github.io.
-4. Use Managed or Invisible mode.
-5. Keep the action name mitra-chat.
-6. Copy the public **site key**. This key is expected to appear in website JavaScript; it is not a secret.
-7. Copy the private **secret key**. Do not put it in the repository, website source, screenshots or chat.
+Do not create a replacement widget. The existing public site key is already set in `assets/mitra-ai.js`; a site key is designed to be visible in browser code.
 
-The Worker checks the Turnstile hostname and action, so the widget must be configured for the public GitHub Pages hostname and the mitra-chat action.
+Confirm in Cloudflare that the existing widget allows the hostname `e-cat007.github.io`. The Mitra frontend sends the action `mitra-chat`, and the existing Worker accepts only a successful Siteverify response with that exact hostname and action. Preserve the widget's existing mode and clearance settings.
+
+The private secret must never be put in website source, a public file, or chat. Because the previously shared secret was exposed, rotate it in Cloudflare before using it. The deployment workflow expects the replacement in GitHub Actions as the `TURNSTILE_SECRET_KEY` repository secret and installs it as a Cloudflare Worker secret.
 
 ## 2. Create a scoped Cloudflare API token
 
@@ -48,11 +44,7 @@ Create these repository **Secrets**:
 | TURNSTILE_SECRET_KEY | The private Turnstile secret key |
 | TAVILY_API_KEY | The Tavily Search API key |
 
-Create this repository **Variable** (not secret):
-
-| Variable name | Value |
-|---|---|
-| TURNSTILE_SITE_KEY | The public Turnstile site key |
+No GitHub variable is required for the public site key: it is already checked into `assets/mitra-ai.js`. The workflow can optionally accept a `TURNSTILE_SITE_KEY` repository variable to override it, but this is not necessary.
 
 Keep Tavily usage/billing limits configured in the Tavily dashboard to match your budget. The Worker can operate without a search key, but current-source lookup will not work.
 
@@ -61,9 +53,9 @@ Keep Tavily usage/billing limits configured in the Tavily dashboard to match you
 1. Open the repository's **Actions** tab.
 2. Select **Deploy ECAT Mitra Worker**.
 3. Click **Run workflow** and select the main branch.
-4. The workflow checks that all five values are present.
+4. The workflow checks that the four required private repository secrets are present.
 5. It deploys the mitra-worker folder using Cloudflare's official Wrangler GitHub Action and uploads TURNSTILE_SECRET_KEY and TAVILY_API_KEY as Cloudflare Worker Secrets.
-6. After deployment, it takes the Worker URL returned by Wrangler, sets the frontend MITRA_API_ENDPOINT to its exact /chat URL, sets the public Turnstile site key, and adds only the Worker's origin to the homepage connect-src CSP.
+6. After deployment, it takes the Worker URL returned by Wrangler, sets the frontend MITRA_API_ENDPOINT to its exact /chat URL, reuses the checked-in public Turnstile site key (or an optional repository-variable override), and adds only the Worker's origin to the homepage connect-src CSP.
 7. It commits those two public frontend configuration changes to main. The normal website quality checks and GitHub Pages deployment then run automatically.
 
 If values are missing or Cloudflare deployment fails, the workflow stops rather than inserting a guessed URL or opening a wildcard CSP permission.

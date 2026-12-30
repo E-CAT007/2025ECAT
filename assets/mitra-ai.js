@@ -3,10 +3,10 @@
 (() => {
   "use strict";
 
-  // After deploying mitra-worker, paste its /chat URL here.
-  // Example: https://ecat-mitra-api.YOUR-SUBDOMAIN.workers.dev/chat
+  // The Worker endpoint is filled automatically by the deployment workflow.
+  // Turnstile site keys are public by design; never put the secret key here.
   const MITRA_API_ENDPOINT = "";
-  const TURNSTILE_SITE_KEY = "";
+  const TURNSTILE_SITE_KEY = "0x4AAAAAAHJy_-0XXud3UH73";
 
   const byId = (id) => document.getElementById(id);
   const form = byId("cf");
