@@ -129,10 +129,14 @@ async function openPage(path, viewport, name) {
     record(false, name + ": sound engine boot diagnostic " + JSON.stringify(soundBoot));
   }
   if (path === "index.html" && viewport.width <= 760) {
-    const dockRect = await page.locator("#ecatSoundDock").evaluate(el => el.getBoundingClientRect().toJSON());
-    const quickBarRect = await page.locator(".bar").evaluate(el => el.getBoundingClientRect().toJSON());
-    record(quickBarRect.height === 0 || dockRect.bottom <= quickBarRect.top - 4,
-      name + ": sound dock stays above the fixed mobile quick-contact bar");
+    if (await page.locator("#ecatSoundDock").count() > 0) {
+      const dockRect = await page.locator("#ecatSoundDock").evaluate(el => el.getBoundingClientRect().toJSON());
+      const quickBarRect = await page.locator(".bar").evaluate(el => el.getBoundingClientRect().toJSON());
+      record(quickBarRect.height === 0 || dockRect.bottom <= quickBarRect.top - 4,
+        name + ": sound dock stays above the fixed mobile quick-contact bar");
+    } else {
+      record(false, name + ": sound dock is missing, so mobile position cannot be verified");
+    }
   }
   const hasArcadeMusic = await page.locator("#ecatMusicToggle").count() > 0;
   record(hasArcadeMusic === ["learning-games.html", "games.html"].includes(path),
