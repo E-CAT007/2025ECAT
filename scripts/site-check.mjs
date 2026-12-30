@@ -823,14 +823,14 @@ if (!activityCss.includes("#welcomeView #kineticTitle .k-letter") ||
   fail("ECAT Subha Activities welcome heading must be readable immediately without entrance-animation dependence");
 } else pass("ECAT Subha Activities welcome heading is readable on first paint");
 
-const quizPage = read("learning-games.html");
-const quizCss = read("assets/learning-games.css");
-const landingCss = read("assets/landing-pages.css");
-if (!quizPage.includes("<title>Five-question Quiz Arena") ||
-    !quizPage.includes("<h1>Five-question <span>Quiz Arena</span></h1>") ||
-    !quizPage.includes("five-question quizzes in Bengali, English or bilingual mode") ||
-    !quizCss.includes(".games-hero h1") ||
-    !landingCss.includes("grid-template-columns:94px minmax(170px,.85fr) minmax(0,2fr)")) {
+const uiQuizPage = read("learning-games.html");
+const uiQuizCss = read("assets/learning-games.css");
+const uiLandingCss = read("assets/landing-pages.css");
+if (!uiQuizPage.includes("<title>Five-question Quiz Arena") ||
+    !uiQuizPage.includes("<h1>Five-question <span>Quiz Arena</span></h1>") ||
+    !uiQuizPage.includes("five-question quizzes in Bengali, English or bilingual mode") ||
+    !uiQuizCss.includes(".games-hero h1") ||
+    !uiLandingCss.includes("grid-template-columns:94px minmax(170px,.85fr) minmax(0,2fr)")) {
   fail("Five-question Quiz Arena title, hero contrast or learning-page navigation repair is missing");
 } else pass("Five-question Quiz Arena title, contrast and learning-page navigation have dedicated fixes");
 
