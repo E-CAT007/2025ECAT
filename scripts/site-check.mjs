@@ -8,6 +8,7 @@ const read = (file) => fs.readFileSync(file, "utf8");
 for (const file of [
   "index.html","about-ecat.html","boards-and-classes.html","coaching-danrpur-hooghly.html","learning-games.html","games.html","ecat-subha-games.html","ecat-subha-activities.html","ecat-prep-arcade.html","privacy-policy.html",
   "google560e3f82636d23c8.html",
+  "tailwind.games.config.cjs","assets/game-tailwind.input.css","assets/game-tailwind.css",
   "assets/ecat-core.js","assets/ecat-security.js","assets/ecat-premium.js","assets/mitra-ai.js","assets/ecat-icon.svg","assets/ecat-logo-original.jpg","assets/mitra-human-teacher.webp",
   "assets/landing-pages.css","assets/programme-slideshow.css","assets/programme-slideshow.js","assets/ecat-vector-foundation.svg","assets/ecat-vector-mentoring.svg","assets/ecat-vector-science.svg","assets/ecat-brand-promo.svg","assets/learning-games.css","assets/learning-games.js","assets/game-hub.css","assets/ecat-subha-games.css","assets/ecat-subha-games.js","assets/ecat-subha-activities.css","assets/ecat-subha-activities.js","assets/ecat-prep-arcade.css","assets/ecat-prep-arcade.js","assets/homepage.css","assets/homepage-overrides.css","assets/method-section.css","assets/page-motion.css","assets/page-motion.js","scripts/browser-check.mjs","assets/privacy-policy.css","assets/ecat-gallery.js","robots.txt","sitemap.xml","SECURITY.md"
 ]) {
@@ -15,6 +16,15 @@ for (const file of [
   else fail("missing required file: " + file);
 }
 
+
+
+for (const file of ["ecat-subha-activities.html","ecat-prep-arcade.html"]) {
+  const page = read(file);
+  if (!page.includes('href="assets/game-tailwind.css"') || page.includes("cdn.tailwindcss.com")) fail(file + ": local precompiled game styles must load without the Tailwind CDN runtime");
+  else pass(file + ": game utility CSS is served locally, without the Tailwind CDN runtime");
+}
+if (!read("assets/game-tailwind.css").includes(".flex") || !read("assets/game-tailwind.css").includes(".grid")) fail("locally compiled Tailwind stylesheet must contain the utility classes used by the game pages");
+else pass("locally compiled Tailwind stylesheet contains the required utility classes");
 
 const googleVerificationName = "google560e3f82636d23c8.html";
 const googleVerificationText = "google-site-verification: google560e3f82636d23c8.html";

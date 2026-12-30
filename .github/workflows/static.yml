@@ -24,6 +24,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Install Tailwind CSS build tool
+        run: npm install --no-save --package-lock=false tailwindcss@3.4.17
+
+      - name: Compile local game utility styles
+        run: npx tailwindcss -c tailwind.games.config.cjs -i assets/game-tailwind.input.css -o assets/game-tailwind.css --minify
+
       - name: Prepare the public website only
         run: node scripts/prepare-pages.mjs
 

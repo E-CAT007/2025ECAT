@@ -50,3 +50,5 @@
       transition: opacity 0.25s ease, transform 0.25s ease;
     }
     .toast.hidden-toast { opacity: 0; transform: translate(-50%, 10px); pointer-events: none; }
+
+html{width:100%;max-width:100%;overflow-x:clip}body{width:100%;max-width:100%;overflow-x:clip}img,canvas,svg,video{max-width:100%}

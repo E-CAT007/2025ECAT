@@ -50,3 +50,5 @@
     .float-pts { position:fixed; left:50%; top:36%; z-index:80; font-weight:900; font-size:1.4rem; pointer-events:none; animation:floatUp .82s ease-out forwards; }
     .toast { position:fixed; bottom:1.25rem; left:50%; transform:translateX(-50%); z-index:95; transition:opacity .25s ease, transform .25s ease; }
     .toast.hidden-toast { opacity:0; transform:translate(-50%,10px); pointer-events:none; }
+
+html{width:100%;max-width:100%;overflow-x:clip}body{width:100%;max-width:100%;overflow-x:clip}img,canvas,svg,video{max-width:100%}
