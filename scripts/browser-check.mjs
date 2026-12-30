@@ -90,6 +90,10 @@ async function openPage(path, viewport, name) {
     await page.locator("#game-options").scrollIntoViewIfNeeded();
     await page.waitForTimeout(220);
     await page.screenshot({ path: artifacts + "/" + name + "-game-cards.png", animations: "disabled" });
+    await page.locator(".game-hub-grid").screenshot({ path: artifacts + "/" + name + "-game-cards-full.png", animations: "disabled" });
+  }
+  if (path === "index.html") {
+    await page.locator("#games").screenshot({ path: artifacts + "/" + name + "-arcade-full.png", animations: "disabled" });
   }
   record(runtimeErrors.length === 0, name + ": no uncaught JavaScript errors" + (runtimeErrors.length ? " (" + runtimeErrors.join("; ") + ")" : ""));
   record(assetErrors.length === 0, name + ": no missing same-origin assets" + (assetErrors.length ? " (" + assetErrors.join("; ") + ")" : ""));
