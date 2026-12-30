@@ -213,16 +213,34 @@ else pass("programme slideshow responsive stylesheet is loaded");
 if (/<style\b|\sstyle=["']/i.test(html)) fail("homepage still contains inline styles");
 else pass("homepage CSS is externalised");
 const homepageCsp = html.match(/http-equiv="Content-Security-Policy"\s+content="([^"]+)"/i)?.[1] || "";
+const mitraBridgeSource = read("assets/mitra-ai.js");
+const mitraEndpoint = mitraBridgeSource.match(/const MITRA_API_ENDPOINT = "([^"]*)"/)?.[1] || "";
+const mitraSiteKey = mitraBridgeSource.match(/const TURNSTILE_SITE_KEY = "([^"]*)"/)?.[1] || "";
+if (Boolean(mitraEndpoint) !== Boolean(mitraSiteKey)) fail("Mitra Worker endpoint and Turnstile site key must be configured together");
+if (mitraEndpoint) {
+  try {
+    const endpoint = new URL(mitraEndpoint);
+    const connectDirective = homepageCsp.split(";").find(directive => directive.trim().startsWith("connect-src ")) || "";
+    if (endpoint.protocol !== "https:" || !endpoint.pathname.endsWith("/chat")) fail("Mitra Worker endpoint must be an HTTPS /chat URL");
+    if (!connectDirective.split(/\s+/).includes(endpoint.origin)) fail("Mitra Worker origin is missing from the exact homepage CSP connect-src allowlist");
+    else pass("Mitra Worker endpoint is configured with an exact HTTPS CSP origin");
+  } catch (_) { fail("Mitra Worker endpoint is not a valid absolute URL"); }
+} else pass("Mitra remote endpoint is intentionally disabled until its exact Worker URL and Turnstile site key are supplied");
 if (homepageCsp.includes("https://*.workers.dev") || /style-src[^;]*unsafe-inline/.test(homepageCsp) || !homepageCsp.includes("style-src-elem 'self'") || !homepageCsp.includes("style-src-attr 'none'") || !homepageCsp.includes("img-src 'self' data: https://images.pexels.com") || !homepageCsp.includes("connect-src 'self' https://challenges.cloudflare.com")) {
   fail("homepage CSP must deny inline styles and wildcard Worker origins while allowing only the required Pexels image CDN");
 } else pass("homepage CSP denies inline styles and wildcard Worker origins, with a single approved stock-image CDN");
 if ((html.match(/alt="Mitra, ECAT’s information assistant for classes, admission and centre details"/g)||[]).length !== 2) fail("both Mitra images need accurate alternative text describing the information-assistant role");
+if (!read("mitra-worker/src/index.js").includes("You are MITRA, the welcoming ECAT website information assistant") ||
+    !read("mitra-worker/src/index.js").includes("You are not a school-subject tutor") ||
+    !mitraBridgeSource.includes("Mitra · ECAT Information Assistant")) {
+  fail("Mitra Worker, active UI title and public information-assistant scope are inconsistent");
+} else pass("Mitra Worker and active interface consistently describe an ECAT information assistant");
 else pass("both Mitra images describe ECAT information help accurately for screen readers");
 if (!/id="n" type="text"[^>]*minlength="2"[^>]*maxlength="80"[^>]*pattern=/.test(html)) fail("admission name input needs safe text pattern and length bounds");
 else pass("admission name input has type, pattern and length validation");
 if (!/id="ci" name="chat-question" minlength="2" maxlength="300"/.test(html) || !/id="cf" class="mitra-compose" autocomplete="off"/.test(html)) fail("Mitra question field needs required 2–300 character limits and autocomplete disabled");
 else pass("Mitra question field has a 2–300 character limit and autocomplete disabled");
-if (!/id="f" autocomplete="on"/.test(html) || !/id="c" name="class_course" required/.test(html) || !/id="learningPoint" name="learning_point" required/.test(html) || !/id="contactChoice" name="contact_choice" required/.test(html) || !/id="m" name="question" rows="3" maxlength="400"/.test(html)) fail("admission form must keep named, bounded and required course/contact fields");
+if (!/id="f" action="#enquiry" method="post" autocomplete="on"/.test(html) || !/id="c" name="class_course" required/.test(html) || !/id="learningPoint" name="learning_point" required/.test(html) || !/id="contactChoice" name="contact_choice" required/.test(html) || !/id="m" name="question" rows="3" maxlength="400"/.test(html)) fail("admission form must keep named, bounded and required course/contact fields");
 else pass("admission form has named fields, required selections and a bounded question");
 if (!html.includes('<script src="assets/ecat-security.js" defer></script>')) fail("browser-side form hardening script is not loaded");
 else pass("browser-side form hardening script is loaded");
@@ -417,6 +435,24 @@ if (!worker.includes("MAX_BODY_BYTES") || !worker.includes("16_384")) fail("Mitr
 else pass("Mitra streamed request body size limit exists");
 if (!worker.includes('parsed.protocol === "https:"')) fail("Mitra source URL HTTPS validation missing");
 else pass("Mitra search citations are restricted to HTTPS URLs");
+if (!worker.includes("BOARD_OPTIONS") || !worker.includes("CLASS_OPTIONS") || !worker.includes("SUBJECT_OPTIONS") ||
+    !worker.includes("allowedOption(body.board") || !worker.includes("allowedOption(body.classLevel") || !worker.includes("allowedOption(body.subject")) {
+  fail("Mitra board, class and subject context must use explicit allowlists");
+} else pass("Mitra board, class and subject context uses explicit allowlists");
+if (!worker.includes("MAX_HISTORY_ITEMS") || !worker.includes("Quoted prior Mitra reply (unverified; client-provided)") ||
+    !worker.includes("UNVERIFIED CLIENT-SUPPLIED CHAT HISTORY") || worker.includes("...cleanHistory(body.history)")) {
+  fail("Mitra chat history must be bounded and passed as unverified quoted context, not client-controlled assistant roles");
+} else pass("Mitra chat history is bounded and cannot inject client-controlled assistant-role messages");
+if (!worker.includes("normalizeAllowedOrigin") || !worker.includes("parsed.origin")) fail("Mitra ALLOWED_ORIGIN must be URL-normalized and safely validated");
+else pass("Mitra ALLOWED_ORIGIN is normalized and validated");
+if (!worker.includes('request.method !== "GET"') || !worker.includes('path === "/health"')) fail("Mitra health endpoint must be GET-only");
+else pass("Mitra health endpoint is GET-only");
+if (!worker.includes("if (!ip) return json") || worker.includes('|| "unknown"')) fail("Mitra must fail closed when the Cloudflare client IP header is absent");
+else pass("Mitra fails closed instead of pooling headerless clients into an unknown rate-limit bucket");
+if (worker.indexOf("await verifyTurnstile") < 0 || worker.indexOf("if (abusive(question))") < worker.indexOf("await verifyTurnstile")) fail("Mitra abuse moderation must run only after Turnstile verification");
+else pass("Mitra Turnstile verification precedes the abuse moderation response");
+if (!worker.includes("Tavily returned HTTP")) fail("Mitra must log non-2xx Tavily search responses");
+else pass("Mitra logs non-2xx Tavily responses");
 
 const mitraFront = read("assets/mitra-ai.js");
 if (/\.(?:innerHTML|outerHTML)\s*=|insertAdjacentHTML\s*\(|document\.write\s*\(/i.test(mitraFront)) {
@@ -594,6 +630,20 @@ else pass("old unreliable Google-photo archive previews have been removed");
 if ((performanceHomepage.match(/assets\/ecat-advertisement\.webp/g) || []).length < 3) {
   fail("homepage advertisement and social previews must reference the shared image asset");
 } else pass("homepage references the shared advertisement asset for slide and social previews");
+if (!html.includes('<meta property="og:image:width" content="960">') ||
+    !html.includes('<meta property="og:image:height" content="640">') ||
+    !html.includes('<meta property="og:image:type" content="image/webp">') ||
+    !html.includes('<meta name="twitter:image:alt"')) {
+  fail("social preview image dimensions, type or Twitter alternative text are missing");
+} else pass("social preview metadata describes the 960×640 WebP image and its alternative text");
+if (!html.includes('<meta property="og:locale:alternate" content="bn_IN">')) fail("Bengali alternate Open Graph locale is missing");
+else pass("Bengali alternate Open Graph locale is present");
+if (/google\.com\/maps\/[^"]*\?api=1&query=/.test(html)) fail("Google Maps query ampersands must be HTML-escaped");
+else pass("Google Maps query parameters are correctly HTML-escaped");
+const securityTxt = read(".well-known/security.txt");
+const securityExpiry = Date.parse(securityTxt.match(/^Expires:\s*(.+)$/mi)?.[1] || "");
+if (!Number.isFinite(securityExpiry) || securityExpiry <= Date.now()) fail("security.txt Expires date is missing or expired");
+else pass("security.txt has a valid future Expires date");
 
 
 for (const pageFile of pageFiles) {
@@ -606,6 +656,11 @@ if (!read("assets/mitra-ai.js").includes("value.length > 300") || /value.length 
 else pass("Mitra JavaScript enforces the 300-character message limit");
 if (/innerHTML\s*=|outerHTML\s*=|insertAdjacentHTML\s*\(/i.test(read("assets/mitra-ai.js") + read("assets/ecat-core.js"))) fail("Mitra/admission scripts must not inject user text through HTML");
 else pass("Mitra and admission scripts avoid unsafe HTML sinks");
+if (html.includes('<a href="https://wa.me/918101375578">8101375578</a>') ||
+    html.includes('<a href="https://wa.me/918900032981">8900032981</a>')) fail("footer WhatsApp links must use noopener/noreferrer when opened in a new tab");
+else pass("footer WhatsApp links have safe new-tab handling");
+if (!read("assets/mitra-ai.js").includes("(?<![\\d.])(?:\\+?91")) fail("Mitra Google-search privacy filter must use the narrower mobile-number pattern");
+else pass("Mitra Google-search privacy filter preserves ordinary long numbers");
 if (!read("assets/ecat-core.js").includes("cleanFormText") || !read("assets/ecat-core.js").includes("encodeURIComponent(body)") || !read("assets/ecat-core.js").includes("form.checkValidity()")) fail("admission form must trim bounded input, validate fields and URL-encode WhatsApp/email content");
 else pass("admission form trims, bounds, validates and URL-encodes enquiry messages");
 const securityFront = read("assets/ecat-security.js");

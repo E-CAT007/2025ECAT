@@ -66,5 +66,21 @@ for (const name of fs.readdirSync(output)) {
     throw new Error("Unexpected top-level file in Pages output: " + name);
   }
 }
+function collectStagedPaths(directory, prefix = "") {
+  const paths = [];
+  for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+    const relative = prefix ? prefix + "/" + entry.name : entry.name;
+    paths.push(relative);
+    if (entry.isDirectory()) paths.push(...collectStagedPaths(path.join(directory, entry.name), relative));
+  }
+  return paths;
+}
+const stagedPaths = collectStagedPaths(output);
+const forbiddenSegments = new Set(["mitra-worker", "scripts", ".github"]);
+for (const stagedPath of stagedPaths) {
+  if (stagedPath.split("/").some(segment => forbiddenSegments.has(segment))) {
+    throw new Error("Private project source entered Pages output: " + stagedPath);
+  }
+}
 console.log("PASS: staged the approved ECAT website, Games hub and selected game pages.");
 console.log("PASS: excluded Worker source, setup notes, CI scripts and legacy login demos.");

@@ -53,6 +53,9 @@ jobs:
           path: browser-artifacts/
           if-no-files-found: ignore
 
+      - name: Test Mitra Worker request security and history handling
+        run: node --test tests/mitra-worker.test.mjs
+
       - name: Check JavaScript syntax
         run: |
           node --check assets/ecat-core.js

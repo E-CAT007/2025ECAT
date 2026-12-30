@@ -1,4 +1,4 @@
-/* ECAT MITRA — AI Study Tutor front-end bridge.
+/* ECAT MITRA — AI Website Information Assistant front-end bridge.
    The Worker endpoint is public; all provider API keys stay in Cloudflare Secrets. */
 (() => {
   "use strict";
@@ -17,7 +17,7 @@
 
   const MITRA_READY = Boolean(MITRA_API_ENDPOINT && TURNSTILE_SITE_KEY);
   window.ECAT_MITRA_AI_ENABLED = MITRA_READY;
-  const mitraTitle = MITRA_READY ? "Mitra · AI Study Tutor" : "Mitra · Student Learning Assistant";
+  const mitraTitle = MITRA_READY ? "Mitra · ECAT Information Assistant" : "Mitra · Student Learning Assistant";
   const launchTitle = document.querySelector("#ab .mitra-launch-copy strong");
   const panelTitle = document.querySelector("#chat .mitra-heading strong");
   if (launchTitle) launchTitle.textContent = mitraTitle;
@@ -108,7 +108,7 @@
       wrap.append(note);
     }
     const google = document.createElement("a");
-    const safeSearchText = String(question || "").replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[email]").replace(/(?:\+?\d[\d\s().-]{7,}\d)/g, "[phone number]").slice(0, 1200);
+    const safeSearchText = String(question || "").replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[email]").replace(/(?<![\d.])(?:\+?91[\s.-]?)?[6-9]\d{4}[\s.-]?\d{5}(?![\d.])/g, "[phone number]").slice(0, 1200);
     google.href = "https://www.google.com/search?q=" + encodeURIComponent(safeSearchText);
     google.target = "_blank";
     google.rel = "noopener noreferrer";
@@ -286,6 +286,6 @@
   }
 
   if (status) status.textContent = MITRA_READY
-    ? "Mitra AI Study Tutor is connected. Choose your board and class, then ask anything about learning."
+    ? "Mitra AI Information Assistant is connected. Ask about ECAT classes, boards, centres, admission, fees or contact details."
     : (localHelpStatus[byId("helpLang")?.value || "bi"] || localHelpStatus.en);
 })();
