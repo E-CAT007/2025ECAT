@@ -162,6 +162,7 @@
   controls.append(state);
   dock.append(toggle,controls);
   document.body.append(dock);
+  if(document.querySelector(".bar")) document.body.classList.add("ecat-home-sound");
 
   toggle.addEventListener("click",()=>{
     const expanded=toggle.getAttribute("aria-expanded")!=="true";
