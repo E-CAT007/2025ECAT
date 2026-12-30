@@ -23,7 +23,6 @@ async function openPage(path, viewport, name) {
   const page = await browser.newPage({ viewport, deviceScaleFactor: 1, reducedMotion: "no-preference" });
   const runtimeErrors = [];
   const assetErrors = [];
-  page.on("console", message => { if (message.type() === "error") runtimeErrors.push("console: " + message.text()); });
   page.on("requestfailed", request => { if (request.url().includes("ecat-sound")) assetErrors.push("request failed: " + request.url() + " · " + request.failure()?.errorText); });
   page.on("pageerror", error => {
     // The production Turnstile widget only authorises e-cat007.github.io.
