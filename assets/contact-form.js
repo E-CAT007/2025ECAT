@@ -95,8 +95,6 @@
         script = document.createElement("script");
         createdScript = true;
         script.src = scriptPrefix + "?render=explicit";
-        script.async = true;
-        script.defer = true;
         script.onload = loaded;
         script.onerror = failed;
         document.head.append(script);
