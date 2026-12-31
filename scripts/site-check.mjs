@@ -303,7 +303,7 @@ if (!mitraUxCss.includes("min-height:0") ||
   fail("Mitra panel must keep fixed controls visible and give the transcript/topics independent scroll areas");
 } else pass("Mitra panel uses shrinkable transcript scrolling and a capped, independently scrollable topics list");
 if (!mitraUxCss.includes("bottom:calc(12px + env(safe-area-inset-bottom,0px))") ||
-    !mitraUxCss.includes("calc(100dvh - 24px - env(safe-area-inset-bottom,0px))")) {
+    !mitraUxCss.includes("calc(100dvh - 64px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))")) {
   fail("Mitra panel must fit inside the dynamic viewport and respect mobile safe areas");
 } else pass("Mitra panel is bounded by the visible viewport and mobile safe area");
 if (!mitraBridgeSource.includes("For subject doubts, contact our teachers on WhatsApp: 8101375578.") ||
