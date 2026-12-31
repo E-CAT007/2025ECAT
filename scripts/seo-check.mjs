@@ -203,7 +203,8 @@ for (const file of PAGE_FILES) {
   }
 }
 for (const tag of tags(pageData.get("index.html"),"img").filter(tag => attr(tag,"src") === "assets/mitra-human-teacher.webp")) {
-  if (!attr(tag,"alt") || !attr(tag,"loading")) fail("Mitra human-teacher avatar requires descriptive alt and lazy loading");
+  const decorative = attr(tag,"aria-hidden") === "true" && attr(tag,"role") === "presentation" && !attr(tag,"alt");
+  if ((!attr(tag,"alt") && !decorative) || !attr(tag,"loading")) fail("Mitra human-teacher images require descriptive alt text or explicit decorative semantics, plus lazy loading");
 }
 if (failures.length) {
   console.error("\nSEO validation failures:");
