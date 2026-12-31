@@ -249,7 +249,7 @@ try {
         if (label === "desktop") {
           const mitraRemoteRequests = [];
           page.on("request", request => {
-            if (/challenges\\.cloudflare\\.com|ecat-mitra(?:-api)?\\.ecat007\\.workers\\.dev/.test(request.url())) {
+            if (/challenges\.cloudflare\.com|ecat-mitra(?:-api)?\.ecat007\.workers\.dev/.test(request.url())) {
               mitraRemoteRequests.push(request.url());
             }
           });
