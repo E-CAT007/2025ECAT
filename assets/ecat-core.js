@@ -704,13 +704,9 @@
     return 'unknown';
   }
   let inappropriateAttempts=0;
-  let lastLocalMitraAction=0;
   function askMitra(question){
     const message=String(question??'').replace(/[\u0000-\u001F\u007F]/g,' ').replace(/\s+/g,' ').trim().slice(0,300);
     if(message.length<2){if(helpStatus)helpStatus.textContent='Please enter at least two characters.';return;}
-    const now=Date.now();
-    if(now-lastLocalMitraAction<250){if(helpStatus)helpStatus.textContent='Please wait a moment before sending another question.';return;}
-    lastLocalMitraAction=now;
     const q=message;
     const lang=helpLanguage();
     const abusive=/(\b(?:fuck|fucking|motherfucker|bitch|bastard|asshole|cunt|dickhead|slut|whore|nigger|faggot|madarchod|bhenchod|behenchod|chutiya|gaand|gandu|harami|randi|bhosd)\b|চোদা|চুদ|খানকি|মাগি|বোকাচোদা|হারামজাদা)/i.test(q);
