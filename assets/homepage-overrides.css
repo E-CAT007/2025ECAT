@@ -338,13 +338,13 @@ header.hero::before{
 /* Mitra full-panel layout: keep controls fixed and let only the transcript/topics scroll. */
 #chat.mitra-panel{
   bottom:calc(12px + env(safe-area-inset-bottom,0px));
-  height:min(690px,calc(100vh - 64px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)));
-  max-height:calc(100vh - 64px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+  height:min(690px,calc(100vh - 88px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)));
+  max-height:calc(100vh - 88px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
 }
 @supports(height:100dvh){
   #chat.mitra-panel{
-    height:min(690px,calc(100dvh - 64px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)));
-    max-height:calc(100dvh - 64px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+    height:min(690px,calc(100dvh - 88px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)));
+    max-height:calc(100dvh - 88px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
   }
 }
 #chat>.mitra-header,

@@ -575,7 +575,10 @@ try {
             "This sample checks that a lengthy conversation scrolls inside the transcript instead of pushing controls out of the panel.";
           log.append(message);
         }
+        // Let Mitra's observer add safe per-reply Listen controls before measuring.
+        await new Promise(resolve => requestAnimationFrame(resolve));
         log.scrollTop = log.scrollHeight;
+        await new Promise(resolve => requestAnimationFrame(resolve));
       });
       const longChat = await panelPage.evaluate(() => {
         const log = document.querySelector("#log");

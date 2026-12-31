@@ -340,12 +340,19 @@
   }
 
   async function tryServerStudioSpeech(text, language, session) {
-    if (!MITRA_TTS_URL || !/^https:\/\//i.test(MITRA_TTS_URL)) return false;
+    const languageKey = String(language || "").toLowerCase();
+    const studioLanguage = ({
+      bn: "bn-IN", "bn-in": "bn-IN",
+      en: "en-IN", "en-in": "en-IN",
+      hi: "hi-IN", "hi-in": "hi-IN"
+    })[languageKey] || "";
+    // Bilingual replies stay on script-aware browser voices rather than one server voice.
+    if (!MITRA_TTS_URL || !/^https:\/\//i.test(MITRA_TTS_URL) || !studioLanguage) return false;
     try {
       const response = await fetch(MITRA_TTS_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text, language }),
+        body: JSON.stringify({ text, language: studioLanguage }),
         signal: AbortSignal.timeout(8000)
       });
       if (session !== speechSession) return true;
