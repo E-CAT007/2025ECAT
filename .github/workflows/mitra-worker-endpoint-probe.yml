@@ -1,0 +1,34 @@
+name: Temporary Mitra Worker endpoint probe
+
+on:
+  push:
+    branches:
+      - probe/mitra-worker-endpoints-20261231
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Probe Worker routes without secrets or valid Turnstile tokens
+        shell: bash
+        run: |
+          set +e
+          for base in "https://ecat-mitra-api.ecat007.workers.dev" "https://ecat-mitra.ecat007.workers.dev"; do
+            echo "=== $base ==="
+            for path in "/" "/health" "/chat"; do
+              echo "--- GET $path"
+              curl --silent --show-error --max-time 10 -H "Origin: https://e-cat007.github.io" -w "\\nHTTP %{http_code}\\n" "$base$path" | head -c 1200
+              echo
+            done
+            echo "--- POST /chat (intentionally invalid probe token; no real AI request expected)"
+            curl --silent --show-error --max-time 10 -X POST "$base/chat" \
+              -H "Origin: https://e-cat007.github.io" \
+              -H "Content-Type: application/json" \
+              --data '{"question":"endpoint probe","language":"en","board":"Not selected","classLevel":"Not selected","subject":"General","turnstileToken":"invalid-probe-token","history":[]}' \
+              -w "\\nHTTP %{http_code}\\n" | head -c 1200
+            echo
+          done
