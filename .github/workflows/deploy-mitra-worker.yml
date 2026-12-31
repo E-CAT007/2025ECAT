@@ -31,12 +31,11 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           TURNSTILE_SECRET_KEY: ${{ secrets.TURNSTILE_SECRET_KEY }}
-          TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
           TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
         run: |
           set -euo pipefail
           missing=()
-          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID TURNSTILE_SECRET_KEY TAVILY_API_KEY; do
+          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID TURNSTILE_SECRET_KEY; do
             if [ -z "${!name:-}" ]; then
               missing+=("$name")
             fi
@@ -59,10 +58,8 @@ jobs:
           command: deploy
           secrets: |
             TURNSTILE_SECRET_KEY
-            TAVILY_API_KEY
         env:
           TURNSTILE_SECRET_KEY: ${{ secrets.TURNSTILE_SECRET_KEY }}
-          TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
 
       - name: Connect the public website to the deployed Worker
         env:

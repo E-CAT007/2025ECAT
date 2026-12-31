@@ -1,0 +1,28 @@
+name: Configure ECAT Mitra Turnstile Managed mode
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/configure-mitra-turnstile.yml"
+      - "scripts/configure-mitra-turnstile.mjs"
+
+permissions:
+  contents: read
+
+jobs:
+  configure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out ECAT
+        uses: actions/checkout@v7
+
+      - name: Set the existing Turnstile widget to Managed mode
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
+        run: node scripts/configure-mitra-turnstile.mjs

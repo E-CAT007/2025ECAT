@@ -27,7 +27,6 @@
   const chatForm = document.getElementById("cf");
   const chatInput = document.getElementById("ci");
   const chatStatus = document.getElementById("helpStatus");
-  let lastChatSubmit = 0;
 
   if (chatInput) {
     chatInput.type = "text";
@@ -51,14 +50,8 @@
         return;
       }
       chatInput.setCustomValidity("");
-      const now = Date.now();
-      if (now - lastChatSubmit < 1500) {
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        if (chatStatus) chatStatus.textContent = "Please wait a moment before sending another question.";
-        return;
-      }
-      lastChatSubmit = now;
+      // Do not delay local ECAT answers or the Advanced AI toggle's WhatsApp handoff.
+      // Worker-side rate limiting protects any remote AI request.
     }, true);
   }
 })();
