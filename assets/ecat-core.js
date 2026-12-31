@@ -666,12 +666,16 @@
   const academicQuickLabels={bi:['Explain a topic / বুঝিয়ে দাও','Solve a question','Exam answer','Project / homework','Grammar help','Maths & Science','Board syllabus','Current affairs'],bn:['বিষয় বুঝিয়ে দাও','প্রশ্ন সমাধান','পরীক্ষার উত্তর','প্রজেক্ট / হোমওয়ার্ক','ব্যাকরণ','অঙ্ক ও বিজ্ঞান','বোর্ডের সিলেবাস','সাম্প্রতিক ঘটনা'],en:['Explain a topic','Solve a question','Exam-style answer','Project / homework','Grammar help','Maths & Science','Board syllabus','Current affairs'],hi:['विषय समझाएँ','प्रश्न हल करें','परीक्षा का उत्तर','प्रोजेक्ट / होमवर्क','व्याकरण','गणित और विज्ञान','बोर्ड पाठ्यक्रम','समसामयिक घटनाएँ']};
   function helpLanguage(){return helpLang?.value||'bi';}
   function addMessage(text,isUser=false){
-    const p=document.createElement('p');p.textContent=text;p.className=isUser?'me':'bot-message';helpLog?.append(p);if(helpLog)helpLog.scrollTop=helpLog.scrollHeight;return p;
+    const p=document.createElement('p');p.className=isUser?'me':'bot-message';p.dataset.mitraRawText=String(text??'');
+    if(window.ECATMitraVoice?.formatMitraMessage)window.ECATMitraVoice.formatMitraMessage(p,text);else p.textContent=text;
+    helpLog?.append(p);if(helpLog)helpLog.scrollTop=helpLog.scrollHeight;return p;
   }
   function speakReply(text){
-    if(!byId('speakReplies')?.checked||!('speechSynthesis'in window))return;
+    if(!byId('speakReplies')?.checked)return;
+    if(window.ECATMitraVoice?.speak){void window.ECATMitraVoice.speak(text,helpLanguage());return;}
+    if(!('speechSynthesis'in window))return;
     speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(text);
-    const lang=helpLanguage();utterance.lang=lang==='hi'?'hi-IN':lang==='en'?'en-IN':'bn-IN';utterance.rate=.95;utterance.pitch=1.02;speechSynthesis.speak(utterance);
+    const lang=helpLanguage();utterance.lang=lang==='hi'?'hi-IN':lang==='en'?'en-IN':'bn-IN';utterance.rate=.92;utterance.pitch=.98;speechSynthesis.speak(utterance);
   }
   function addSectionLink(key){
     const targets={

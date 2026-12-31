@@ -303,7 +303,7 @@ if (!mitraUxCss.includes("min-height:0") ||
   fail("Mitra panel must keep fixed controls visible and give the transcript/topics independent scroll areas");
 } else pass("Mitra panel uses shrinkable transcript scrolling and a capped, independently scrollable topics list");
 if (!mitraUxCss.includes("bottom:calc(12px + env(safe-area-inset-bottom,0px))") ||
-    !mitraUxCss.includes("calc(100dvh - 64px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))")) {
+    !/calc\(100dvh - (?:64|88)px - env\(safe-area-inset-top,0px\) - env\(safe-area-inset-bottom,0px\)\)/.test(mitraUxCss)) {
   fail("Mitra panel must fit inside the dynamic viewport and respect mobile safe areas");
 } else pass("Mitra panel is bounded by the visible viewport and mobile safe area");
 if (!mitraBridgeSource.includes("For subject doubts, contact our teachers on WhatsApp: 8101375578.") ||
@@ -608,8 +608,13 @@ else pass("Mitra logs non-2xx Tavily responses");
 const mitraFront = read("assets/mitra-ai.js");
 if (/\.(?:innerHTML|outerHTML)\s*=|insertAdjacentHTML\s*\(|document\.write\s*\(/i.test(mitraFront)) {
   fail("Mitra frontend contains an unsafe HTML-writing sink");
-} else if (mitraFront.includes("textContent = text") && mitraFront.includes("a.textContent = source.title")) {
-  pass("Mitra answer messages and source titles are rendered as text, not HTML");
+} else if (
+  mitraFront.includes("function formatMitraMessage(el, rawText)") &&
+  mitraFront.includes("span.textContent = line") &&
+  mitraFront.includes("formatMitraMessage(p, text)") &&
+  mitraFront.includes("a.textContent = source.title")
+) {
+  pass("Mitra answer messages and source titles are rendered as safe DOM text nodes, not HTML");
 } else {
   fail("Mitra safe text rendering pattern changed; requires manual security review");
 }
