@@ -18,6 +18,7 @@
   let widgetId = null;
   let turnstileToken = "";
   let tokenWaiter = null;
+  let challengeVisible = false;
 
   const clean = (value, limit) => String(value ?? "")
     .replace(/[\u0000-\u001F\u007F]/g, " ")
@@ -39,103 +40,142 @@
     resolve(token);
   }
 
+  function showWhatsAppFallback(message) {
+    setStatus(message, "error");
+    if (!status || status.querySelector(".admission-whatsapp-fallback")) return;
+    const link = document.createElement("a");
+    link.className = "admission-whatsapp-fallback";
+    link.href = "https://wa.me/918101375578?text=" + encodeURIComponent("Hello ECAT, I could not submit my admission enquiry through the website. Please guide me.");
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = " WhatsApp ECAT · 8101375578";
+    status.append(link);
+  }
+
   function loadTurnstile() {
     if (window.turnstile?.render) return Promise.resolve(window.turnstile);
     if (loadPromise) return loadPromise;
-
-    loadPromise = new Promise((resolve, reject) => {
-      const prefix = "https://challenges.cloudflare.com/turnstile/v0/api.js";
-      let script = [...document.scripts].find(item => item.src.startsWith(prefix));
-      const ready = () => {
-        if (window.turnstile?.ready) window.turnstile.ready(() => resolve(window.turnstile));
-        else if (window.turnstile?.render) resolve(window.turnstile);
-        else {
-          loadPromise = null;
-          reject(new Error("Cloudflare verification did not finish loading. Please refresh and try again."));
+    const scriptPrefix = "https://challenges.cloudflare.com/turnstile/v0/api.js";
+    const pending = new Promise((resolve, reject) => {
+      let script = Array.from(document.scripts || []).find(item => item.src && item.src.startsWith(scriptPrefix));
+      let createdScript = false;
+      let settled = false;
+      let timer;
+      const cleanup = () => {
+        clearTimeout(timer);
+        if (!script) return;
+        script.removeEventListener?.("load", loaded);
+        script.removeEventListener?.("error", failed);
+        if (createdScript) { script.onload = null; script.onerror = null; }
+      };
+      const finish = (error, api) => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        if (error) {
+          if (createdScript && script?.parentNode) script.parentNode.removeChild(script);
+          reject(error);
+        } else resolve(api);
+      };
+      const loaded = () => {
+        const api = window.turnstile;
+        if (!api || typeof api.render !== "function") {
+          finish(new Error("Cloudflare verification loaded without its render API. Please refresh and try again."));
+          return;
         }
+        finish(null, api);
       };
-      const failed = () => {
-        loadPromise = null;
-        reject(new Error("Cloudflare verification could not load. Check your connection and try again."));
-      };
+      const failed = () => finish(new Error("Cloudflare verification could not load. Check your connection and try again."));
+      timer = setTimeout(() => finish(new Error("Cloudflare verification could not load within 10 seconds. Please try again.")), 10000);
       if (script) {
-        script.addEventListener("load", ready, { once: true });
+        script.addEventListener("load", loaded, { once: true });
         script.addEventListener("error", failed, { once: true });
-        if (window.turnstile?.render) ready();
+        if (window.turnstile?.render) loaded();
       } else {
         script = document.createElement("script");
-        script.src = prefix + "?render=explicit";
+        createdScript = true;
+        script.src = scriptPrefix + "?render=explicit";
         script.async = true;
         script.defer = true;
-        script.onload = ready;
+        script.onload = loaded;
         script.onerror = failed;
         document.head.append(script);
       }
     });
+    loadPromise = pending.catch(error => { loadPromise = null; throw error; });
     return loadPromise;
+  }
+
+  function markChallengeVisible() {
+    challengeVisible = true;
+    if (!tokenWaiter) return;
+    clearTimeout(tokenWaiter.timer);
+    const waiter = tokenWaiter;
+    waiter.timer = setTimeout(() => {
+      if (tokenWaiter !== waiter) return;
+      tokenWaiter = null;
+      waiter.resolve("");
+    }, 60000);
   }
 
   async function ensureWidget() {
     if (widgetId !== null) return;
     if (!widgetContainer) throw new Error("The enquiry security-check area is missing.");
     const api = await loadTurnstile();
-    await new Promise((resolve, reject) => {
-      const render = () => {
-        if (widgetId !== null) return resolve();
-        try {
-          widgetId = api.render(widgetContainer, {
-            sitekey: TURNSTILE_SITE_KEY,
-            execution: "render",
-            appearance: "interaction-only",
-            size: "flexible",
-            retry: "auto",
-            "before-interactive-callback": () => setStatus("Cloudflare needs a quick human check before the enquiry can be sent."),
-            callback: token => {
-              turnstileToken = token;
-              finishToken(token);
-              setStatus("Security check completed. Your enquiry is ready to send.", "success");
-            },
-            "error-callback": code => {
-              turnstileToken = "";
-              console.warn("ECAT enquiry Turnstile error:", code || "unknown");
-              setStatus("Cloudflare verification is retrying. Please keep this form open.", "error");
-              return false;
-            },
-            "expired-callback": () => {
-              turnstileToken = "";
-              setStatus("The security check expired. Please submit again.", "error");
-            },
-            "timeout-callback": () => {
-              turnstileToken = "";
-              setStatus("Please complete the security check shown above.", "error");
-            }
-          });
-          if (widgetId === undefined || widgetId === null) throw new Error("Cloudflare did not create the enquiry widget.");
-          resolve();
-        } catch (error) {
-          reject(error);
-        }
-      };
-      if (typeof api.ready === "function") api.ready(render);
-      else render();
+    if (typeof api.render !== "function") throw new Error("Cloudflare verification is unavailable. Please refresh and try again.");
+    widgetId = api.render(widgetContainer, {
+      sitekey: TURNSTILE_SITE_KEY,
+      execution: "render",
+      appearance: "interaction-only",
+      size: "flexible",
+      retry: "auto",
+      "before-interactive-callback": () => {
+        markChallengeVisible();
+        setStatus("Cloudflare needs a quick human check before the enquiry can be sent.");
+      },
+      callback: token => {
+        turnstileToken = token;
+        finishToken(token);
+        setStatus("Security check completed. Your enquiry is ready to send.", "success");
+      },
+      "error-callback": code => {
+        turnstileToken = "";
+        console.warn("ECAT enquiry Turnstile error:", code || "unknown");
+        setStatus("Cloudflare verification is retrying. Please keep this form open.", "error");
+        return false;
+      },
+      "expired-callback": () => {
+        turnstileToken = "";
+        setStatus("The security check expired. Please submit again.", "error");
+      },
+      "timeout-callback": () => {
+        turnstileToken = "";
+        setStatus("Please complete the security check shown above.", "error");
+      }
     });
+    if (widgetId === undefined || widgetId === null) {
+      widgetId = null;
+      throw new Error("Cloudflare did not create the enquiry widget.");
+    }
   }
 
-  function waitForToken(timeoutMs = 45000) {
+  function waitForToken() {
     if (turnstileToken) return Promise.resolve(turnstileToken);
     if (tokenWaiter) return tokenWaiter.promise;
     let resolveWait;
     const promise = new Promise(resolve => { resolveWait = resolve; });
-    const timer = setTimeout(() => {
+    const waiter = { promise, resolve: resolveWait, timer: null };
+    waiter.timer = setTimeout(() => {
+      if (tokenWaiter !== waiter) return;
       tokenWaiter = null;
       resolveWait("");
-    }, timeoutMs);
-    tokenWaiter = { promise, resolve: resolveWait, timer };
+    }, challengeVisible ? 60000 : 10000);
+    tokenWaiter = waiter;
     return promise;
   }
 
   form.addEventListener("focusin", () => {
-    ensureWidget().catch(error => setStatus(error.message || "Security verification is unavailable.", "error"));
+    ensureWidget().catch(error => showWhatsAppFallback(error.message || "Security verification is unavailable."));
   }, { once: true });
 
   form.addEventListener("submit", async (event) => {
@@ -170,7 +210,7 @@
       let token = turnstileToken || "";
       if (!token) token = await waitForToken();
       if (!token) {
-        setStatus("Cloudflare needs a human check. Complete the check above and press Send again.", "error");
+        showWhatsAppFallback("Cloudflare needs a human check. Complete the check above and press Send again.");
         return;
       }
 
@@ -224,7 +264,7 @@
         : " Message ECAT coaching team on WhatsApp";
       status?.append(whatsappLink);
     } catch (error) {
-      setStatus(error?.message || "Network error. Please try again or contact ECAT by phone or WhatsApp.", "error");
+      showWhatsAppFallback(error?.message || "Network error. Please try again or contact ECAT by phone or WhatsApp.");
     } finally {
       busy = false;
       form.removeAttribute("aria-busy");
@@ -233,6 +273,7 @@
         submitButton.textContent = originalButtonText;
       }
       turnstileToken = "";
+      challengeVisible = false;
       if (window.turnstile && widgetId !== null) {
         try { window.turnstile.reset(widgetId); } catch (_) {}
       }
