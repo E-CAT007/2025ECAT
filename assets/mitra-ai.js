@@ -521,6 +521,7 @@
       tokenSubmitted = true;
 
       if (status) status.textContent = progress.writing;
+      pending.textContent = progress.writing;
       if (sendButton) sendButton.textContent = "Writing…";
       const data = await postWithWorkerFailover(payload);
       pending.remove();
