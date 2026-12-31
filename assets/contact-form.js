@@ -85,7 +85,6 @@
         try {
           widgetId = api.render(widgetContainer, {
             sitekey: TURNSTILE_SITE_KEY,
-            action: "admission-enquiry",
             execution: "render",
             appearance: "interaction-only",
             size: "flexible",
