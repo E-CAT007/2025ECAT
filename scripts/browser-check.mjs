@@ -67,6 +67,9 @@ async function openPage(path, viewport, name) {
   }
   if (path === "index.html") {
     record(await page.locator("#contactEmail").isVisible() && await page.locator("#contactEmail").getAttribute("type") === "email", name + ": admission form exposes the parent/guardian email field");
+    record(await page.locator("#guardianConsent").isVisible() && await page.locator("#guardianConsent").getAttribute("required") !== null, name + ": admission form visibly requires parent/guardian consent");
+    const mitraGuardOrder = await page.evaluate(() => { const scripts = Array.from(document.scripts).map(script => script.getAttribute("src")); return scripts.indexOf("assets/mitra-guard.js") >= 0 && scripts.indexOf("assets/mitra-guard.js") < scripts.indexOf("assets/mitra-ai.js"); });
+    record(mitraGuardOrder, name + ": timeout-safe Mitra guard loads before the AI bridge");
     record(await page.locator("#f button[type='submit']").count() === 1 && await page.locator(".cf-turnstile").count() === 1, name + ": one secure submit action and one Turnstile widget are present");
     const arcadeCards = page.locator(".ecat-arcade-card");
     record(await arcadeCards.count() === 4, name + ": all four featured game experiences are present");
