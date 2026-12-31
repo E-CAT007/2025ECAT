@@ -499,7 +499,8 @@ try {
           top: panelRect.top, bottom: panelRect.bottom,
           left: panelRect.left, right: panelRect.right,
           height: panelRect.height, scrollHeight: panel.scrollHeight,
-          clientHeight: panel.clientHeight
+          clientHeight: panel.clientHeight,
+          pageNavBottom: document.querySelector("nav.top.desk")?.getBoundingClientRect().bottom ?? 0
         },
         elements,
         log: {
@@ -526,6 +527,8 @@ try {
       panelState.panel.left >= -1 &&
       panelState.panel.right <= width + 1;
     record(withinViewport, "Mitra layout " + label + ": complete panel remains inside viewport");
+    record(panelState.panel.top >= panelState.panel.pageNavBottom + 2,
+      "Mitra layout " + label + ": panel clears the sticky page navigation");
     record(panelState.panel.scrollHeight <= panelState.panel.clientHeight + 1,
       "Mitra layout " + label + ": panel content does not extend beyond its scroll viewport");
     const clipped = panelState.elements.filter(item =>
