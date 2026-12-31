@@ -734,6 +734,12 @@
     if(key==='googlePhotos'){const box=document.createElement('div');box.className='mitra-handoff';addLink(box,'Open ECAT Google photos ↗','https://www.google.com/maps/search/?api=1&query=ECAT%20Danrpur%20Hooghly&query_place_id=ChIJ09U2y-SL-DkRdmEpDDVVNIk');helpLog?.append(box);}
     speakReply(answer);
   }
+  // Expose the existing saved ECAT FAQ as a transparent fallback when live AI is blocked.
+  window.ECAT_MITRA_LOCAL_FALLBACK = function(question){
+    const key=answerKey(String(question??'').toLowerCase());
+    askMitra(question);
+    return key==='unknown'?'handoff':'faq';
+  };
   function buildQuickQuestions(){
     const holder=byId('q');if(!holder)return;holder.replaceChildren();
     ((window.ECAT_MITRA_AI_ENABLED?academicQuickLabels:quickLabels)[helpLanguage()]||(window.ECAT_MITRA_AI_ENABLED?academicQuickLabels:quickLabels).bi).forEach(label=>{
