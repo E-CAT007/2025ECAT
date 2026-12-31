@@ -81,3 +81,40 @@ html{width:100%;max-width:100%;overflow-x:clip}body{width:100%;max-width:100%;ov
   color:transparent!important;
   -webkit-text-fill-color:transparent!important;
 }
+
+
+/* Keep generated title words intact on phones and cover the decorative canvas at the footer. */
+.kinetic-word{
+  display:inline-block;
+  white-space:nowrap;
+}
+.activities-footer{
+  position:relative;
+  z-index:100;
+  isolation:isolate;
+  background:rgba(3,7,18,.97);
+  color:#cbd5e1;
+}
+.activities-footer .activities-copyright{
+  margin:0;
+  padding:10px 16px 2px;
+  color:#f1f5f9;
+  font-size:1rem;
+  line-height:1.5;
+}
+.toast{
+  z-index:110;
+}
+@media(max-width:430px){
+  #welcomeView #kineticTitle{
+    max-width:100%;
+    font-size:clamp(1.8rem,8.8vw,2.3rem);
+    line-height:1.14;
+    overflow-wrap:normal;
+    word-break:normal;
+    hyphens:none;
+  }
+  #welcomeView #kineticTitle>div{
+    max-width:100%;
+  }
+}
