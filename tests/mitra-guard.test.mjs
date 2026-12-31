@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import vm from "node:vm";
 
 const source = await readFile(new URL("../assets/mitra-guard.js", import.meta.url), "utf8");
+const bridge = await readFile(new URL("../assets/mitra-ai.js", import.meta.url), "utf8");
 
 function loadGuard(fetchImpl = async () => ({
   ok: true,
