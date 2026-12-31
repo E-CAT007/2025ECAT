@@ -364,10 +364,23 @@ try {
           const logFont = await page.locator("#log p").first().evaluate(el => getComputedStyle(el).fontSize);
           const logSizing = await page.locator("#log").evaluate(el => {
             const style = getComputedStyle(el);
-            return { minHeight: style.minHeight, maxHeight: style.maxHeight, overflowY: style.overflowY };
+            return {
+              minHeight: style.minHeight,
+              maxHeight: style.maxHeight,
+              overflowY: style.overflowY,
+              flexGrow: style.flexGrow,
+              flexBasis: style.flexBasis
+            };
           });
-          record(logSizing.minHeight === "240px" && logSizing.maxHeight !== "none" && logSizing.overflowY === "auto",
-            "Mitra reply area has a 240px minimum, a viewport-relative maximum and vertical scrolling");
+          record(logSizing.minHeight === "0px" && logSizing.maxHeight === "none" &&
+            logSizing.overflowY === "auto" && logSizing.flexGrow === "1" && logSizing.flexBasis === "0px",
+            "Mitra transcript can shrink inside the panel and scroll independently");
+          const topicsSizing = await page.locator("#q").evaluate(el => {
+            const style = getComputedStyle(el);
+            return { maxHeight: style.maxHeight, overflowY: style.overflowY };
+          });
+          record(topicsSizing.maxHeight === "92px" && topicsSizing.overflowY === "auto",
+            "Mitra suggested topics have a bounded, independently scrollable area");
           record(Number.parseFloat(logFont) >= 15, "Mitra replies use comfortable reading text");
 
           await page.locator("#ci").fill("What classes does ECAT offer?");
@@ -437,6 +450,135 @@ try {
     }
   }
 
+
+  // Measure the complete Mitra panel at desktop, tablet and narrow mobile sizes.
+  for (const [width, height] of [
+    [320, 700], [360, 800], [375, 812], [390, 844], [430, 932],
+    [768, 1024], [1280, 720], [1280, 937], [1366, 768], [1920, 1080]
+  ]) {
+    const label = width + "x" + height;
+    const panelPage = await browser.newPage({
+      viewport: { width, height },
+      deviceScaleFactor: 1,
+      reducedMotion: "reduce"
+    });
+    await panelPage.route("https://challenges.cloudflare.com/turnstile/v0/api.js*", route => route.abort());
+    const response = await panelPage.goto(new URL("index.html", base).href, { waitUntil: "domcontentloaded" });
+    record(Boolean(response && response.status() === 200), "Mitra layout " + label + ": homepage loads");
+    const opener = width <= 760 ? panelPage.locator("#barMitraOpen") : panelPage.locator("#ab");
+    await opener.click();
+    await panelPage.locator("#chat").waitFor({ state: "visible" });
+
+    const panelState = await panelPage.evaluate(() => {
+      const panel = document.querySelector("#chat");
+      const panelRect = panel.getBoundingClientRect();
+      const selectors = [
+        ".mitra-header", "#helpStatus", "#mitra-context-row", "#mitra-advanced-row",
+        "#log", "#q", "#cf", ".mitra-voice-controls", "#mitra-note"
+      ];
+      const elements = selectors.map(selector => {
+        const el = panel.querySelector(selector);
+        if (!el) return { selector, missing: true };
+        const style = getComputedStyle(el);
+        const rect = el.getBoundingClientRect();
+        return {
+          selector,
+          hidden: el.hidden || style.display === "none" || style.visibility === "hidden",
+          top: rect.top,
+          bottom: rect.bottom,
+          left: rect.left,
+          right: rect.right,
+          height: rect.height
+        };
+      });
+      const logStyle = getComputedStyle(document.querySelector("#log"));
+      const topicsStyle = getComputedStyle(document.querySelector("#q"));
+      return {
+        viewport: { width: innerWidth, height: innerHeight },
+        panel: {
+          top: panelRect.top, bottom: panelRect.bottom,
+          left: panelRect.left, right: panelRect.right,
+          height: panelRect.height, scrollHeight: panel.scrollHeight,
+          clientHeight: panel.clientHeight
+        },
+        elements,
+        log: {
+          minHeight: logStyle.minHeight, maxHeight: logStyle.maxHeight,
+          overflowY: logStyle.overflowY, flexGrow: logStyle.flexGrow
+        },
+        topics: {
+          maxHeight: topicsStyle.maxHeight, overflowY: topicsStyle.overflowY,
+          height: document.querySelector("#q").getBoundingClientRect().height
+        }
+      };
+    });
+    const withinViewport = panelState.panel.top >= -1 &&
+      panelState.panel.bottom <= height + 1 &&
+      panelState.panel.left >= -1 &&
+      panelState.panel.right <= width + 1;
+    record(withinViewport, "Mitra layout " + label + ": complete panel remains inside viewport");
+    record(panelState.panel.scrollHeight <= panelState.panel.clientHeight + 1,
+      "Mitra layout " + label + ": panel content does not extend beyond its scroll viewport");
+    const clipped = panelState.elements.filter(item =>
+      !item.missing && !item.hidden &&
+      (item.top < panelState.panel.top - 1 || item.bottom > panelState.panel.bottom + 1 ||
+       item.left < panelState.panel.left - 1 || item.right > panelState.panel.right + 1)
+    );
+    record(clipped.length === 0,
+      "Mitra layout " + label + ": header, status, context, AI toggle, chat, topics, input, voice and disclaimer are not clipped" +
+        (clipped.length ? " (" + clipped.map(item => item.selector).join(", ") + ")" : ""));
+    record(panelState.log.minHeight === "0px" && panelState.log.maxHeight === "none" &&
+      panelState.log.overflowY === "auto" && panelState.log.flexGrow === "1",
+      "Mitra layout " + label + ": transcript can shrink and scroll independently");
+    record(panelState.topics.maxHeight === "92px" && panelState.topics.overflowY === "auto" &&
+      panelState.topics.height <= 94,
+      "Mitra layout " + label + ": expanded suggested topics stay within their scroll cap");
+
+    await panelPage.locator("#mitra-advanced-toggle").click();
+    record(await panelPage.locator("#mitra-advanced-toggle").getAttribute("aria-pressed") === "true",
+      "Mitra layout " + label + ": Advanced AI toggle responds on the first click");
+    await panelPage.locator("#mitra-advanced-toggle").click();
+    record(await panelPage.locator("#mitra-advanced-toggle").getAttribute("aria-pressed") === "false",
+      "Mitra layout " + label + ": Advanced AI can be switched off again");
+
+    if (width === 390) {
+      await panelPage.evaluate(() => {
+        const log = document.querySelector("#log");
+        for (let index = 0; index < 24; index += 1) {
+          const message = document.createElement("p");
+          message.className = "bot-message";
+          message.textContent = "Long Mitra response line " + index + ". " +
+            "This sample checks that a lengthy conversation scrolls inside the transcript instead of pushing controls out of the panel.";
+          log.append(message);
+        }
+        log.scrollTop = log.scrollHeight;
+      });
+      const longChat = await panelPage.evaluate(() => {
+        const log = document.querySelector("#log");
+        const panel = document.querySelector("#chat");
+        return {
+          logOverflows: log.scrollHeight > log.clientHeight,
+          scrolledToBottom: Math.abs(log.scrollHeight - log.clientHeight - log.scrollTop) <= 3,
+          panelFits: panel.scrollHeight <= panel.clientHeight + 1,
+          sendVisible: (() => {
+            const rect = document.querySelector("#cf").getBoundingClientRect();
+            const p = panel.getBoundingClientRect();
+            return rect.top >= p.top && rect.bottom <= p.bottom;
+          })()
+        };
+      });
+      record(longChat.logOverflows && longChat.scrolledToBottom,
+        "Mitra 390x844: long conversation scrolls within the transcript");
+      record(longChat.panelFits && longChat.sendVisible,
+        "Mitra 390x844: long conversation does not push Send outside the panel");
+    }
+
+    await panelPage.screenshot({
+      path: artifacts + "/mitra-panel-" + label + ".png",
+      animations: "disabled"
+    });
+    await panelPage.close();
+  }
 
   // Exercise the admission form's human-check waiting -> ready -> second-tap flow.
   const admissionFormPage = await browser.newPage({ viewport: { width: 1280, height: 900 } });
@@ -552,16 +694,21 @@ try {
           callLeft: call.left, callRight: call.right,
           callWidth: call.width, callHeight: call.height,
           overflowX: style.overflowX, overflowY: style.overflowY,
-          flexWrap: style.flexWrap
+          flexWrap: style.flexWrap,
+          callTop: call.top,
+          firstLinkTop: el.querySelector("a").getBoundingClientRect().top
         };
       });
+      const expectedWrap = width >= 1100 ? "nowrap" : "wrap";
+      const sameRow = width < 1100 || Math.abs(navState.callTop - navState.firstLinkTop) <= 3;
       record(
         navState.callWidth > 0 && navState.callHeight > 0 &&
         navState.callLeft >= navState.navLeft - 1 &&
         navState.callRight <= navState.navRight + 1 &&
         navState.overflowX === "visible" && navState.overflowY === "visible" &&
-        navState.flexWrap === "wrap",
-        path + " " + width + "px: Call 7003818850 is fully visible in wrapping navigation"
+        navState.flexWrap === expectedWrap && sameRow,
+        path + " " + width + "px: Call 7003818850 is fully visible using the intended " +
+          (width >= 1100 ? "single-row" : "wrapping") + " navigation"
       );
       await page.close();
     }
