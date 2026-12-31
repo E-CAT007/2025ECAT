@@ -50,7 +50,7 @@ for(const pair of PAGES){
 
  const metaBy=(kind,key)=>{
   const tags=find(html,/<meta\b[^>]*>/gi).map(x=>x[0]);
-  return tags.find(t=>new RegExp(kind+"=[\\"']"+key+"[\\"']","i").test(t))||"";
+  return tags.find(t=>t.includes(kind+'="'+key+'"')||t.includes(kind+"='"+key+"'"))||"";
  };
  const ogSite=metaBy("property","og:site_name");
  const ogTitle=metaBy("property","og:title");
