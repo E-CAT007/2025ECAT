@@ -231,6 +231,17 @@
     return turnstileLoadPromise;
   }
 
+  // Warm the API connection when a visitor opens Mitra. Do not render a widget
+  // or request a token until an advanced question is actually submitted.
+  function preloadTurnstileForMitraOpen(event) {
+    if (!MITRA_READY || !advancedModeEnabled || !(event.target instanceof Element)) return;
+    if (!event.target.closest("#ab, #barMitraOpen, #methodMitraOpen")) return;
+    void loadTurnstileApi().catch(() => {
+      // If preloading fails, the normal submit path retries and shows the real error.
+    });
+  }
+  document.addEventListener("click", preloadTurnstileForMitraOpen, true);
+
   async function ensureTurnstileWidget() {
     if (!TURNSTILE_SITE_KEY) throw new Error("Mitra security verification is not configured.");
     const container = byId("mitra-turnstile");
@@ -472,8 +483,34 @@
       turnstileToken: ""
     };
 
-    if (status) status.textContent = "Preparing your advanced answer…";
-    const pending = addTextMessage("Mitra is checking your advanced question…", "bot-message mitra-pending");
+    const progress = ({
+      bi: {
+        checking: "আপনার প্রশ্নের quick security check চলছে…",
+        waiting: "Mitra আপনার প্রশ্নটি যাচাই করছে…",
+        writing: "Quick check complete ✓ — Mitra এখন উত্তর তৈরি করছে…"
+      },
+      bn: {
+        checking: "আপনার প্রশ্নের নিরাপত্তা যাচাই চলছে…",
+        waiting: "Mitra আপনার প্রশ্নটি যাচাই করছে…",
+        writing: "নিরাপত্তা যাচাই সম্পূর্ণ ✓ — এখন উত্তর তৈরি হচ্ছে…"
+      },
+      en: {
+        checking: "Checking your question securely…",
+        waiting: "Mitra is checking your question…",
+        writing: "Quick check complete ✓ — writing your answer…"
+      },
+      hi: {
+        checking: "आपके प्रश्न की सुरक्षा जाँच हो रही है…",
+        waiting: "Mitra आपके प्रश्न को जाँच रहा है…",
+        writing: "सुरक्षा जाँच पूरी ✓ — अब उत्तर तैयार हो रहा है…"
+      }
+    })[currentLanguage()] || {
+      checking: "Checking your question securely…",
+      waiting: "Mitra is checking your question…",
+      writing: "Quick check complete ✓ — writing your answer…"
+    };
+    if (status) status.textContent = progress.checking;
+    const pending = addTextMessage(progress.waiting, "bot-message mitra-pending");
     let tokenSubmitted = false;
 
     try {
@@ -483,8 +520,9 @@
       payload.turnstileToken = token;
       tokenSubmitted = true;
 
-      if (status) status.textContent = "Mitra is preparing your answer…";
-      if (sendButton) sendButton.textContent = "Please wait…";
+      if (status) status.textContent = progress.writing;
+      pending.textContent = progress.writing;
+      if (sendButton) sendButton.textContent = "Writing…";
       const data = await postWithWorkerFailover(payload);
       pending.remove();
 
