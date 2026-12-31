@@ -58,26 +58,30 @@
     return loading;
   }
 
-  // Returns a fresh, single-use token. It never silently bypasses verification.
-  async function getToken(container, sitekey, onInteraction) {
-    if (!container) throw new Error("Mitra verification container is missing.");
-    if (!sitekey) throw new Error("Mitra Turnstile site key is not configured.");
+  // Returns a fresh, single-use token. Script loading and human verification share
+  // one 10-second deadline, so the chat cannot wait 10 seconds twice.
+  function getToken(container, sitekey, onInteraction) {
+    if (!container) return Promise.reject(new Error("Mitra verification container is missing."));
+    if (!sitekey) return Promise.reject(new Error("Mitra Turnstile site key is not configured."));
 
-    const api = await loadTurnstile();
-    let id;
-    let timer;
-    try {
-      return await new Promise((resolve, reject) => {
-        let settled = false;
-        const finish = (error, token) => {
-          if (settled) return;
-          settled = true;
-          clearTimeout(timer);
-          if (error) reject(error);
-          else resolve(token);
-        };
+    return new Promise((resolve, reject) => {
+      let id;
+      let settled = false;
+      const timer = setTimeout(() => finish(new Error("Cloudflare verification timed out after 10 seconds.")), 10000);
 
-        timer = setTimeout(() => finish(new Error("Cloudflare verification timed out after 10 seconds.")), 10000);
+      const finish = (error, token) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        if (id !== undefined && id !== null && window.turnstile && typeof window.turnstile.remove === "function") {
+          try { window.turnstile.remove(id); } catch (_) {}
+        }
+        if (error) reject(error);
+        else resolve(token);
+      };
+
+      loadTurnstile().then(api => {
+        if (settled) return;
         try {
           id = api.render(container, {
             sitekey,
@@ -96,19 +100,12 @@
             "timeout-callback": () => finish(new Error("Cloudflare requires another human check. Please retry.")),
             "expired-callback": () => finish(new Error("The Cloudflare verification expired. Please retry."))
           });
-          if (id === undefined || id === null) {
-            finish(new Error("Cloudflare did not create a verification widget."));
-          }
+          if (id === undefined || id === null) finish(new Error("Cloudflare did not create a verification widget."));
         } catch (error) {
           finish(error instanceof Error ? error : new Error("Cloudflare verification could not start."));
         }
-      });
-    } finally {
-      clearTimeout(timer);
-      if (id !== undefined && id !== null && window.turnstile && typeof window.turnstile.remove === "function") {
-        try { window.turnstile.remove(id); } catch (_) {}
-      }
-    }
+      }).catch(error => finish(error instanceof Error ? error : new Error("Cloudflare verification could not load.")));
+    });
   }
 
   // Bounds the complete fetch + response-body read and preserves HTTP status for failover.
