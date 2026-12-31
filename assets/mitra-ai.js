@@ -360,7 +360,7 @@
     const message = typeof data.error === "string" ? data.error : "AI Worker returned HTTP " + response.status;
     const error = new Error(message);
     error.status = response.status;
-    error.retryable = isRetryableWorkerStatus(response.status);
+    error.retryable = isRetryableWorkerStatus(response.status) || (response.ok && !answer);
     throw error;
   }
 
