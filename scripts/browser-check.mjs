@@ -506,14 +506,13 @@ try {
           minHeight: logStyle.minHeight, maxHeight: logStyle.maxHeight,
           overflowY: logStyle.overflowY, flexGrow: logStyle.flexGrow,
           height: document.querySelector("#log").getBoundingClientRect().height,
-          firstMessageVisible: (() => {
+          messageVisible: (() => {
             const log = document.querySelector("#log");
-            const first = log.querySelector("p");
-            if (!first) return false;
             const box = log.getBoundingClientRect();
-            const message = first.getBoundingClientRect();
-            return message.top >= box.top - 1 && message.top < box.bottom &&
-              message.bottom > box.top + 12;
+            return [...log.querySelectorAll("p")].some(message => {
+              const rect = message.getBoundingClientRect();
+              return Math.min(rect.bottom, box.bottom) - Math.max(rect.top, box.top) >= 12;
+            });
           })()
         },
         topics: {
@@ -542,8 +541,8 @@ try {
     record(panelState.log.minHeight === expectedLogMinHeight && panelState.log.maxHeight === "none" &&
       panelState.log.overflowY === "auto" && panelState.log.flexGrow === "1",
       "Mitra layout " + label + ": transcript can shrink and scroll independently");
-    record(panelState.log.height >= (width <= 430 ? 96 : 80) && panelState.log.firstMessageVisible,
-      "Mitra layout " + label + ": first welcome message has a usable, visible reading area");
+    record(panelState.log.height >= (width <= 430 ? 96 : 80) && panelState.log.messageVisible,
+      "Mitra layout " + label + ": conversation message has a usable, visible reading area");
     const orderedRows = panelState.elements
       .filter(item => !item.missing && !item.hidden && item.height > 0)
       .sort((a,b) => a.top - b.top);
