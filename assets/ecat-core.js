@@ -746,6 +746,10 @@
     return true;
   };
   window.ECAT_MITRA_LOCAL_FALLBACK = window.ECAT_MITRA_LOCAL_ANSWER;
+  window.ECAT_MITRA_LOCAL_HANDOFF = function(question){
+    askMitra(String(question??'').trim());
+    return true;
+  };
   function buildQuickQuestions(){
     const holder=byId('q');if(!holder)return;holder.replaceChildren();
     ((window.ECAT_MITRA_AI_ENABLED?academicQuickLabels:quickLabels)[helpLanguage()]||(window.ECAT_MITRA_AI_ENABLED?academicQuickLabels:quickLabels).bi).forEach(label=>{
