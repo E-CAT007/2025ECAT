@@ -718,8 +718,10 @@ else pass("Mitra Google-search privacy filter preserves ordinary long numbers");
 if (!contactFormSource.includes("form.reportValidity()") || !contactFormSource.includes("JSON.stringify(payload)") || !contactFormSource.includes('"cf-turnstile-response"') || !contactFormSource.includes("credentials: \"omit\"") || read("assets/ecat-core.js").includes("cleanFormText")) fail("admission form must validate bounded fields and send the Turnstile-protected Worker payload without the legacy bypass");
 else pass("admission form validates bounded fields and sends the Turnstile-protected Worker payload");
 const securityFront = read("assets/ecat-security.js");
-if (!securityFront.includes("lastChatSubmit") || !securityFront.includes("noopener noreferrer") || !securityFront.includes("maxLength = 300")) fail("browser-side chat cooldown, input bounds or link hardening is missing");
-else pass("browser-side chat cooldown, input bounds and external-link hardening are present");
+if (securityFront.includes("lastChatSubmit") || securityFront.includes("Please wait a moment before sending another question") ||
+    !securityFront.includes("noopener noreferrer") || !securityFront.includes("maxLength = 300")) {
+  fail("Mitra must retain bounded input and safe links without a client-side chat cooldown");
+} else pass("Mitra input remains bounded and external links hardened, with no client-side chat delay");
 if (!read("assets/mitra-ai.js").includes("if (MITRA_READY)") || !read("assets/mitra-ai.js").includes("localHelpStatus.en")) fail("Mitra remote event handlers must only intercept when its Worker and Turnstile are configured; local fallback must remain active");
 else pass("Mitra retains its local help fallback until the remote Worker and Turnstile are configured");
 if (!read("mitra-worker/src/index.js").includes("const MAX_QUESTION_CHARS = 300") || !read("mitra-worker/src/index.js").includes("rawQuestion.length > MAX_QUESTION_CHARS")) fail("Mitra Worker must enforce the same 300-character question limit server-side");
