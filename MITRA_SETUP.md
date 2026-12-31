@@ -1,6 +1,6 @@
 # ECAT Mitra — Cloudflare deployment and activation
 
-Mitra is the ECAT **website information assistant**. It can explain ECAT's classes, boards, learning centres, admissions, fees policy, batches and official contact routes. It does not replace ECAT teachers or solve school-subject questions; those requests are handed to the teaching team.
+Mitra is ECAT's **instant information and advanced learning assistant**. Standard ECAT questions are answered locally in the browser without contacting Turnstile or either AI Worker. Unmatched open-ended questions can use Advanced AI; a standby Worker is tried automatically if the primary fails.
 
 The Worker source is in the mitra-worker folder. It is deliberately excluded from the GitHub Pages public website output.
 
@@ -9,7 +9,7 @@ The Worker source is in the mitra-worker folder. It is deliberately excluded fro
 - A Cloudflare Worker named ecat-mitra-api with Workers AI binding AI.
 - Native Cloudflare rate limiting at 120 requests per IP per minute.
 - Exact-origin protection for https://e-cat007.github.io.
-- Server-side Turnstile verification, request-body limits, context allow-lists, unverified quoted history, personal-data filtering and abuse controls.
+- Server-side Turnstile verification for advanced AI requests, request-body limits, context allow-lists, unverified quoted history, personal-data filtering, abuse controls and a native 120 requests per IP per minute rate limiter.
 - A GitHub Actions workflow that deploys the Worker, uploads its provider secrets, receives the deployed workers.dev URL, updates the frontend endpoint and adds only that exact origin to the homepage CSP.
 - Automated Worker tests and website/browser tests.
 
@@ -19,7 +19,7 @@ The Worker is **not active on the public website** until the owner completes the
 
 Do not create a replacement widget. The existing public site key is already set in `assets/mitra-ai.js`; a site key is designed to be visible in browser code.
 
-Confirm in Cloudflare that the existing widget allows the hostname `e-cat007.github.io`. The Mitra frontend sends the action `mitra-chat`, and the existing Worker accepts only a successful Siteverify response with that exact hostname and action. Preserve the widget's existing mode and clearance settings.
+Confirm in Cloudflare that the existing widget allows the hostname `e-cat007.github.io`. Set the existing widget to **Managed** mode in Cloudflare. The Mitra frontend uses `appearance: "interaction-only"` and `execution: "render"`: normal visitors are checked in the background and only see a row/checkbox if Cloudflare decides an interaction is required. The admission form loads the same public widget lazily when a parent starts using that form. The Mitra frontend sends action `mitra-chat`; the Worker accepts only a successful Siteverify response for `e-cat007.github.io` and that exact action. Do not use Invisible mode when you want Cloudflare to be able to reveal an interaction challenge.
 
 The private secret must never be put in website source, a public file, or chat. Because the previously shared secret was exposed, rotate it in Cloudflare before using it. The deployment workflow expects the replacement in GitHub Actions as the `TURNSTILE_SECRET_KEY` repository secret and installs it as a Cloudflare Worker secret.
 
