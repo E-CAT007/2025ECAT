@@ -369,7 +369,7 @@
     toSpeechText,
     splitSpeechSegments,
     getVoiceForLanguage,
-    refreshVoices
+    refreshVoices: refreshSpeechVoices
   });
 
   if (!MITRA_READY) {
