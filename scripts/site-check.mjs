@@ -379,6 +379,9 @@ else pass("hero title dictionary values are plain text; no HTML tags can leak in
 const latestHeroSubtitles = translatedHeroSubtitles.slice(-3);
 if (latestHeroSubtitles.length !== 3 || latestHeroSubtitles.some(value => /[<>]/.test(value) || !/Class XII|कक्षा XII/.test(value)) || !html.includes("Bengali &amp; English medium · WBBSE, WBCHSE, CBSE &amp; CISCE")) fail("hero translations must use a short class/location subtitle while the summary preserves all board and medium information");
 else pass("hero translations use a compact local subtitle and the summary retains all supported boards and mediums");
+const heroSummaryMarkup = homepageMarkup.match(/<p[^>]*data-i18n="heroSummary"[^>]*>([\s\S]*?)<\/p>/i)?.[1] || "";
+if (!/CISCE<br\s*\/>\s+Fees/i.test(heroSummaryMarkup)) fail("bilingual hero summary must keep whitespace after its line break so en to bi restoration does not concatenate CISCE and Fees");
+else pass("bilingual hero summary keeps CISCE and Fees separated after language restoration");
 if (coreSource.includes("renderHeroTitle") || coreSource.includes("restoreHeroTitle")) fail("legacy HTML-parsing hero renderer must be removed");
 else pass("legacy fragile HTML parser is removed from language switching");
 
