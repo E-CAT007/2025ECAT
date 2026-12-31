@@ -262,7 +262,7 @@ if (!mitraBridgeSource.includes("MITRA_FALLBACK_ENDPOINT") ||
 } else pass("Mitra AI obtains fresh tokens and supports primary/standby failover on empty replies, network timeouts, 429 and 5xx");
 if (!html.includes('id="mitra-advanced-toggle"') || !mitraBridgeSource.includes("advancedModeEnabled")) fail("Mitra Advanced AI toggle is missing");
 else pass("Mitra includes an Advanced AI on/off toggle");
-if (!mitraBridgeSource.includes('appearance: "interaction-only"') || !html.includes('id="mitra-turnstile-row" class="mitra-turnstile-slot" hidden')) {
+if (!mitraGuardSource.includes('appearance: "interaction-only"') || !mitraGuardSource.includes('action,') || !html.includes('id="mitra-turnstile-row" class="mitra-turnstile-slot" hidden')) {
   fail("Mitra Turnstile must be interaction-only and appear in its own hidden row only when needed");
 } else pass("Mitra Turnstile is interaction-only and has a dedicated hidden row");
 if (mitraEndpoint && !mitraSiteKey) fail("Mitra Worker endpoint cannot be enabled without a Turnstile site key");
