@@ -150,8 +150,9 @@
     const point = clean(initialFields.get("learning_point"), 120);
     const contactChoice = clean(initialFields.get("contact_choice"), 20);
     const question = clean(initialFields.get("message"), 800);
+    const guardianConsent = initialFields.get("guardian_consent") === "confirmed";
 
-    if (name.length < 2 || !email || !course || !point || !question) {
+    if (name.length < 2 || !email || !course || !point || !question || !guardianConsent) {
       setStatus("Please complete all required fields before submitting.", "error");
       return;
     }
@@ -177,6 +178,7 @@
         ? "Counselling and mentor guidance"
         : "Coaching team";
       const message = [
+        "Parent/guardian consent: Confirmed",
         `Class / course: ${course}`,
         `Preferred learning point: ${point}`,
         `Preferred contact: ${preferredContact}`,
