@@ -312,12 +312,14 @@
 
     if (!securityToken) {
       input.value = value;
-      const localAnswered = typeof window.ECAT_MITRA_LOCAL_FALLBACK === "function"
+      const localResult = typeof window.ECAT_MITRA_LOCAL_FALLBACK === "function"
         ? window.ECAT_MITRA_LOCAL_FALLBACK(value)
-        : false;
-      if (status) status.textContent = localAnswered
+        : "unavailable";
+      if (status) status.textContent = localResult === "faq"
         ? "A saved ECAT quick answer is shown below. The live AI was not contacted because security verification is incomplete."
-        : "Your question has not been sent to live AI because security verification is incomplete. Please complete the check above and press Send again.";
+        : localResult === "handoff"
+          ? "Mitra has shown the available ECAT guidance below. The live AI was not contacted because security verification is incomplete."
+          : "Your question has not been sent to live AI because security verification is incomplete. Please complete the check above and press Send again.";
       busy = false;
       if (sendButton) {
         sendButton.disabled = disabledForMisuse;
