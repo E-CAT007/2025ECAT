@@ -700,3 +700,20 @@ nav.top.desk>a{
   #chat .mitra-log p{font-size:15px;line-height:1.55}
   #chat .mitra-note{font-size:13.4px!important;line-height:1.4}
 }
+
+
+/* Strengthen wrapper selectors against older section-specific width declarations. */
+body .ad-showcase .showcase-shell,
+body .learning-gallery .learning-gallery-shell,
+body .ecat-arcade-shell,
+body #method.method-platform .method-platform-shell,
+body .connect-section .connect-wrap,
+body .ecat-learning-section .ecat-section-shell,
+body .ecat-mentor-section .ecat-section-shell,
+body .games-preview-shell{
+  width:min(100%,1320px)!important;
+  max-width:1320px!important;
+  margin-inline:auto!important;
+  padding-inline:clamp(16px,4vw,56px)!important;
+  box-sizing:border-box;
+}
