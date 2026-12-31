@@ -197,7 +197,7 @@
       ask(question);
     });
     const whatsapp = document.createElement("a");
-    whatsapp.href = "https://wa.me/918101375578?text=" + encodeURIComponent("Hello ECAT, Mitra could not complete this question: " + String(question).slice(0, 240) + ". Please guide me.");
+    whatsapp.href = "https://wa.me/918101375578?text=" + encodeURIComponent("Hello ECAT, Mitra could not complete my advanced question. Please guide me.");
     whatsapp.target = "_blank";
     whatsapp.rel = "noopener noreferrer";
     whatsapp.className = "mitra-whatsapp-button";
