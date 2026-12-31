@@ -862,6 +862,117 @@ try {
   await quiz.screenshot({ path: artifacts + "/quiz-result-mobile.png", animations: "disabled" });
   await quiz.close();
 
+
+  // PR B responsive sweep: homepage at phone, tablet and desktop widths.
+  const responsiveWidths = [320, 360, 375, 390, 430, 560, 760, 820, 1024, 1280, 1366, 1440, 1600, 1920];
+  for (const width of responsiveWidths) {
+    const responsive = await browser.newPage({ viewport: { width, height: 920 }, reducedMotion: "reduce" });
+    const errors = [];
+    responsive.on("pageerror", error => {
+      const isLocalPreview = ["127.0.0.1", "localhost"].includes(new URL(base).hostname);
+      if (isLocalPreview && error.message.includes("[Cloudflare Turnstile] Error: 110200")) return;
+      errors.push(error.message);
+    });
+    const response = await responsive.goto(new URL("index.html", base).href, { waitUntil: "domcontentloaded" });
+    record(Boolean(response && response.status() === 200), "PR B responsive " + width + "px: homepage HTTP 200");
+    await responsive.waitForTimeout(100);
+    const metrics = await responsive.evaluate(() => {
+      const nav = document.querySelector("nav.top.desk");
+      const links = [...(nav?.querySelectorAll("a") || [])];
+      const tops = links.map(link => Math.round(link.getBoundingClientRect().top));
+      const heroSubtitle = document.getElementById("heroSubtitleText");
+      const input = document.getElementById("ci");
+      const language = document.getElementById("helpLang");
+      const note = document.getElementById("mitra-note");
+      const advanced = document.getElementById("mitra-advanced-toggle");
+      return {
+        width: window.innerWidth,
+        scrollWidth: document.documentElement.scrollWidth,
+        navFont: links.length ? parseFloat(getComputedStyle(links[0]).fontSize) : 0,
+        navScrollWidth: nav?.scrollWidth || 0,
+        navClientWidth: nav?.clientWidth || 0,
+        linksShareRow: tops.length > 0 && tops.every(top => top === tops[0]),
+        heroLetterSpacing: heroSubtitle ? getComputedStyle(heroSubtitle).letterSpacing : "",
+        ciFont: input ? parseFloat(getComputedStyle(input).fontSize) : 0,
+        languageWidth: language ? parseFloat(getComputedStyle(language).width) : 0,
+        noteFont: note ? parseFloat(getComputedStyle(note).fontSize) : 0,
+        advancedFont: advanced ? parseFloat(getComputedStyle(advanced).fontSize) : 0,
+        voiceOptIn: document.getElementById("speakReplies")?.checked ?? null
+      };
+    });
+    record(metrics.scrollWidth <= width + 1, "PR B responsive " + width + "px: no horizontal page overflow");
+    record(metrics.navFont >= 13.3, "PR B responsive " + width + "px: navigation text exceeds 13px");
+    record(metrics.ciFont >= 16, "PR B responsive " + width + "px: Mitra input is at least 16px");
+    record(metrics.heroLetterSpacing === "normal", "PR B responsive " + width + "px: hero subtitle tracking is normal");
+    record(metrics.voiceOptIn === false, "PR B responsive " + width + "px: speech starts unchecked");
+    if (width >= 1280) {
+      record(metrics.linksShareRow, "PR B responsive " + width + "px: desktop navigation remains one row");
+      record(metrics.navScrollWidth <= metrics.navClientWidth + 1, "PR B responsive " + width + "px: all desktop nav links fit without horizontal scrolling");
+    }
+    if (width <= 430) {
+      record(metrics.languageWidth >= 110, "PR B responsive " + width + "px: Mitra language selector is not squeezed to 100px");
+      record(metrics.noteFont >= 13.3 && metrics.advancedFont >= 13.3,
+        "PR B responsive " + width + "px: Mitra note and Advanced AI control are readable");
+    }
+    record(errors.length === 0, "PR B responsive " + width + "px: no uncaught JavaScript errors" + (errors.length ? " (" + errors.join("; ") + ")" : ""));
+    await responsive.screenshot({ path: artifacts + "/responsive-index-" + width + ".png", animations: "disabled" });
+    await responsive.close();
+  }
+
+  // Stub browser speech APIs so mixed-script queueing and cleanup can be tested deterministically.
+  const ttsPage = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  await ttsPage.addInitScript(() => {
+    window.__ecatSpoken = [];
+    class TestUtterance {
+      constructor(text) { this.text = text; this.lang = ""; this.rate = 0; this.pitch = 0; this.volume = 0; this.voice = null; }
+    }
+    window.SpeechSynthesisUtterance = TestUtterance;
+    const voices = [
+      { name: "Google Bengali", lang: "bn-IN" },
+      { name: "Natural English", lang: "en-IN" },
+      { name: "Neural Hindi", lang: "hi-IN" }
+    ];
+    const engine = {
+      onvoiceschanged: null,
+      getVoices: () => voices,
+      cancel: () => {},
+      speak: utterance => {
+        window.__ecatSpoken.push({
+          text: utterance.text, lang: utterance.lang, rate: utterance.rate,
+          pitch: utterance.pitch, volume: utterance.volume, voice: utterance.voice?.name || ""
+        });
+        setTimeout(() => utterance.onend?.(), 4);
+      }
+    };
+    Object.defineProperty(window, "speechSynthesis", { configurable: true, value: engine });
+  });
+  const ttsResponse = await ttsPage.goto(new URL("index.html", base).href, { waitUntil: "domcontentloaded" });
+  record(Boolean(ttsResponse && ttsResponse.status() === 200), "PR B TTS: test homepage loads");
+  await ttsPage.locator("#ab").evaluate(element => element.click());
+  await ttsPage.locator("#log").waitFor({ state: "visible" });
+  record(!(await ttsPage.locator("#speakReplies").isChecked()), "PR B TTS: read-aloud is opt-in by default");
+  await ttsPage.evaluate(() => {
+    const p = document.createElement("p");
+    p.className = "bot-message";
+    p.textContent = "বাংলা Hello हिन्दी";
+    document.getElementById("log").append(p);
+  });
+  const listenButton = ttsPage.locator("#log .mitra-message-actions .mitra-listen-button").last();
+  await listenButton.waitFor({ state: "visible" });
+  const speechCleanup = await ttsPage.evaluate(() => window.ECAT_MITRA_TTS.toSpeechText("**বাংলা** #Hello_ \x60world\x60 ↗ 😄 https://example.com/path"));
+  record(!/[*#_\x60↗😄]|https?:\/\//u.test(speechCleanup) && speechCleanup.includes("বাংলা") && speechCleanup.includes("Hello") && speechCleanup.includes("world"),
+    "PR B TTS: formatting markers, icons, emoji and raw URLs are removed before speech");
+  await listenButton.click();
+  await ttsPage.waitForFunction(() => window.__ecatSpoken.length >= 3);
+  const speechQueue = await ttsPage.evaluate(() => window.__ecatSpoken);
+  record(speechQueue.slice(0, 3).map(item => item.lang).join(",") === "bn-IN,en-IN,hi-IN",
+    "PR B TTS: Bengali, Latin and Devanagari text are queued with matching language voices");
+  record(speechQueue.slice(0, 3).every(item => item.rate === 0.92 && item.pitch === 0.98 && item.volume === 1),
+    "PR B TTS: calm teacher pace and volume are applied");
+  record(speechQueue.slice(0, 3).map(item => item.voice).join(",") === "Google Bengali,Natural English,Neural Hindi",
+    "PR B TTS: preferred natural/Google/Neural voices are selected when present");
+  await ttsPage.close();
+
   console.log("\nBROWSER CHECKS");
   for (const item of passed) console.log("PASS  " + item);
   for (const item of failures) console.error("FAIL  " + item);
