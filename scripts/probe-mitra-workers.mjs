@@ -16,7 +16,7 @@ for (const [name, base] of endpoints) {
       const body = await response.text();
       process.stdout.write(
         name + " GET " + path + " -> HTTP " + response.status +
-        " · " + body.replace(/\\s+/g, " ").slice(0, 240) + "\n"
+        " · " + body.replace(/\s+/g, " ").slice(0, 240) + "\n"
       );
     } catch (error) {
       process.stdout.write(name + " GET " + path + " -> " + (error?.message || "network error") + "\n");
