@@ -394,7 +394,8 @@
   function addTextMessage(text, className) {
     const p = document.createElement("p");
     p.className = className;
-    p.textContent = className.includes("bot-message") ? cleanDisplayText(text) : String(text ?? "");
+    text = className.includes("bot-message") ? cleanDisplayText(text) : String(text ?? "");
+    p.textContent = text;
     log.append(p);
     if (className.includes("bot-message") && !className.includes("mitra-pending")) attachListenControl(p);
     log.scrollTop = log.scrollHeight;
