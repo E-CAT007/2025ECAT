@@ -71,19 +71,27 @@ test("class, board and medium FAQs require an actual offering question", () => {
   }
 });
 
-test("local routing is invoked before the Turnstile token is requested", () => {
-  const localAt = bridge.indexOf("ECAT_MITRA_LOCAL_ANSWER(value)");
-  const tokenAt = bridge.indexOf("getTurnstileToken()", bridge.indexOf("async function ask(question)"));
-  assert.ok(localAt >= 0, "The local first-response bridge must exist.");
-  assert.ok(tokenAt > localAt, "Turnstile must only be reached after the local FAQ declines the question.");
+test("local routing returns inside ask() before the first remote Worker path", () => {
+  const askStart = bridge.indexOf("async function ask(question)");
+  const askEnd = bridge.indexOf("// The remote AI bridge", askStart);
+  const askBody = askStart >= 0 && askEnd > askStart ? bridge.slice(askStart, askEnd) : "";
+  const localAt = askBody.indexOf("ECAT_MITRA_LOCAL_ANSWER(value)");
+  const localReturnAt = localAt >= 0 ? askBody.indexOf("return;", localAt) : -1;
+  const workerAt = askBody.indexOf("postWithWorkerFailover(payload)");
+  assert.ok(localAt >= 0, "The local first-response bridge must exist inside ask().");
+  assert.ok(localReturnAt > localAt, "A recognised local FAQ must return from ask().");
+  assert.ok(workerAt > localReturnAt, "The remote Worker path must only be reached after the local FAQ declines the question.");
 });
 
-test("Advanced AI is optional and standby routing uses a fresh single-use token", () => {
+test("Advanced AI is optional, obtains fresh tokens per Worker and exposes retry/human handoff", () => {
   assert.match(bridge, /let advancedModeEnabled = true/);
   assert.match(bridge, /MITRA_FALLBACK_ENDPOINT/);
   assert.match(bridge, /postWithWorkerFailover/);
-  assert.match(bridge, /statusCode === 429/);
-  assert.match(bridge, /statusCode >= 500/);
-  assert.match(bridge, /getTurnstileToken\(true\)/);
-  assert.match(bridge, /Continue with ECAT Coaching on WhatsApp · 8101375578/);
+  assert.match(bridge, /const turnstileToken = await getFreshTurnstileToken\(\)/);
+  assert.match(bridge, /MitraGuard\.postJSON\([\s\S]*?18000/);
+  assert.match(bridge, /error\?\.retryable === true/);
+  assert.match(bridge, /isRetryableWorkerStatus\(Number\(error\?\.status\)\)/);
+  assert.match(bridge, /addFailureActions\(\)/);
+  assert.match(bridge, /textContent = "Retry"/);
+  assert.match(bridge, /WhatsApp ECAT · 8101375578/);
 });

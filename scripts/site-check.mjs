@@ -9,7 +9,7 @@ for (const file of [
   "index.html","about-ecat.html","boards-and-classes.html","coaching-danrpur-hooghly.html","learning-games.html","games.html","ecat-subha-games.html","ecat-subha-activities.html","ecat-prep-arcade.html","privacy-policy.html",
   "google560e3f82636d23c8.html",
   "tailwind.games.config.cjs","assets/game-tailwind.input.css","assets/game-tailwind.css",
-  "assets/ecat-core.js","assets/ecat-sound.js","assets/ecat-sound.css","assets/ecat-security.js","assets/contact-form.js","assets/ecat-premium.js","assets/mitra-ai.js","assets/ecat-icon.svg","assets/ecat-logo-original.jpg","assets/mitra-human-teacher.webp",
+  "assets/ecat-core.js","assets/ecat-sound.js","assets/ecat-sound.css","assets/ecat-security.js","assets/contact-form.js","assets/ecat-premium.js","assets/mitra-guard.js","assets/mitra-ai.js","assets/ecat-icon.svg","assets/ecat-logo-original.jpg","assets/mitra-human-teacher.webp",
   "assets/landing-pages.css","assets/programme-slideshow.css","assets/programme-slideshow.js","assets/ecat-vector-foundation.svg","assets/ecat-vector-mentoring.svg","assets/ecat-vector-science.svg","assets/ecat-brand-promo.svg","assets/learning-games.css","assets/learning-games.js","assets/game-hub.css","assets/ecat-subha-games.css","assets/ecat-subha-games.js","assets/ecat-subha-activities.css","assets/ecat-subha-activities.js","assets/ecat-prep-arcade.css","assets/ecat-prep-arcade.js","assets/homepage.css","assets/homepage-overrides.css","assets/method-section.css","assets/page-motion.css","assets/page-motion.js","scripts/browser-check.mjs","assets/privacy-policy.css","assets/ecat-gallery.js","robots.txt","sitemap.xml","SECURITY.md"
 ]) {
   if (fs.existsSync(file)) pass("required file exists: " + file);
@@ -125,10 +125,14 @@ const namingFiles = pageFiles.map(read).join("\n") + "\n" + read("assets/ecat-co
 if (/Puinan Special Coaching Point|PUINAN · SPECIAL COACHING POINT/i.test(namingFiles)) {
   fail("Old Puinan coaching-point name remains; use ECAT · Puinan (Babnan More)");
 } else pass("Puinan learning point uses the standard name across site pages and translations");
-const mitraNotes = [...read("assets/ecat-core.js").matchAll(new RegExp(`mitraNote:'([^']*)'`, "g"))].map(match => match[1]).slice(-3);if (mitraNotes.length !== 3 || !mitraNotes.every(note => /classes|ক্লাস|कक्षाओं/i.test(note) && /admission|ভর্তি|प्रवेश/i.test(note) && /centres|কেন্দ্র|केंद्र/i.test(note) && /contacts|যোগাযোগ|संपर्क/i.test(note)) ||
-    mitraNotes.some(note => /any subject|exam answers|projects and homework|যেকোনো বিষয়|পরীক্ষার উত্তর|विषय.*होमवर्क/i.test(note))) {
-  fail("Mitra guidance note must focus on ECAT website information in all language modes");
-} else pass("Mitra guidance note focuses on ECAT classes, admission, centres and contacts in three languages");
+const mitraNotes = [...read("assets/ecat-core.js").matchAll(new RegExp("mitraNote:'([^']*)'", "g"))].map(match => match[1]).slice(-3);
+if (mitraNotes.length !== 3 ||
+    !mitraNotes.every(note => /classes|ক্লাস|कक्षाओं/i.test(note) && /admission|ভর্তি|प्रवेश/i.test(note) &&
+      /centres|কেন্দ্র|केंद्र/i.test(note) && /contacts|যোগাযোগ|संपर्क/i.test(note)) ||
+    mitraNotes.some(note => /any subject|exam answers|projects and homework|যেকোনো বিষয়|পরীক্ষার উত্তর|विषय.*होमवर्क/i.test(note)) ||
+    !mitraNotes.every(note => /Advanced AI/i.test(note))) {
+  fail("Mitra guidance note must retain ECAT information categories and accurately qualify Advanced AI in all language modes");
+} else pass("Mitra guidance note retains classes, admission, centres and contacts while accurately describing Advanced AI in three languages");
 
 
 const mainSitePages = ["about-ecat.html","boards-and-classes.html","coaching-danrpur-hooghly.html","learning-games.html"];
@@ -228,17 +232,43 @@ const mitraBridgeSource = read("assets/mitra-ai.js");
 const mitraEndpoint = mitraBridgeSource.match(/const MITRA_API_ENDPOINT = "([^"]*)"/)?.[1] || "";
 const mitraFallbackEndpoint = mitraBridgeSource.match(/const MITRA_FALLBACK_ENDPOINT = "([^"]*)"/)?.[1] || "";
 const mitraSiteKey = mitraBridgeSource.match(/const TURNSTILE_SITE_KEY = "([^"]*)"/)?.[1] || "";
-const localRouteAt = mitraBridgeSource.indexOf("ECAT_MITRA_LOCAL_ANSWER(value)");
-const firstTokenAt = mitraBridgeSource.indexOf("getTurnstileToken()");
-if (localRouteAt < 0 || firstTokenAt < 0 || localRouteAt > firstTokenAt) fail("Mitra must answer recognised ECAT questions locally before Turnstile or any Worker call");
-else pass("Mitra local-first FAQ routing runs before Turnstile and Worker requests");
-if (!mitraBridgeSource.includes("MITRA_FALLBACK_ENDPOINT") || !mitraBridgeSource.includes("postWithWorkerFailover") ||
-    !mitraBridgeSource.includes("statusCode === 429") || !mitraBridgeSource.includes("statusCode >= 500") ||
-    !mitraBridgeSource.includes("(response.ok && !answer)")) fail("Mitra AI must silently fail over on 429, 5xx and network timeouts");
-else pass("Mitra AI supports primary/standby failover for rate limits, server errors and timeouts");
+const askStart = mitraBridgeSource.indexOf("async function ask(question)");
+const askEnd = mitraBridgeSource.indexOf("// The remote AI bridge", askStart);
+const askBody = askStart >= 0 && askEnd > askStart ? mitraBridgeSource.slice(askStart, askEnd) : "";
+const localRouteAt = askBody.indexOf("ECAT_MITRA_LOCAL_ANSWER(value)");
+const localReturnAt = localRouteAt >= 0 ? askBody.indexOf("return;", localRouteAt) : -1;
+const remoteCallPositions = [askBody.indexOf("MitraGuard.getToken("), askBody.indexOf("MitraGuard.postJSON("), askBody.indexOf("postWithWorkerFailover(payload)")].filter(position => position >= 0);
+const firstRemoteCallAt = remoteCallPositions.length ? Math.min(...remoteCallPositions) : -1;
+if (!askBody || localRouteAt < 0 || localReturnAt < localRouteAt || firstRemoteCallAt < 0 || localReturnAt > firstRemoteCallAt) {
+  fail("Mitra must check recognised ECAT questions inside ask() and return before any Turnstile or Worker call");
+} else pass("Mitra ask() checks local ECAT questions before any Turnstile or Worker call");
+if (!html.includes('<script src="assets/mitra-guard.js" defer></script>') ||
+    html.indexOf('<script src="assets/mitra-guard.js" defer></script>') > html.indexOf('<script src="assets/mitra-ai.js" defer></script>') ||
+    !mitraBridgeSource.includes("MitraGuard.getToken") || !mitraBridgeSource.includes("MitraGuard.postJSON") ||
+    !mitraBridgeSource.includes("18000")) {
+  fail("Mitra guard must load before the bridge and handle fresh Turnstile tokens plus 18-second AI requests");
+} else pass("Mitra guard loads before the bridge and bounds fresh-token and 18-second AI requests");
+const mitraGuardSource = read("assets/mitra-guard.js");
+if (/\.ready\s*\(/.test(mitraGuardSource)) fail("Mitra must not call turnstile.ready(); use the script onload promise");
+else pass("Mitra waits for the Turnstile script onload event and does not call turnstile.ready()");
+if (!mitraGuardSource.includes("setTimeout(onScriptError, 10000)") ||
+    !mitraGuardSource.includes("armTimeout(10000)") || !mitraGuardSource.includes("armTimeout(60000)")) {
+  fail("Mitra verification must allow 10 seconds for loading/automatic checks and 60 seconds after an interactive challenge appears");
+} else pass("Mitra verification has a 10-second automatic bound and a 60-second interactive-challenge window");
+if (!mitraBridgeSource.includes("MITRA_FALLBACK_ENDPOINT") ||
+    !mitraBridgeSource.includes("postWithWorkerFailover") ||
+    !mitraBridgeSource.includes("const turnstileToken = await getFreshTurnstileToken()") ||
+    !mitraBridgeSource.includes("if (!answer)") ||
+    !mitraBridgeSource.includes("error.retryable = true") ||
+    !mitraBridgeSource.includes("error?.retryable === true") ||
+    !mitraGuardSource.includes("[408, 425, 429, 404].includes(response.status)") ||
+    !mitraGuardSource.includes("response.status >= 500") ||
+    !mitraGuardSource.includes("controller.signal.aborted")) {
+  fail("Mitra AI must obtain fresh tokens and fail over on empty replies, network timeouts, 429 and 5xx");
+} else pass("Mitra AI obtains fresh tokens and supports primary/standby failover on empty replies, network timeouts, 429 and 5xx");
 if (!html.includes('id="mitra-advanced-toggle"') || !mitraBridgeSource.includes("advancedModeEnabled")) fail("Mitra Advanced AI toggle is missing");
 else pass("Mitra includes an Advanced AI on/off toggle");
-if (!mitraBridgeSource.includes('appearance: "interaction-only"') || !html.includes('id="mitra-turnstile-row" class="mitra-turnstile-slot" hidden')) {
+if (!mitraGuardSource.includes('appearance: "interaction-only"') || !mitraGuardSource.includes('action: "mitra-chat"') || !html.includes('id="mitra-turnstile-row" class="mitra-turnstile-slot" hidden')) {
   fail("Mitra Turnstile must be interaction-only and appear in its own hidden row only when needed");
 } else pass("Mitra Turnstile is interaction-only and has a dedicated hidden row");
 if (mitraEndpoint && !mitraSiteKey) fail("Mitra Worker endpoint cannot be enabled without a Turnstile site key");
@@ -726,12 +756,28 @@ if (!read("assets/mitra-ai.js").includes("if (MITRA_READY)") || !read("assets/mi
 else pass("Mitra retains its local help fallback until the remote Worker and Turnstile are configured");
 if (!read("mitra-worker/src/index.js").includes("const MAX_QUESTION_CHARS = 300") || !read("mitra-worker/src/index.js").includes("rawQuestion.length > MAX_QUESTION_CHARS")) fail("Mitra Worker must enforce the same 300-character question limit server-side");
 else pass("Mitra Worker enforces the 300-character question limit server-side");
-const publicScripts = ["assets/ecat-core.js","assets/ecat-security.js","assets/contact-form.js","assets/ecat-premium.js","assets/mitra-ai.js","assets/learning-games.js","assets/programme-slideshow.js","assets/ecat-gallery.js"].map(read).join("\n");
+const publicScripts = ["assets/ecat-core.js","assets/ecat-security.js","assets/contact-form.js","assets/ecat-premium.js","assets/mitra-guard.js","assets/mitra-ai.js","assets/learning-games.js","assets/programme-slideshow.js","assets/ecat-gallery.js"].map(read).join("\n");
 const sourceScan = publicScripts + "\n" + read("mitra-worker/src/index.js");
 if (/sk-[A-Za-z0-9_-]{15,}|AIza[0-9A-Za-z_-]{20,}/.test(sourceScan)) fail("A common provider API-key pattern appears in public JavaScript or Worker source");
 else pass("No common provider API-key pattern is hard-coded in public JavaScript or Worker source");
 if (/innerHTML\s*=|outerHTML\s*=|insertAdjacentHTML\s*\(|document\.write\s*\(/i.test(publicScripts)) fail("A browser script contains an unsafe HTML-writing sink");
 else pass("Browser scripts use DOM text nodes rather than unsafe HTML-writing sinks");
+const admissionForm = read("index.html");
+const admissionScript = read("assets/contact-form.js");
+if (/\.ready\s*\(/.test(admissionScript) ||
+    !admissionScript.includes("script.onload = loaded") ||
+    !admissionScript.includes("api.render(widgetContainer") ||
+    !admissionScript.includes("10000") || !admissionScript.includes("60000") ||
+    !admissionScript.includes("https://wa.me/918101375578")) {
+  fail("admission Turnstile must use onload plus direct render, bounded 10/60-second verification and WhatsApp recovery");
+} else pass("admission form Turnstile uses onload plus direct render, 10-second automatic verification, 60-second visible challenge and WhatsApp recovery");
+const privacyConsent = read("privacy-policy.html");
+if (!admissionForm.includes('name="guardian_consent"') || !admissionForm.includes('id="guardianConsent"') ||
+    !admissionScript.includes('initialFields.get("guardian_consent")') ||
+    !admissionScript.includes("Parent/guardian consent: Confirmed") ||
+    !privacyConsent.includes("parent or legal guardian") || !privacyConsent.includes("consent confirmation")) {
+  fail("Admission form and Privacy Policy must disclose and record parent/guardian consent");
+} else pass("Admission form requires and records parent/guardian consent, and the Privacy Policy explains it");
 if (!read("privacy-policy.html").includes('rel="canonical"')) fail("privacy page canonical link missing");
 else pass("privacy page has a canonical URL");
 const breadcrumbPages = {

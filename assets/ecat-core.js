@@ -161,7 +161,7 @@
   const languageSelect=byId('siteLanguage');
   const translations={
     bn:{navClasses:'ক্লাস',navHighlights:'ECAT পরিচিতি',navMethod:'পড়ানোর পদ্ধতি',navRoute:'স্কুলের রুট',navCentres:'শিক্ষাকেন্দ্র',navGuidance:'পরামর্শ',navAdmission:'ভর্তি',navConnect:'যোগাযোগ',languageLabel:'ভাষা',showcaseKicker:'ECAT · অফিসিয়াল পরিচিতি',showcaseTitle:'ECAT-কে জানুন',showcaseIntro:'ভর্তি, Programme, পড়ানোর পদ্ধতি, Google Profile এবং ECAT-এর পুরনো Gallery—সব এক জায়গায়।',classesTitle:'আপনার সন্তানের জন্য সঠিক ক্লাস বেছে নিন',methodTitle:'আমার পড়ানোর পদ্ধতি',routeTitle:'আপনার স্কুল কত দূরে?',routeIntro:'ECAT Danrpur Main Centre পর্যন্ত আনুমানিক দূরত্ব ও সময় দেখতে স্কুল বা Landmark বেছে নিন।',routeLabel:'স্কুল বা Landmark বেছে নিন',routeDirections:'ECAT-এর Directions দেখুন',connectTitle:'ECAT-এর সঙ্গে যুক্ত থাকুন',connectIntro:'Google Profile, Photos, Reviews, Social Media অথবা সরাসরি যোগাযোগ করুন।',enquiryTitle:'ভর্তির বিষয়ে জানতে চান?',studentName:'শিক্ষার্থীর নাম',classCourse:'ক্লাস বা Course',yourQuestion:'আপনার প্রশ্ন',parentEmailLabel:'অভিভাবকের Email',sendSecure:'নিরাপদভাবে পাঠান',sendWhatsApp:'WhatsApp-এ পাঠান',sendEmail:'Email পাঠান',routesAtGlance:'সব ১৩টি স্কুলের Route এক নজরে',centresTitle:'Danrpur-এ আসুন অথবা Online Classes সম্পর্কে জানুন।',centresIntro:'Danrpur হলো ECAT-এর Main Centre এবং সেটিই অগ্রাধিকারপ্রাপ্ত। Danrpur-এ আসুন অথবা Online Classes-এ যোগ দিন। Babnan More-এর Point বর্তমানে শুধুমাত্র জরুরি ক্ষেত্রে ব্যবহার করা হয় এবং সেখানে শিক্ষার্থী নেওয়ার সুযোগ খুবই সীমিত।',mentorTitle:'অভিজ্ঞতার ভিত্তিতে সঠিক পরামর্শ',mentorIntro:'ECAT-এর Senior Guide & Mentor-এর কাছ থেকে Educational Counselling ও Guidance।',shareTitle:'ECAT-এর অফিসিয়াল Link শেয়ার করুন।',shareIntro:'অভিভাবক, শিক্ষার্থী ও পরিচিতদের সঙ্গে ECAT-এর আসল Website Link শেয়ার করুন।'},
-    en:{navClasses:'Classes',navHighlights:'Highlights',navMethod:'Teaching',navRoute:'School route',navCentres:'Centres',navGuidance:'Guidance',navAdmission:'Admission',navConnect:'Contact',languageLabel:'Language',showcaseKicker:'ECAT · OFFICIAL HIGHLIGHTS',showcaseTitle:'Explore ECAT',showcaseIntro:'Admissions, programmes, teaching approach, Google profile and ECAT’s earlier photo gallery in one place.',classesTitle:'Find the right learning stage',methodTitle:'Our teaching approach',routeTitle:'How far is your school?',routeIntro:'Choose a school or landmark to see saved approximate distance and travel time to ECAT’s Danrpur Main Centre.',routeLabel:'Choose a school or landmark',routeDirections:'Get directions to ECAT',connectTitle:'Stay connected with ECAT',connectIntro:'Visit the Google profile, see photos and reviews, follow social updates or contact the team.',enquiryTitle:'Ask about admission',studentName:'Student’s name',classCourse:'Class or course',yourQuestion:'Your question',parentEmailLabel:'Parent / guardian email',sendSecure:'Send securely',sendWhatsApp:'Send on WhatsApp',sendEmail:'Send by email',routesAtGlance:'All 13 school routes at a glance',centresTitle:'Start at Danrpur or ask us about online classes.',centresIntro:'Danrpur is ECAT’s main centre and the recommended option. Please visit Danrpur or ask about online classes. The Babnan More point is currently used only for urgent cases and has very limited capacity.',mentorTitle:'Guidance shaped by experience.',mentorIntro:'Educational counselling and direction from ECAT’s senior guide and mentor.',shareTitle:'Share the official ECAT link.',shareIntro:'Share the live ECAT website with parents, students and your community.'},
+    en:{navClasses:'Classes',navHighlights:'Highlights',navMethod:'Method',navRoute:'Route',navCentres:'Centres',navGuidance:'Guidance',navAdmission:'Admission',navConnect:'Connect',languageLabel:'Language',showcaseKicker:'ECAT · OFFICIAL HIGHLIGHTS',showcaseTitle:'Explore ECAT',showcaseIntro:'Admissions, programmes, teaching approach, Google profile and ECAT’s earlier photo gallery in one place.',classesTitle:'Find the right learning stage',methodTitle:'Our teaching approach',routeTitle:'How far is your school?',routeIntro:'Choose a school or landmark to see saved approximate distance and travel time to ECAT’s Danrpur Main Centre.',routeLabel:'Choose a school or landmark',routeDirections:'Get directions to ECAT',connectTitle:'Stay connected with ECAT',connectIntro:'Visit the Google profile, see photos and reviews, follow social updates or contact the team.',enquiryTitle:'Ask about admission',studentName:'Student’s name',classCourse:'Class or course',yourQuestion:'Your question',parentEmailLabel:'Parent / guardian email',sendSecure:'Send securely',sendWhatsApp:'Send on WhatsApp',sendEmail:'Send by email',routesAtGlance:'All 13 school routes at a glance',centresTitle:'Start at Danrpur or ask us about online classes.',centresIntro:'Danrpur is ECAT’s main centre and the recommended option. Please visit Danrpur or ask about online classes. The Babnan More point is currently used only for urgent cases and has very limited capacity.',mentorTitle:'Guidance shaped by experience.',mentorIntro:'Educational counselling and direction from ECAT’s senior guide and mentor.',shareTitle:'Share the official ECAT link.',shareIntro:'Share the live ECAT website with parents, students and your community.'},
     hi:{navClasses:'कक्षाएँ',navHighlights:'ECAT परिचय',navMethod:'पढ़ाने का तरीका',navRoute:'स्कूल का रास्ता',navCentres:'केंद्र',navGuidance:'मार्गदर्शन',navAdmission:'प्रवेश',navConnect:'संपर्क',languageLabel:'भाषा',showcaseKicker:'ECAT · आधिकारिक परिचय',showcaseTitle:'ECAT को जानें',showcaseIntro:'प्रवेश, कार्यक्रम, पढ़ाने का तरीका, Google Profile और ECAT की पुरानी Gallery—एक ही जगह।',classesTitle:'अपनी कक्षा चुनें',methodTitle:'हमारा पढ़ाने का तरीका',routeTitle:'आपका स्कूल कितनी दूर है?',routeIntro:'ECAT Danrpur Main Centre तक अनुमानित दूरी और समय देखने के लिए स्कूल या Landmark चुनें।',routeLabel:'स्कूल या Landmark चुनें',routeDirections:'ECAT तक रास्ता देखें',connectTitle:'ECAT से जुड़े रहें',connectIntro:'Google Profile, Photos, Reviews, Social Media देखें या सीधे संपर्क करें।',enquiryTitle:'प्रवेश के बारे में पूछें',studentName:'विद्यार्थी का नाम',classCourse:'कक्षा या Course',yourQuestion:'आपका प्रश्न',parentEmailLabel:'अभिभावक का Email',sendSecure:'सुरक्षित रूप से भेजें',sendWhatsApp:'WhatsApp पर भेजें',sendEmail:'Email भेजें',routesAtGlance:'सभी 13 स्कूलों के Route एक साथ',centresTitle:'Danrpur Main Centre आएँ या Online Classes के बारे में पूछें।',centresIntro:'Danrpur ECAT का मुख्य केंद्र और प्राथमिक विकल्प है। कृपया Danrpur आएँ या Online Classes के बारे में पूछें। Babnan More का Point फिलहाल केवल जरूरी मामलों में इस्तेमाल होता है और वहाँ विद्यार्थियों की जगह बहुत सीमित है।',mentorTitle:'अनुभव पर आधारित मार्गदर्शन',mentorIntro:'ECAT के Senior Guide & Mentor से Educational Counselling और Guidance।',shareTitle:'ECAT की आधिकारिक Website साझा करें।',shareIntro:'ECAT की Website का लिंक अभिभावकों, विद्यार्थियों और अपने समुदाय के साथ साझा करें.'}
   };
 
@@ -254,7 +254,7 @@
     heroTitle:'ECAT Coaching Centre – Danrpur near Puinan, Hooghly',heroSubtitle:'CBSE · ICSE/CISCE · WBBSE · WBCHSE',
     heroSupport:'শুধু পড়াবেন না—আপনার সন্তানকে বুঝে, যত্ন নিয়ে পড়াবেন।',
     heroSummary:'বাংলা ও English মাধ্যম · WBBSE, WBCHSE, CBSE ও CISCE · ফি counselling-এর পর আলোচনা করা হয় · Free demo classes · Small batches',
-    navGames:'শিক্ষামূলক কুইজ',
+    navGames:'Games',
     classesTitle:'আপনার সন্তানের জন্য উপযুক্ত ক্লাস ও শিক্ষার ধাপ বেছে নিন',
     batchKicker:'নতুন ব্যাচ · দানরপুর',
     batchTitle:'বাংলা মাধ্যম · সকালের ক্লাস',
@@ -281,7 +281,7 @@
     heroTitle:'ECAT Coaching Centre – Danrpur near Puinan, Hooghly',heroSubtitle:'CBSE · ICSE/CISCE · WBBSE · WBCHSE',
     heroSupport:'More than teaching: helping your child learn with understanding and care.',
     heroSummary:'Bengali & English medium · WBBSE, WBCHSE, CBSE & CISCE · Fees are discussed after counselling · Free demo classes · Small batches',
-    navGames:'Learning games',
+    navGames:'Games',
     classesTitle:'Explore classes and learning pathways',
     batchKicker:'NEW BATCH · DANRPUR',
     batchTitle:'Bengali-medium morning classes',
@@ -307,8 +307,8 @@
   Object.assign(translations.hi,{
     heroTitle:'ECAT Coaching Centre – Danrpur near Puinan, Hooghly',heroSubtitle:'CBSE · ICSE/CISCE · WBBSE · WBCHSE',
     heroSupport:'सिर्फ पढ़ाना नहीं—आपके बच्चे को समझ और देखभाल के साथ सीखने में मदद करना।',
-    heroSummary:'Bengali & English Medium · WBBSE, WBCHSE, CBSE & CISCE · फीस पर चर्चा counselling के बाद · Free demo classes · Small batches',
-    navGames:'शैक्षिक क्विज़',
+    heroSummary:'बंगाली और अंग्रेज़ी माध्यम · WBBSE, WBCHSE, CBSE और CISCE · फीस पर चर्चा परामर्श के बाद · निःशुल्क डेमो कक्षाएँ · छोटे बैच',
+    navGames:'गेम',
     classesTitle:'अपनी कक्षा और सीखने का सही स्तर चुनें',
     batchKicker:'नई बैच · DANRPUR',
     batchTitle:'बंगाली माध्यम · सुबह की कक्षाएँ',
@@ -549,7 +549,7 @@
     methodV2NextText:'ছোট কুইজে নিজের প্রস্তুতি যাচাই করুন, Mitra-র কাছে ECAT সম্পর্কে জানুন, অথবা পড়াশোনার সহায়তার জন্য শিক্ষক দলের সঙ্গে কথা বলুন।',
     methodV2Games:'Prep Arcade-এ অনুশীলন করুন ↗',methodV2Mitra:'Mitra-কে ECAT সম্পর্কে জিজ্ঞাসা করুন',
     methodV2WhatsApp:'শিক্ষক দলের সঙ্গে WhatsApp-এ কথা বলুন ↗',methodV2Note:'Mitra-র কাছে ECAT, ক্লাস, ভর্তি ও কেন্দ্র সম্পর্কে সাধারণ তথ্য পাওয়া যাবে। নির্দিষ্ট বিষয়ের পড়াশোনায় সাহায্যের জন্য শিক্ষক দলের সঙ্গে যোগাযোগ করুন।',
-    mitraNote:'Mitra-তে ECAT-এর ক্লাস, ভর্তি, ব্যাচ, কেন্দ্র ও যোগাযোগ সম্পর্কে সাধারণ তথ্য পাবেন। স্কুলের বিষয় বোঝা বা প্রশ্নের সমাধানের জন্য শিক্ষক দলের সঙ্গে যোগাযোগ করুন। ব্যক্তিগত তথ্য শেয়ার করবেন না।'
+    mitraNote:'Mitra-তে ECAT-এর ক্লাস, ভর্তি, ফি, ব্যাচ, কেন্দ্র ও যোগাযোগ সম্পর্কে তথ্য পাবেন। Advanced AI চালু থাকলে স্কুলের বিষয় বুঝতেও সাহায্য করতে পারে; গুরুত্বপূর্ণ উত্তরের জন্য শিক্ষক দলের সঙ্গে মিলিয়ে নিন। ব্যক্তিগত তথ্য শেয়ার করবেন না।'
   });
   Object.assign(translations.en,{
     galleryHowTo:'How to explore: Choose a learning card, read its short guide, then open the relevant class, practice or guidance link.',
@@ -566,7 +566,7 @@
     methodV2NextText:'Check your preparation with a short quiz, ask Mitra for general information about ECAT, or speak with the teaching team about academic support.',
     methodV2Games:'Practise in Prep Arcade ↗',methodV2Mitra:'Ask Mitra about ECAT',
     methodV2WhatsApp:'Talk to the teaching team on WhatsApp ↗',methodV2Note:'Mitra provides general information about ECAT, classes, admission and centres. For help with school subjects, contact the teaching team.',
-    mitraNote:'Mitra provides general information about ECAT classes, admission, batches, centres and contacts. For school subject explanations or question solutions, contact the teaching team. Do not share private personal information.'
+    mitraNote:'Mitra provides information about ECAT classes, admission, fees, batches, centres and contacts. With Advanced AI on, it can also help explain school topics; please verify important answers with the teaching team. Do not share private information.'
   });
   Object.assign(translations.hi,{
     galleryHowTo:'इस भाग को कैसे देखें: कोई learning card चुनें, उसका छोटा विवरण पढ़ें और फिर कक्षा, अभ्यास या मार्गदर्शन का संबंधित लिंक खोलें।',
@@ -583,7 +583,7 @@
     methodV2NextText:'छोटी Quiz से अपनी तैयारी जाँचें, ECAT की सामान्य जानकारी के लिए Mitra से पूछें या पढ़ाई में सहायता के लिए शिक्षण टीम से बात करें।',
     methodV2Games:'Prep Arcade में अभ्यास करें ↗',methodV2Mitra:'ECAT के बारे में Mitra से पूछें',
     methodV2WhatsApp:'शिक्षण टीम से WhatsApp पर बात करें ↗',methodV2Note:'Mitra, ECAT, कक्षाओं, प्रवेश और केंद्रों की सामान्य जानकारी देता है। स्कूल के विषयों में सहायता के लिए शिक्षण टीम से संपर्क करें।',
-    mitraNote:'Mitra ECAT की कक्षाओं, प्रवेश, बैच, केंद्रों और संपर्क के बारे में सामान्य जानकारी देता है। स्कूल के विषयों की व्याख्या या प्रश्न हल कराने के लिए शिक्षण टीम से संपर्क करें। निजी जानकारी साझा न करें।'
+    mitraNote:'Mitra से ECAT की कक्षाओं, प्रवेश, फीस, बैच, केंद्रों और संपर्क की जानकारी पाएँ। Advanced AI चालू होने पर यह स्कूल के विषय समझने में भी मदद कर सकता है; महत्वपूर्ण उत्तरों की पुष्टि शिक्षण टीम से करें। निजी जानकारी साझा न करें।'
   });
 
   Object.assign(translations.bn,{
@@ -666,7 +666,7 @@
   const academicQuickLabels={bi:['Explain a topic / বুঝিয়ে দাও','Solve a question','Exam answer','Project / homework','Grammar help','Maths & Science','Board syllabus','Current affairs'],bn:['বিষয় বুঝিয়ে দাও','প্রশ্ন সমাধান','পরীক্ষার উত্তর','প্রজেক্ট / হোমওয়ার্ক','ব্যাকরণ','অঙ্ক ও বিজ্ঞান','বোর্ডের সিলেবাস','সাম্প্রতিক ঘটনা'],en:['Explain a topic','Solve a question','Exam-style answer','Project / homework','Grammar help','Maths & Science','Board syllabus','Current affairs'],hi:['विषय समझाएँ','प्रश्न हल करें','परीक्षा का उत्तर','प्रोजेक्ट / होमवर्क','व्याकरण','गणित और विज्ञान','बोर्ड पाठ्यक्रम','समसामयिक घटनाएँ']};
   function helpLanguage(){return helpLang?.value||'bi';}
   function addMessage(text,isUser=false){
-    const p=document.createElement('p');p.textContent=text;p.className=isUser?'me':'bot-message';helpLog?.append(p);if(helpLog)helpLog.scrollTop=helpLog.scrollHeight;return p;
+    const p=document.createElement('p');p.textContent=text;p.className=isUser?'me':'bot-message';helpLog?.append(p);if(isUser)byId('q')?.classList.add('mitra-quick-used');if(helpLog)helpLog.scrollTop=helpLog.scrollHeight;return p;
   }
   function speakReply(text){
     if(!byId('speakReplies')?.checked||!('speechSynthesis'in window))return;
