@@ -666,14 +666,16 @@
   const academicQuickLabels={bi:['Explain a topic / বুঝিয়ে দাও','Solve a question','Exam answer','Project / homework','Grammar help','Maths & Science','Board syllabus','Current affairs'],bn:['বিষয় বুঝিয়ে দাও','প্রশ্ন সমাধান','পরীক্ষার উত্তর','প্রজেক্ট / হোমওয়ার্ক','ব্যাকরণ','অঙ্ক ও বিজ্ঞান','বোর্ডের সিলেবাস','সাম্প্রতিক ঘটনা'],en:['Explain a topic','Solve a question','Exam-style answer','Project / homework','Grammar help','Maths & Science','Board syllabus','Current affairs'],hi:['विषय समझाएँ','प्रश्न हल करें','परीक्षा का उत्तर','प्रोजेक्ट / होमवर्क','व्याकरण','गणित और विज्ञान','बोर्ड पाठ्यक्रम','समसामयिक घटनाएँ']};
   function helpLanguage(){return helpLang?.value||'bi';}
   function addMessage(text,isUser=false){
-    const p=document.createElement('p');p.textContent=text;p.className=isUser?'me':'bot-message';helpLog?.append(p);if(helpLog)helpLog.scrollTop=helpLog.scrollHeight;return p;
+    const p=document.createElement('p');p.textContent=text;p.className=isUser?'me':'bot-message';helpLog?.append(p);if(!isUser)window.ECAT_MITRA_TTS?.attach(p);if(helpLog)helpLog.scrollTop=helpLog.scrollHeight;return p;
   }
   function speakReply(text){
     if(!byId('speakReplies')?.checked||!('speechSynthesis'in window))return;
+    const latest=helpLog?[...helpLog.querySelectorAll('p.bot-message')].at(-1):null;
+    if(window.ECAT_MITRA_TTS?.speak){window.ECAT_MITRA_TTS.speak(text,latest);return;}
     speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(text);
-    const lang=helpLanguage();utterance.lang=lang==='hi'?'hi-IN':lang==='en'?'en-IN':'bn-IN';utterance.rate=.95;utterance.pitch=1.02;speechSynthesis.speak(utterance);
+    const lang=helpLanguage();utterance.lang=lang==='hi'?'hi-IN':lang==='en'?'en-IN':'bn-IN';utterance.rate=.92;utterance.pitch=.98;utterance.volume=1;speechSynthesis.speak(utterance);
   }
-  function addSectionLink(key){
+    function addSectionLink(key){
     const targets={
       admission:['Open the admission enquiry form ↗','#enquiry'],
       fees:['Ask about fees ↗','#enquiry'],
@@ -791,7 +793,7 @@
     });
   }
   function openHelp(){if(!helpPanel)return;helpPanel.hidden=false;helpButton?.setAttribute('aria-expanded','true');byId('barMitraOpen')?.setAttribute('aria-expanded','true');if(!helpLog.children.length)addMessage(answers[helpLanguage()].welcome);buildQuickQuestions();helpInput?.focus();}
-  function closeHelp(){if(!helpPanel)return;helpPanel.hidden=true;helpButton?.setAttribute('aria-expanded','false');byId('barMitraOpen')?.setAttribute('aria-expanded','false');if(recognition){try{recognition.stop();}catch(error){}recognition=null;}if('speechSynthesis'in window)speechSynthesis.cancel();}
+  function closeHelp(){if(!helpPanel)return;helpPanel.hidden=true;helpButton?.setAttribute('aria-expanded','false');byId('barMitraOpen')?.setAttribute('aria-expanded','false');if(recognition){try{recognition.stop();}catch(error){}recognition=null;}if(window.ECAT_MITRA_TTS?.stop)window.ECAT_MITRA_TTS.stop();else if('speechSynthesis'in window)speechSynthesis.cancel();}
   helpButton?.addEventListener('click',()=>{if(helpPanel.hidden)openHelp();else closeHelp();});
   byId('barMitraOpen')?.addEventListener('click',openHelp);
   byId('methodMitraOpen')?.addEventListener('click',openHelp);
@@ -802,7 +804,7 @@
     if(window.ECAT_MITRA_AI_ENABLED)return;
     if(helpInput?.value.trim()){askMitra(helpInput.value);helpInput.value='';}
   });
-  byId('voiceStop')?.addEventListener('click',()=>{if(recognition){try{recognition.stop();}catch(error){}recognition=null;}if('speechSynthesis'in window)speechSynthesis.cancel();if(helpStatus)helpStatus.textContent='Voice stopped.';});
+  byId('voiceStop')?.addEventListener('click',()=>{if(recognition){try{recognition.stop();}catch(error){}recognition=null;}if(window.ECAT_MITRA_TTS?.stop)window.ECAT_MITRA_TTS.stop();else if('speechSynthesis'in window)speechSynthesis.cancel();if(helpStatus)helpStatus.textContent='Voice stopped.';});
   byId('voiceAsk')?.addEventListener('click',()=>{
     const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
     if(!SR){if(helpStatus)helpStatus.textContent='Voice input is not available in this browser. Please type your question.';return;}
