@@ -77,6 +77,7 @@
     p.className = className;
     p.textContent = text;
     log.append(p);
+    if (className === "me") byId("q")?.classList.add("mitra-quick-used");
     log.scrollTop = log.scrollHeight;
     return p;
   }
@@ -384,6 +385,22 @@
     throw lastError || new Error("Both Mitra AI services are unavailable.");
   }
 
+  // Bound the waiting UI even if the verification service never loads.
+  // A timeout never bypasses verification or sends an unverified request.
+  async function boundedVerification() {
+    let timer;
+    try {
+      return await Promise.race([
+        getTurnstileToken(),
+        new Promise((_, reject) => {
+          timer = setTimeout(() => reject(new Error("Verification timed out. Please retry or contact ECAT on WhatsApp.")), 10000);
+        })
+      ]);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   async function ask(question) {
     const value = String(question || "").replace(/[\u0000-\u001F\u007F]/g, " ").replace(/\s+/g, " ").trim();
     if (!value || busy || disabledForMisuse) return;
@@ -447,7 +464,7 @@
 
     try {
       if (sendButton) sendButton.textContent = "Checking…";
-      const token = await getTurnstileToken();
+      const token = await boundedVerification();
       if (!token) throw new Error("Cloudflare could not finish the background check. Please try again or use WhatsApp.");
       payload.turnstileToken = token;
       tokenSubmitted = true;
@@ -496,6 +513,12 @@
   // The remote AI bridge is attached only after both endpoint and Turnstile key are configured.
   // Until then, ECAT's local, pre-written help in ecat-core.js remains fully functional.
   if (MITRA_READY) {
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.shiftKey && !event.isComposing && event.keyCode !== 229) {
+        event.preventDefault();
+        form.requestSubmit();
+      }
+    });
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       event.stopImmediatePropagation();
