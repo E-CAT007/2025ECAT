@@ -333,3 +333,189 @@ header.hero::before{
     line-height:1.5;
   }
 }
+
+
+/* Mitra full-panel layout: keep controls fixed and let only the transcript/topics scroll. */
+#chat.mitra-panel{
+  bottom:calc(12px + env(safe-area-inset-bottom,0px));
+  height:min(690px,calc(100vh - 64px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)));
+  max-height:calc(100vh - 64px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+}
+@supports(height:100dvh){
+  #chat.mitra-panel{
+    height:min(690px,calc(100dvh - 64px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)));
+    max-height:calc(100dvh - 64px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+  }
+}
+#chat>.mitra-header,
+#chat>.mitra-status,
+#chat>.mitra-context-row,
+#chat>.mitra-mode-row,
+#chat>.mitra-turnstile-slot,
+#chat>.mitra-topics-toggle,
+#chat>.mitra-compose,
+#chat>.mitra-voice-controls,
+#chat>.mitra-note{
+  flex:0 0 auto;
+  min-width:0;
+}
+#chat .mitra-log{
+  flex:1 1 0;
+  min-height:0;
+  max-height:none;
+  overflow-y:auto;
+  overflow-x:hidden;
+  overscroll-behavior:contain;
+}
+#chat .mitra-quick-questions{
+  flex:0 1 auto;
+  min-height:0;
+  max-height:92px;
+  overflow-y:auto;
+  overflow-x:hidden;
+  align-content:flex-start;
+  overscroll-behavior:contain;
+}
+
+
+/* Keep the full Mitra header on one row and clear the sticky page navigation. */
+#chat>.mitra-header{
+  flex-wrap:nowrap;
+  gap:8px;
+  padding:9px 11px;
+}
+#chat .mitra-header-bot{
+  width:38px;
+  height:38px;
+  flex:0 0 38px;
+}
+#chat .mitra-heading{
+  flex:1 1 auto;
+  min-width:0;
+}
+#chat .mitra-heading strong{
+  font-size:.84rem;
+  line-height:1.18;
+}
+#chat .mitra-heading small{
+  display:none;
+}
+#chat .mitra-language-label{
+  flex:0 0 auto;
+  margin-left:0;
+  font-size:0;
+}
+#chat .mitra-language-label select,
+#chat #helpLang{
+  box-sizing:border-box;
+  width:100px!important;
+  min-width:0!important;
+  max-width:100px;
+  padding:5px 18px 5px 7px!important;
+  font-size:.68rem;
+}
+#chat .mitra-close{
+  width:30px;
+  height:30px;
+  flex:0 0 30px;
+}
+
+/* Compact the phone header and reserve real reading space for the first Mitra reply. */
+@media(max-width:430px){
+  #chat>.mitra-header{
+    flex-wrap:nowrap;
+    gap:6px;
+    padding:8px;
+  }
+  #chat .mitra-header-bot{
+    width:34px;
+    height:34px;
+    flex:0 0 34px;
+  }
+  #chat .mitra-heading{
+    flex:1 1 auto;
+    min-width:0;
+  }
+  #chat .mitra-heading strong{
+    font-size:.78rem;
+    line-height:1.15;
+  }
+  #chat .mitra-heading small{
+    display:none;
+  }
+  #chat .mitra-language-label{
+    flex:0 0 auto;
+    margin-left:0;
+    font-size:0;
+  }
+  #chat .mitra-language-label select,
+  #chat #helpLang{
+    box-sizing:border-box;
+    width:86px!important;
+    min-width:0!important;
+    max-width:86px;
+    padding:5px 17px 5px 6px!important;
+    font-size:.6rem;
+  }
+  #chat .mitra-close{
+    width:30px;
+    height:30px;
+    flex:0 0 30px;
+  }
+  #chat>.mitra-status{
+    padding:5px 9px;
+    font-size:.66rem;
+    line-height:1.25;
+    max-height:34px;
+    overflow:hidden;
+  }
+  #chat>.mitra-context-row{
+    gap:5px;
+    padding:6px 8px;
+  }
+  #chat>.mitra-mode-row{
+    gap:7px;
+    padding:5px 8px;
+  }
+  #chat>.mitra-mode-row span{
+    display:none;
+  }
+  #chat .mitra-log{
+    min-height:96px;
+  }
+  #chat .mitra-quick-questions{
+    max-height:68px;
+    padding:5px 8px;
+  }
+  #chat .mitra-quick-questions button{
+    padding:5px 8px;
+    font-size:.68rem;
+  }
+  #chat .mitra-compose{
+    gap:6px;
+    padding:6px 8px;
+  }
+  #chat .mitra-compose input{
+    padding:8px 9px;
+    font-size:.82rem;
+  }
+  #chat .mitra-send{
+    padding:0 12px;
+  }
+  #chat .mitra-voice-controls{
+    gap:6px;
+    padding:0 8px 6px;
+  }
+  #chat .mitra-voice-controls button{
+    padding:6px 8px;
+    font-size:.68rem;
+  }
+  #chat .mitra-voice-controls label{
+    font-size:.66rem;
+  }
+  #chat .mitra-note{
+    padding:0 9px 7px;
+    font-size:.6rem;
+    line-height:1.25;
+  }
+}

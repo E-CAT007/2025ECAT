@@ -293,12 +293,19 @@ if (!html.includes('id="mitra-topics-toggle"') ||
   fail("Mitra must collapse quick topics after the first message and provide a Show topics control");
 } else pass("Mitra collapses quick topics after the first message and exposes a Show topics toggle");
 const mitraUxCss = read("assets/homepage-overrides.css");
-if (!mitraUxCss.includes("min-height:240px") ||
-    !mitraUxCss.includes("max-height:45vh") ||
+if (!mitraUxCss.includes("min-height:0") ||
+    !mitraUxCss.includes("max-height:none") ||
+    !mitraUxCss.includes("max-height:92px") ||
     !mitraUxCss.includes("overflow-y:auto") ||
+    !mitraUxCss.includes("flex:1 1 0") ||
+    !mitraUxCss.includes("flex:0 0 auto") ||
     !mitraUxCss.includes("font-size:15px")) {
-  fail("Mitra reading area must be expanded and use comfortable mobile text sizing");
-} else pass("Mitra reading area has a 240px minimum, 45vh maximum and readable mobile text");
+  fail("Mitra panel must keep fixed controls visible and give the transcript/topics independent scroll areas");
+} else pass("Mitra panel uses shrinkable transcript scrolling and a capped, independently scrollable topics list");
+if (!mitraUxCss.includes("bottom:calc(12px + env(safe-area-inset-bottom,0px))") ||
+    !mitraUxCss.includes("calc(100dvh - 64px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))")) {
+  fail("Mitra panel must fit inside the dynamic viewport and respect mobile safe areas");
+} else pass("Mitra panel is bounded by the visible viewport and mobile safe area");
 if (!mitraBridgeSource.includes("For subject doubts, contact our teachers on WhatsApp: 8101375578.") ||
     !mitraBridgeSource.includes("Advanced AI provides quick study guidance alongside ECAT’s teaching team.") ||
     !mitraBridgeSource.includes("Please keep private personal details out of chat.")) {
