@@ -121,42 +121,78 @@
 
   let turnstileLoadPromise = null;
   let turnstileWidgetId = null;
+  let turnstileToken = "";
+
   async function getTurnstileToken() {
     if (!TURNSTILE_SITE_KEY) throw new Error("Mitra security verification is not configured yet. Please contact the ECAT administrator.");
     if (!window.turnstile) {
       if (!turnstileLoadPromise) {
         turnstileLoadPromise = new Promise((resolve, reject) => {
-          const script = document.createElement("script");
-          script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
-          script.async = true;
-          script.defer = true;
+          const scriptUrl = "https://challenges.cloudflare.com/turnstile/v0/api.js";
+          const existingScript = [...document.scripts].find((item) => item.src.startsWith(scriptUrl));
+          const script = existingScript || document.createElement("script");
           script.onload = resolve;
-          script.onerror = () => reject(new Error("Security verification could not load."));
-          document.head.append(script);
+          script.onerror = () => reject(new Error("Security verification could not load. Please refresh the page and try again."));
+          if (!existingScript) {
+            script.src = scriptUrl + "?render=explicit";
+            script.async = true;
+            script.defer = true;
+            document.head.append(script);
+          }
+          if (window.turnstile) resolve();
         });
       }
-      await turnstileLoadPromise;
+      try {
+        await turnstileLoadPromise;
+      } catch (error) {
+        turnstileLoadPromise = null;
+        throw error;
+      }
     }
-    if (!window.turnstile) throw new Error("Security verification is unavailable.");
+    if (!window.turnstile) throw new Error("Security verification is unavailable. Please refresh the page and try again.");
+
     const container = byId("mitra-turnstile");
     if (!container) throw new Error("Security verification container is missing.");
-    return new Promise((resolve, reject) => {
-      const timeout = setTimeout(() => reject(new Error("Security verification timed out. Please try again.")), 20000);
-      const options = {
-        sitekey: TURNSTILE_SITE_KEY,
-        action: "mitra-chat",
-        execution: "execute",
-        appearance: "interaction-only",
-        callback: (token) => { clearTimeout(timeout); resolve(token); },
-        "error-callback": () => { clearTimeout(timeout); reject(new Error("Security verification failed. Please try again.")); },
-        "expired-callback": () => { clearTimeout(timeout); reject(new Error("Security check expired. Please send your question again.")); }
-      };
+
+    if (turnstileWidgetId === null) {
       try {
-        if (turnstileWidgetId === null) turnstileWidgetId = window.turnstile.render(container, options);
-        else window.turnstile.reset(turnstileWidgetId);
-        window.turnstile.execute(turnstileWidgetId);
-      } catch (_) { clearTimeout(timeout); reject(new Error("Security verification could not start.")); }
-    });
+        turnstileWidgetId = window.turnstile.render(container, {
+          sitekey: TURNSTILE_SITE_KEY,
+          action: "mitra-chat",
+          appearance: "always",
+          size: "flexible",
+          callback: (token) => {
+            turnstileToken = token;
+            if (status) status.textContent = "Security verification complete. Press Send again to submit your question.";
+          },
+          "error-callback": () => {
+            turnstileToken = "";
+            if (status) status.textContent = "Security verification had a problem. Please try the checkbox again.";
+          },
+          "expired-callback": () => {
+            turnstileToken = "";
+            if (status) status.textContent = "Security verification expired. Please complete the check again.";
+          }
+        });
+      } catch (_) {
+        throw new Error("Security verification could not start. Please refresh the page and try again.");
+      }
+    }
+
+    try {
+      const currentResponse = window.turnstile.getResponse(turnstileWidgetId);
+      if (currentResponse) turnstileToken = currentResponse;
+    } catch (_) {
+      // The callback remains the fallback source for the completed token.
+    }
+    return turnstileToken;
+  }
+
+  function resetTurnstileToken() {
+    turnstileToken = "";
+    if (window.turnstile && turnstileWidgetId !== null) {
+      try { window.turnstile.reset(turnstileWidgetId); } catch (_) {}
+    }
   }
   function contextValue(id, fallback) {
     return byId(id)?.value || fallback;
@@ -179,17 +215,17 @@
       addTextMessage("Please keep each question under 300 characters. You can send a follow-up question separately.", "bot-message");
       return;
     }
+
     const now = Date.now();
     if (now - lastAskAt < 1500) {
       if (status) status.textContent = "Please wait a moment before sending another question.";
       return;
     }
-    lastAskAt = now;
-
-    addTextMessage(value, "me");
-    input.value = "";
 
     if (abusivePattern.test(value)) {
+      lastAskAt = now;
+      addTextMessage(value, "me");
+      input.value = "";
       warningCount += 1;
       addTextMessage(warnings[currentLanguage()] || warnings.en, "bot-message");
       if (warningCount >= 3) {
@@ -201,6 +237,41 @@
       return;
     }
 
+    busy = true;
+    const sendButton = form.querySelector("button[type='submit']");
+    if (sendButton) {
+      sendButton.disabled = true;
+      sendButton.textContent = "Checking…";
+    }
+
+    let securityToken = "";
+    try {
+      securityToken = await getTurnstileToken();
+    } catch (error) {
+      if (status) status.textContent = error?.message || "Security verification is unavailable. Please refresh and try again.";
+      busy = false;
+      if (sendButton) {
+        sendButton.disabled = disabledForMisuse;
+        sendButton.textContent = "Send";
+      }
+      return;
+    }
+
+    if (!securityToken) {
+      input.value = value;
+      if (status) status.textContent = "Please complete the Verify you are human check above, then press Send again. Your question has not been sent yet.";
+      busy = false;
+      if (sendButton) {
+        sendButton.disabled = disabledForMisuse;
+        sendButton.textContent = "Send";
+      }
+      return;
+    }
+
+    lastAskAt = Date.now();
+    addTextMessage(value, "me");
+    input.value = "";
+
     const history = getHistory().slice(0, -1);
     const payload = {
       question: value,
@@ -208,20 +279,17 @@
       board: contextValue("mitraBoard", "Not selected"),
       classLevel: contextValue("mitraClass", "Not selected"),
       subject: contextValue("mitraSubject", "General"),
-      history
+      history,
+      turnstileToken: securityToken
     };
 
-    busy = true;
-    const sendButton = form.querySelector("button[type='submit']");
-    if (sendButton) {
-      sendButton.disabled = true;
-      sendButton.textContent = "Please wait…";
-    }
-    if (status) status.textContent = "Mitra is searching learning sources and preparing a clear answer…";
-    const pending = addTextMessage("Searching reliable learning sources and preparing your answer…", "bot-message mitra-pending");
+    if (sendButton) sendButton.textContent = "Please wait…";
+    if (status) status.textContent = "Mitra is preparing your answer…";
+    const pending = addTextMessage("Checking your question and preparing an answer…", "bot-message mitra-pending");
+    let tokenSubmitted = false;
 
     try {
-      payload.turnstileToken = await getTurnstileToken();
+      tokenSubmitted = true;
       const response = await fetch(MITRA_API_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -255,8 +323,11 @@
       pending.remove();
       addTextMessage((error?.message || "Mitra is temporarily unavailable.") + " You can still use the Google Search link below.", "bot-message");
       addSources([], value);
-      if (status) status.textContent = "The AI service is temporarily unavailable. Please try again later.";
+      if (status) status.textContent = error?.name === "TimeoutError" || error?.name === "AbortError"
+        ? "Mitra took too long to respond. Please try again."
+        : "Mitra could not complete this request. Please try again later.";
     } finally {
+      if (tokenSubmitted) resetTurnstileToken();
       busy = false;
       if (sendButton) {
         sendButton.disabled = disabledForMisuse;
