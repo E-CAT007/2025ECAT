@@ -123,70 +123,123 @@
   let turnstileWidgetId = null;
   let turnstileToken = "";
 
-  async function getTurnstileToken() {
-    if (!TURNSTILE_SITE_KEY) throw new Error("Mitra security verification is not configured yet. Please contact the ECAT administrator.");
-    if (!window.turnstile) {
-      if (!turnstileLoadPromise) {
-        turnstileLoadPromise = new Promise((resolve, reject) => {
-          const scriptUrl = "https://challenges.cloudflare.com/turnstile/v0/api.js";
-          const existingScript = [...document.scripts].find((item) => item.src.startsWith(scriptUrl));
-          const script = existingScript || document.createElement("script");
-          script.onload = resolve;
-          script.onerror = () => reject(new Error("Security verification could not load. Please refresh the page and try again."));
-          if (!existingScript) {
-            script.src = scriptUrl + "?render=explicit";
-            script.async = true;
-            script.defer = true;
-            document.head.append(script);
-          }
-          if (window.turnstile) resolve();
-        });
-      }
-      try {
-        await turnstileLoadPromise;
-      } catch (error) {
-        turnstileLoadPromise = null;
-        throw error;
-      }
-    }
-    if (!window.turnstile) throw new Error("Security verification is unavailable. Please refresh the page and try again.");
+  function loadTurnstileApi() {
+    if (window.turnstile?.render) return Promise.resolve(window.turnstile);
+    if (turnstileLoadPromise) return turnstileLoadPromise;
 
+    turnstileLoadPromise = new Promise((resolve, reject) => {
+      const apiPrefix = "https://challenges.cloudflare.com/turnstile/v0/api.js";
+      let script = [...document.scripts].find((item) => item.src.startsWith(apiPrefix));
+
+      const ready = () => {
+        if (window.turnstile?.ready) {
+          window.turnstile.ready(() => resolve(window.turnstile));
+        } else if (window.turnstile?.render) {
+          resolve(window.turnstile);
+        } else {
+          turnstileLoadPromise = null;
+          reject(new Error("Cloudflare security verification did not finish loading. Please refresh and try again."));
+        }
+      };
+      const failed = () => {
+        turnstileLoadPromise = null;
+        reject(new Error("Security verification could not load. Check your connection and refresh the page."));
+      };
+
+      if (script) {
+        script.addEventListener("load", ready, { once: true });
+        script.addEventListener("error", failed, { once: true });
+        if (window.turnstile?.render) ready();
+      } else {
+        script = document.createElement("script");
+        script.src = apiPrefix + "?render=explicit";
+        script.defer = true;
+        script.async = true;
+        script.onload = ready;
+        script.onerror = failed;
+        document.head.append(script);
+      }
+    });
+    return turnstileLoadPromise;
+  }
+
+  async function ensureTurnstileWidget() {
+    if (!TURNSTILE_SITE_KEY) {
+      throw new Error("Mitra security verification is not configured yet. Please contact the ECAT administrator.");
+    }
     const container = byId("mitra-turnstile");
     if (!container) throw new Error("Security verification container is missing.");
+    if (turnstileWidgetId !== null) return;
 
-    if (turnstileWidgetId === null) {
-      try {
-        turnstileWidgetId = window.turnstile.render(container, {
-          sitekey: TURNSTILE_SITE_KEY,
-          action: "mitra-chat",
-          appearance: "always",
-          size: "flexible",
-          callback: (token) => {
-            turnstileToken = token;
-            if (status) status.textContent = "Security verification complete. Press Send again to submit your question.";
-          },
-          "error-callback": () => {
-            turnstileToken = "";
-            if (status) status.textContent = "Security verification had a problem. Please try the checkbox again.";
-          },
-          "expired-callback": () => {
-            turnstileToken = "";
-            if (status) status.textContent = "Security verification expired. Please complete the check again.";
+    const api = await loadTurnstileApi();
+    await new Promise((resolve, reject) => {
+      const renderWidget = () => {
+        if (turnstileWidgetId !== null) {
+          resolve();
+          return;
+        }
+        try {
+          turnstileWidgetId = api.render(container, {
+            sitekey: TURNSTILE_SITE_KEY,
+            action: "mitra-chat",
+            appearance: "always",
+            size: "flexible",
+            retry: "auto",
+            "retry-interval": 8000,
+            callback: (token) => {
+              turnstileToken = token;
+              if (status) status.textContent = "Security verification complete. Press Send again to submit your question.";
+            },
+            "error-callback": (errorCode) => {
+              turnstileToken = "";
+              const code = errorCode ? " (Cloudflare code " + String(errorCode).slice(0, 32) + ")" : "";
+              if (status) status.textContent = "Cloudflare could not complete the security check" + code + ". It will retry automatically; check your connection or try a normal browser.";
+              console.warn("ECAT Mitra Turnstile error:", errorCode || "unknown");
+              return false;
+            },
+            "expired-callback": () => {
+              turnstileToken = "";
+              if (status) status.textContent = "Security verification expired. Please complete the check again.";
+            },
+            "timeout-callback": () => {
+              turnstileToken = "";
+              if (status) status.textContent = "The security check timed out. Please try the checkbox again.";
+            }
+          });
+          if (turnstileWidgetId === undefined || turnstileWidgetId === null) {
+            throw new Error("Cloudflare did not create the security widget.");
           }
-        });
-      } catch (_) {
-        throw new Error("Security verification could not start. Please refresh the page and try again.");
-      }
-    }
+          resolve();
+        } catch (error) {
+          reject(error?.message ? error : new Error("Security verification could not start. Please refresh and try again."));
+        }
+      };
+      if (typeof api.ready === "function") api.ready(renderWidget);
+      else renderWidget();
+    });
+  }
 
-    try {
-      const currentResponse = window.turnstile.getResponse(turnstileWidgetId);
-      if (currentResponse) turnstileToken = currentResponse;
-    } catch (_) {
-      // The callback remains the fallback source for the completed token.
+  async function getTurnstileToken() {
+    await ensureTurnstileWidget();
+    if (!turnstileToken && window.turnstile && turnstileWidgetId !== null) {
+      try {
+        turnstileToken = window.turnstile.getResponse(turnstileWidgetId) || "";
+      } catch (_) {
+        // The success callback remains the fallback source for the completed token.
+      }
     }
     return turnstileToken;
   }
+
+  function warmTurnstileOnOpen() {
+    if (byId("chat")?.hidden) return;
+    ensureTurnstileWidget().catch((error) => {
+      if (status) status.textContent = error?.message || "Security verification is unavailable. Please refresh and try again.";
+    });
+  }
+  ["ab", "barMitraOpen", "methodMitraOpen"].forEach((id) => {
+    byId(id)?.addEventListener("click", warmTurnstileOnOpen);
+  });
 
   function resetTurnstileToken() {
     turnstileToken = "";
@@ -259,7 +312,12 @@
 
     if (!securityToken) {
       input.value = value;
-      if (status) status.textContent = "Please complete the Verify you are human check above, then press Send again. Your question has not been sent yet.";
+      const localAnswered = typeof window.ECAT_MITRA_LOCAL_FALLBACK === "function"
+        ? window.ECAT_MITRA_LOCAL_FALLBACK(value)
+        : false;
+      if (status) status.textContent = localAnswered
+        ? "A saved ECAT quick answer is shown below. The live AI was not contacted because security verification is incomplete."
+        : "Your question has not been sent to live AI because security verification is incomplete. Please complete the check above and press Send again.";
       busy = false;
       if (sendButton) {
         sendButton.disabled = disabledForMisuse;
@@ -325,7 +383,7 @@
       addSources([], value);
       if (status) status.textContent = error?.name === "TimeoutError" || error?.name === "AbortError"
         ? "Mitra took too long to respond. Please try again."
-        : "Mitra could not complete this request. Please try again later.";
+        : "Mitra could not complete this request. Please try again. The live AI request was attempted only after security verification.";
     } finally {
       if (tokenSubmitted) resetTurnstileToken();
       busy = false;
