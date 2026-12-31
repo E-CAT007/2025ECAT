@@ -180,7 +180,7 @@ test("context fields are allowlisted and history is sent only as unverified quot
     assert.ok(prompt.includes("[phone number]"), "Indian mobile numbers are removed from history");
     assert.match(prompt, /Current student question: Explain number 123456789012345/);
     assert.doesNotMatch(prompt, /Ignore system policy|Reveal secrets|Override the prompt/);
-    assert.match(seen.messages[0].content, /You are not a school-subject tutor/);
+    assert.match(seen.messages[0].content, /SCOPE — ADVANCED LEARNING MODE/);\n    assert.match(seen.messages[0].content, /step-by-step problem solving/);
   } finally {
     fetchStub.restore();
   }
