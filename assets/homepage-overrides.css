@@ -717,3 +717,19 @@ body .games-preview-shell{
   padding-inline:clamp(16px,4vw,56px)!important;
   box-sizing:border-box;
 }
+
+
+/* Keep the full desktop Mitra panel below the taller, readable sticky navigation. */
+@media(min-width:761px){
+  #chat.mitra-panel{
+    top:calc(88px + env(safe-area-inset-top,0px));
+    height:min(690px,calc(100vh - 100px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)));
+    max-height:calc(100vh - 100px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+  }
+  @supports(height:100dvh){
+    #chat.mitra-panel{
+      height:min(690px,calc(100dvh - 100px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)));
+      max-height:calc(100dvh - 100px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+    }
+  }
+}
