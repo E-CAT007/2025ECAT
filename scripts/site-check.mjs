@@ -44,6 +44,24 @@ const pageFiles = [
   "ecat-prep-arcade.html",
   "privacy-policy.html"
 ];
+const mobileCtaPages = ["about-ecat.html","boards-and-classes.html","coaching-danrpur-hooghly.html","games.html","learning-games.html"];
+const mobileCtaMarkup = '<nav class="ecat-mobile-cta" aria-label="Quick contact">';
+const mobileCtaWhatsApp = 'https://wa.me/918101375578?text=Hello%20ECAT%2C%20please%20share%20batch%20and%20demo%20details';
+for (const file of mobileCtaPages) {
+  const page = read(file);
+  if (!page.includes('class="has-mobile-cta"') && !page.includes('about-page has-mobile-cta') && !page.includes('games-page has-mobile-cta')) {
+    fail(file + ": mobile contact bar body opt-in is missing");
+  }
+  if (!page.includes(mobileCtaMarkup) || !page.includes('href="tel:+917003818850"') || !page.includes('href="' + mobileCtaWhatsApp + '"') || !page.includes('rel="noopener noreferrer"')) {
+    fail(file + ": mobile Call and WhatsApp actions are incomplete");
+  } else pass(file + ": includes the standalone mobile Call and WhatsApp actions");
+}
+if (read("index.html").includes(mobileCtaMarkup)) fail("homepage must retain its existing four-action quick-access bar without a duplicate CTA");
+else pass("homepage keeps its existing quick-access bar without a duplicate CTA");
+const landingCss = read("assets/landing-pages.css");
+if (!landingCss.includes(".ecat-mobile-cta{display:none}") || !landingCss.includes("@media(max-width:768px)") || !landingCss.includes("body.has-mobile-cta{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))")) {
+  fail("standalone mobile CTA must be mobile-only and reserve safe-area-aware bottom space");
+} else pass("standalone mobile CTA is mobile-only and reserves safe-area-aware bottom space");
 const expectedCanonicals = {
   "index.html": "https://e-cat007.github.io/2025ECAT/",
   "about-ecat.html": "https://e-cat007.github.io/2025ECAT/about-ecat.html",
