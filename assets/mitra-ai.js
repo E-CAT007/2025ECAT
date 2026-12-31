@@ -196,10 +196,13 @@
     return cleanMitraText(rawText)
       .replace(/\b(?:https?:\/\/|www\.)\S+/gi, " ")
       .replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, " ")
-      .replace(/(?<!\d)(?:\+?91[\s.-]?)?([6-9]\d{9})(?!\d)/g, (_match, digits) => digits.split("").join(" "))
+      .replace(/(?<!\d)(?:\+?91[\s().-]*)?([6-9](?:[\s().-]*\d){9})(?!\d)/g, (_match, digits) => digits.replace(/\D/g, "").split("").join(" "))
       .replace(/\s*\/\s*/g, " or ")
       .replace(/&amp;/gi, " and ")
       .replace(/&nbsp;/gi, " ")
+      .replace(/&gt;/gi, " greater than ")
+      .replace(/&lt;/gi, " less than ")
+      .replace(/&quot;|&apos;|&#39;/gi, " ")
       .replace(/[\u200D\uFE0E\uFE0F]/g, " ")
       .replace(/[\p{Extended_Pictographic}\p{Regional_Indicator}]/gu, " ")
       .replace(/[↗↘↙↖→←↑↓⇢⇒➜➤]/gu, " ")
@@ -394,7 +397,10 @@
           const voice = chooseSpeechVoice(run.lang);
           if (voice) utterance.voice = voice;
           utterance.onend = next;
-          utterance.onerror = () => finish(false);
+          utterance.onerror = () => {
+            try { speechSynthesisApi.cancel(); } catch (_) {}
+            finish(false);
+          };
           speechSynthesisApi.speak(utterance);
         } catch (_) {
           finish(false);
@@ -459,7 +465,7 @@
       button.textContent = "Listen";
       button.setAttribute("aria-pressed", "false");
       button.setAttribute("aria-label", "Listen to this Mitra reply");
-      message.append(button);
+      message.append(document.createElement("br"), button);
     });
   }
 

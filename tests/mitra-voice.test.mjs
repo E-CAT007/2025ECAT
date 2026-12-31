@@ -33,16 +33,16 @@ test("plain-text display cleanup removes stray Markdown markers", () => {
 });
 
 test("speech cleanup removes markup, arrows, emojis and raw URLs", () => {
-  const clean = helpers.toSpeechText("**Course** * bullet * * * # Heading _name_ code ↗ https://example.com 😃 Bengali/English");
-  for (const forbidden of ["*", "#", "_", "\x60", "↗", "https://", "example.com", "😃"]) {
+  const clean = helpers.toSpeechText("**Course** * bullet * * * # Heading _name_ \x60code\x60 ~tilde |pipe > quote [brackets] <b>html</b> ↗ https://example.com 😃 Bengali/English");
+  for (const forbidden of ["*", "#", "_", "\x60", "~", "|", ">", "[", "]", "<b>", "↗", "https://", "example.com", "😃"]) {
     assert.equal(clean.includes(forbidden), false, "unexpected speech token: " + forbidden);
   }
   assert.match(clean, /Bengali or English/);
 });
 
 test("speech cleanup reads phone numbers as separate digits", () => {
-  const clean = helpers.toSpeechText("Call 8101375578 for help.");
-  assert.match(clean, /8 1 0 1 3 7 5 5 7 8/);
+  const clean = helpers.toSpeechText("Call 8101375578 or 810-137-5578 for help.");
+  assert.equal((clean.match(/8 1 0 1 3 7 5 5 7 8/g) || []).length, 2);
 });
 
 test("mixed Bengali, English and Hindi speech is split into language-specific runs", () => {

@@ -128,11 +128,18 @@ try {
     const hasScriptNode = Boolean(message.querySelector("script"));
     liveReply.remove();
     message.remove();
-    const originalGetVoices = window.speechSynthesis.getVoices.bind(window.speechSynthesis);
-    Object.defineProperty(window.speechSynthesis, "getVoices", { configurable: true, value: () => [] });
+    let originalGetVoices = null;
+    let mockedEmptyVoices = false;
+    if (window.speechSynthesis && typeof window.speechSynthesis.getVoices === "function") {
+      originalGetVoices = window.speechSynthesis.getVoices;
+      try {
+        Object.defineProperty(window.speechSynthesis, "getVoices", { configurable: true, value: () => [] });
+        mockedEmptyVoices = true;
+      } catch (_) {}
+    }
     const noVoiceResult = await api.speak("এই উত্তরটি শুনুন. Listen to this reply.", "bi");
     const voiceStatus = document.querySelector("#mitra-voice-status")?.textContent || "";
-    Object.defineProperty(window.speechSynthesis, "getVoices", { configurable: true, value: originalGetVoices });
+    if (mockedEmptyVoices) Object.defineProperty(window.speechSynthesis, "getVoices", { configurable: true, value: originalGetVoices });
     return { starsRemain, hasScriptNode, cleanText, speechText, speechClean, logHasLiteralStars,
       runs: runs.map(run => ({ text: run.text, lang: run.lang })), noVoiceResult, voiceStatus };
   });

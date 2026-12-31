@@ -6,7 +6,7 @@ Mitra uses the browser Web Speech API by default. Reply playback is opt-in: the 
 
 The frontend hook is window.MITRA_TTS_URL. It must point to an HTTPS Worker endpoint that accepts a POST body containing a text value and language such as bn-IN, and returns an audio response such as audio/mpeg. Leave it unset to use only the zero-key browser voice. HTTP 429, network errors and invalid audio responses fall back to Web Speech automatically.
 
-A future Cloudflare Worker implementation may call Azure AI Speech and cache audio by normalised text and voice. Store the Azure credential only as a Worker secret, for example:
+A future Cloudflare Worker implementation may call Azure AI Speech and cache audio by normalised text and voice using the Azure AI Speech F0 free tier. Store the Azure credential only as a Worker secret, for example:
 
     wrangler secret put AZURE_SPEECH_KEY
 
