@@ -6,6 +6,7 @@
   // The Worker endpoint is filled automatically by the deployment workflow.
   // Turnstile site keys are public by design; never put the secret key here.
   const MITRA_API_ENDPOINT = "https://ecat-mitra-api.ecat007.workers.dev/chat";
+  const MITRA_FALLBACK_ENDPOINT = "https://ecat-mitra.ecat007.workers.dev/chat";
   const TURNSTILE_SITE_KEY = "0x4AAAAAAHJy_-0XXud3UH73";
 
   const byId = (id) => document.getElementById(id);
@@ -25,6 +26,22 @@
 
   const contextRow = byId("mitra-context-row");
   if (contextRow) contextRow.hidden = !MITRA_READY;
+  const advancedRow = byId("mitra-advanced-row");
+  const advancedToggle = byId("mitra-advanced-toggle");
+  let advancedModeEnabled = true;
+  if (advancedRow) advancedRow.hidden = !MITRA_READY;
+  if (advancedToggle) {
+    advancedToggle.setAttribute("aria-pressed", "true");
+    advancedToggle.textContent = "Advanced AI: On";
+    advancedToggle.addEventListener("click", () => {
+      advancedModeEnabled = !advancedModeEnabled;
+      advancedToggle.setAttribute("aria-pressed", advancedModeEnabled ? "true" : "false");
+      advancedToggle.textContent = advancedModeEnabled ? "Advanced AI: On" : "Advanced AI: Off";
+      if (status) status.textContent = advancedModeEnabled
+        ? "Advanced AI is on. Standard ECAT questions still receive instant local answers."
+        : "Advanced AI is off. Unmatched questions will be handed to the ECAT coaching team.";
+    });
+  }
 
   const localHelpStatus = {
     bi: "আমি ECAT-এর ক্লাস, ভর্তি, ফি, ব্যাচ, কেন্দ্র ও guidance সম্পর্কে সাহায্য করতে পারি। স্কুলের বিষয় বুঝতে বা প্রশ্ন সমাধান করতে Coaching WhatsApp-এ আমাদের teaching team-এর সঙ্গে যোগাযোগ করুন।",
@@ -122,6 +139,20 @@
   let turnstileLoadPromise = null;
   let turnstileWidgetId = null;
   let turnstileToken = "";
+  let tokenWaiter = null;
+
+  function setTurnstileRowVisible(visible) {
+    const row = byId("mitra-turnstile-row");
+    if (row) row.hidden = !visible;
+  }
+
+  function finishTokenWait(token) {
+    if (!tokenWaiter) return;
+    clearTimeout(tokenWaiter.timer);
+    const resolve = tokenWaiter.resolve;
+    tokenWaiter = null;
+    resolve(token);
+  }
 
   function loadTurnstileApi() {
     if (window.turnstile?.render) return Promise.resolve(window.turnstile);
@@ -138,12 +169,12 @@
           resolve(window.turnstile);
         } else {
           turnstileLoadPromise = null;
-          reject(new Error("Cloudflare security verification did not finish loading. Please refresh and try again."));
+          reject(new Error("Cloudflare verification did not finish loading."));
         }
       };
       const failed = () => {
         turnstileLoadPromise = null;
-        reject(new Error("Security verification could not load. Check your connection and refresh the page."));
+        reject(new Error("Cloudflare verification could not load. Check your connection and try again."));
       };
 
       if (script) {
@@ -153,8 +184,8 @@
       } else {
         script = document.createElement("script");
         script.src = apiPrefix + "?render=explicit";
-        script.defer = true;
         script.async = true;
+        script.defer = true;
         script.onload = ready;
         script.onerror = failed;
         document.head.append(script);
@@ -164,11 +195,9 @@
   }
 
   async function ensureTurnstileWidget() {
-    if (!TURNSTILE_SITE_KEY) {
-      throw new Error("Mitra security verification is not configured yet. Please contact the ECAT administrator.");
-    }
+    if (!TURNSTILE_SITE_KEY) throw new Error("Mitra security verification is not configured.");
     const container = byId("mitra-turnstile");
-    if (!container) throw new Error("Security verification container is missing.");
+    if (!container) throw new Error("Mitra verification container is missing.");
     if (turnstileWidgetId !== null) return;
 
     const api = await loadTurnstileApi();
@@ -182,36 +211,47 @@
           turnstileWidgetId = api.render(container, {
             sitekey: TURNSTILE_SITE_KEY,
             action: "mitra-chat",
-            appearance: "always",
+            execution: "render",
+            appearance: "interaction-only",
             size: "flexible",
             retry: "auto",
             "retry-interval": 8000,
+            "before-interactive-callback": () => {
+              setTurnstileRowVisible(true);
+              if (status) status.textContent = "Cloudflare needs a quick human check for this advanced question.";
+            },
+            "after-interactive-callback": () => {
+              if (turnstileToken) setTurnstileRowVisible(false);
+            },
             callback: (token) => {
               turnstileToken = token;
-              if (status) status.textContent = "Security verification complete. Press Send again to submit your question.";
+              setTurnstileRowVisible(false);
+              finishTokenWait(token);
             },
             "error-callback": (errorCode) => {
               turnstileToken = "";
-              const code = errorCode ? " (Cloudflare code " + String(errorCode).slice(0, 32) + ")" : "";
-              if (status) status.textContent = "Cloudflare could not complete the security check" + code + ". It will retry automatically; check your connection or try a normal browser.";
+              const codeValue = errorCode ? " (Cloudflare code " + String(errorCode).slice(0, 32) + ")" : "";
+              setTurnstileRowVisible(true);
+              if (status) status.textContent = "Cloudflare could not complete verification" + codeValue + ". Retrying automatically.";
               console.warn("ECAT Mitra Turnstile error:", errorCode || "unknown");
               return false;
             },
             "expired-callback": () => {
               turnstileToken = "";
-              if (status) status.textContent = "Security verification expired. Please complete the check again.";
+              if (status) status.textContent = "The verification expired. Mitra will request a fresh token for the next attempt.";
             },
             "timeout-callback": () => {
               turnstileToken = "";
-              if (status) status.textContent = "The security check timed out. Please try the checkbox again.";
+              setTurnstileRowVisible(true);
+              if (status) status.textContent = "Cloudflare needs you to finish the human check shown above.";
             }
           });
           if (turnstileWidgetId === undefined || turnstileWidgetId === null) {
-            throw new Error("Cloudflare did not create the security widget.");
+            throw new Error("Cloudflare did not create the verification widget.");
           }
           resolve();
         } catch (error) {
-          reject(error?.message ? error : new Error("Security verification could not start. Please refresh and try again."));
+          reject(error?.message ? error : new Error("Cloudflare verification could not start."));
         }
       };
       if (typeof api.ready === "function") api.ready(renderWidget);
@@ -219,27 +259,35 @@
     });
   }
 
-  async function getTurnstileToken() {
-    await ensureTurnstileWidget();
-    if (!turnstileToken && window.turnstile && turnstileWidgetId !== null) {
-      try {
-        turnstileToken = window.turnstile.getResponse(turnstileWidgetId) || "";
-      } catch (_) {
-        // The success callback remains the fallback source for the completed token.
-      }
-    }
-    return turnstileToken;
+  function waitForTurnstileToken(timeoutMs = 45000) {
+    if (turnstileToken) return Promise.resolve(turnstileToken);
+    if (tokenWaiter) return tokenWaiter.promise;
+
+    let resolveWait;
+    const promise = new Promise((resolve) => { resolveWait = resolve; });
+    const timer = setTimeout(() => {
+      tokenWaiter = null;
+      setTurnstileRowVisible(true);
+      resolveWait("");
+    }, timeoutMs);
+    tokenWaiter = { promise, resolve: resolveWait, timer };
+    return promise;
   }
 
-  function warmTurnstileOnOpen() {
-    if (byId("chat")?.hidden) return;
-    ensureTurnstileWidget().catch((error) => {
-      if (status) status.textContent = error?.message || "Security verification is unavailable. Please refresh and try again.";
-    });
+  async function getTurnstileToken(refresh = false) {
+    await ensureTurnstileWidget();
+    if (refresh) {
+      turnstileToken = "";
+      const waiting = waitForTurnstileToken();
+      try { window.turnstile.reset(turnstileWidgetId); } catch (_) {}
+      return waiting;
+    }
+    if (!turnstileToken && window.turnstile && turnstileWidgetId !== null) {
+      try { turnstileToken = window.turnstile.getResponse(turnstileWidgetId) || ""; } catch (_) {}
+    }
+    if (turnstileToken) return turnstileToken;
+    return waitForTurnstileToken();
   }
-  ["ab", "barMitraOpen", "methodMitraOpen"].forEach((id) => {
-    byId(id)?.addEventListener("click", warmTurnstileOnOpen);
-  });
 
   function resetTurnstileToken() {
     turnstileToken = "";
@@ -247,6 +295,7 @@
       try { window.turnstile.reset(turnstileWidgetId); } catch (_) {}
     }
   }
+
   function contextValue(id, fallback) {
     return byId(id)?.value || fallback;
   }
@@ -260,23 +309,112 @@
       }));
   }
 
+  function addWhatsAppHandoff() {
+    const wrap = document.createElement("div");
+    wrap.className = "mitra-handoff";
+    const link = document.createElement("a");
+    link.href = "https://wa.me/918101375578?text=" + encodeURIComponent("Hello ECAT, I need help with a question from the ECAT website. Please guide me.");
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = "Continue with ECAT Coaching on WhatsApp · 8101375578";
+    wrap.append(link);
+    log.append(wrap);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function extractWorkerAnswer(data) {
+    return String(
+      data?.answer ||
+      data?.reply ||
+      data?.response ||
+      data?.text ||
+      data?.choices?.[0]?.message?.content ||
+      data?.result?.response ||
+      ""
+    ).trim();
+  }
+
+  function isRetryableWorkerStatus(statusCode) {
+    return statusCode === 408 || statusCode === 425 || statusCode === 429 ||
+      statusCode === 404 || statusCode >= 500;
+  }
+
+  async function postToWorker(endpoint, payload) {
+    let response;
+    try {
+      response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(18_000)
+      });
+    } catch (error) {
+      error.retryable = true;
+      throw error;
+    }
+
+    const data = await response.json().catch(() => ({}));
+    const answer = extractWorkerAnswer(data);
+    if (response.ok && answer) return { ...data, answer };
+
+    const message = typeof data.error === "string" ? data.error : "AI Worker returned HTTP " + response.status;
+    const error = new Error(message);
+    error.status = response.status;
+    error.retryable = isRetryableWorkerStatus(response.status);
+    throw error;
+  }
+
+  async function postWithWorkerFailover(payload) {
+    const endpoints = [MITRA_API_ENDPOINT, MITRA_FALLBACK_ENDPOINT].filter(Boolean);
+    let lastError = null;
+    for (let index = 0; index < endpoints.length; index += 1) {
+      if (index > 0) {
+        // Turnstile tokens are single-use. Obtain a fresh token before the standby Worker.
+        payload = { ...payload, turnstileToken: await getTurnstileToken(true) };
+        if (!payload.turnstileToken) throw new Error("Cloudflare verification needs attention before the standby AI can be tried.");
+      }
+      try {
+        return await postToWorker(endpoints[index], payload);
+      } catch (error) {
+        lastError = error;
+        if (!error.retryable || index === endpoints.length - 1) throw error;
+        console.warn("Mitra primary AI endpoint unavailable; trying standby Worker.", error.status || error.name || "network error");
+      }
+    }
+    throw lastError || new Error("Both Mitra AI services are unavailable.");
+  }
+
   let lastAskAt = 0;
   async function ask(question) {
-    const value = String(question || "").replace(/[\u0000-\u001F\u007F]/g, " ").replace(/\s+/g, " ").trim();
+    const value = String(question || "").replace(/[\\u0000-\\u001F\\u007F]/g, " ").replace(/\\s+/g, " ").trim();
     if (!value || busy || disabledForMisuse) return;
     if (value.length < 2 || value.length > 300) {
       addTextMessage("Please keep each question under 300 characters. You can send a follow-up question separately.", "bot-message");
       return;
     }
 
-    const now = Date.now();
-    if (now - lastAskAt < 1500) {
-      if (status) status.textContent = "Please wait a moment before sending another question.";
+    // Always answer recognised ECAT FAQs locally: no Turnstile, no Worker and no API delay.
+    if (typeof window.ECAT_MITRA_LOCAL_ANSWER === "function" && window.ECAT_MITRA_LOCAL_ANSWER(value)) {
+      input.value = "";
       return;
     }
 
+    if (!advancedModeEnabled) {
+      if (typeof window.ECAT_MITRA_LOCAL_HANDOFF === "function") window.ECAT_MITRA_LOCAL_HANDOFF(value);
+      else addTextMessage("For this question, contact ECAT Coaching on WhatsApp 8101375578.", "bot-message");
+      input.value = "";
+      if (status) status.textContent = "Advanced AI is off. The ECAT Coaching team can help with this question.";
+      return;
+    }
+
+    const now = Date.now();
+    if (now - lastAskAt < 700) {
+      if (status) status.textContent = "Please wait a moment before sending another question.";
+      return;
+    }
+    lastAskAt = now;
+
     if (abusivePattern.test(value)) {
-      lastAskAt = now;
       addTextMessage(value, "me");
       input.value = "";
       warningCount += 1;
@@ -294,41 +432,8 @@
     const sendButton = form.querySelector("button[type='submit']");
     if (sendButton) {
       sendButton.disabled = true;
-      sendButton.textContent = "Checking…";
+      sendButton.textContent = "Preparing…";
     }
-
-    let securityToken = "";
-    try {
-      securityToken = await getTurnstileToken();
-    } catch (error) {
-      if (status) status.textContent = error?.message || "Security verification is unavailable. Please refresh and try again.";
-      busy = false;
-      if (sendButton) {
-        sendButton.disabled = disabledForMisuse;
-        sendButton.textContent = "Send";
-      }
-      return;
-    }
-
-    if (!securityToken) {
-      input.value = value;
-      const localResult = typeof window.ECAT_MITRA_LOCAL_FALLBACK === "function"
-        ? window.ECAT_MITRA_LOCAL_FALLBACK(value)
-        : "unavailable";
-      if (status) status.textContent = localResult === "faq"
-        ? "A saved ECAT quick answer is shown below. The live AI was not contacted because security verification is incomplete."
-        : localResult === "handoff"
-          ? "Mitra has shown the available ECAT guidance below. The live AI was not contacted because security verification is incomplete."
-          : "Your question has not been sent to live AI because security verification is incomplete. Please complete the check above and press Send again.";
-      busy = false;
-      if (sendButton) {
-        sendButton.disabled = disabledForMisuse;
-        sendButton.textContent = "Send";
-      }
-      return;
-    }
-
-    lastAskAt = Date.now();
     addTextMessage(value, "me");
     input.value = "";
 
@@ -340,26 +445,24 @@
       classLevel: contextValue("mitraClass", "Not selected"),
       subject: contextValue("mitraSubject", "General"),
       history,
-      turnstileToken: securityToken
+      turnstileToken: ""
     };
 
-    if (sendButton) sendButton.textContent = "Please wait…";
-    if (status) status.textContent = "Mitra is preparing your answer…";
-    const pending = addTextMessage("Checking your question and preparing an answer…", "bot-message mitra-pending");
+    if (status) status.textContent = "Preparing your advanced answer…";
+    const pending = addTextMessage("Mitra is checking your advanced question…", "bot-message mitra-pending");
     let tokenSubmitted = false;
 
     try {
+      if (sendButton) sendButton.textContent = "Checking…";
+      const token = await getTurnstileToken();
+      if (!token) throw new Error("Cloudflare could not finish the background check. Please try again or use WhatsApp.");
+      payload.turnstileToken = token;
       tokenSubmitted = true;
-      const response = await fetch(MITRA_API_ENDPOINT, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-        signal: AbortSignal.timeout(45_000)
-      });
-      const data = await response.json().catch(() => ({}));
-      pending.remove();
 
-      if (!response.ok || !data.answer) throw new Error(data.error || "Mitra could not complete this request.");
+      if (status) status.textContent = "Mitra is preparing your answer…";
+      if (sendButton) sendButton.textContent = "Please wait…";
+      const data = await postWithWorkerFailover(payload);
+      pending.remove();
 
       addTextMessage(data.answer, "bot-message mitra-ai-answer");
       if (!data.moderated) {
@@ -368,8 +471,8 @@
       }
       if (status) {
         status.textContent = data.searched
-          ? "Answer prepared with live web sources. Open the references for important exam or official information."
-          : "Answer prepared, but live web sources were unavailable this time.";
+          ? "Advanced answer prepared with live web sources."
+          : "Advanced answer prepared by Mitra AI.";
       }
       if (byId("speakReplies")?.checked && "speechSynthesis" in window) {
         const utterance = new SpeechSynthesisUtterance(data.answer);
@@ -381,13 +484,13 @@
       }
     } catch (error) {
       pending.remove();
-      addTextMessage((error?.message || "Mitra is temporarily unavailable.") + " You can still use the Google Search link below.", "bot-message");
+      addTextMessage("Mitra’s advanced AI is unavailable right now. Please continue with the ECAT Coaching team.", "bot-message");
+      addWhatsAppHandoff();
       addSources([], value);
-      if (status) status.textContent = error?.name === "TimeoutError" || error?.name === "AbortError"
-        ? "Mitra took too long to respond. Please try again."
-        : "Mitra could not complete this request. Please try again. The live AI request was attempted only after security verification.";
+      if (status) status.textContent = error?.message || "Both AI services could not complete this request. WhatsApp support is available below.";
     } finally {
       if (tokenSubmitted) resetTurnstileToken();
+      setTurnstileRowVisible(false);
       busy = false;
       if (sendButton) {
         sendButton.disabled = disabledForMisuse;
@@ -417,6 +520,6 @@
   }
 
   if (status) status.textContent = MITRA_READY
-    ? "Mitra AI Information Assistant is connected. Ask about ECAT classes, boards, centres, admission, fees or contact details."
+    ? "Instant ECAT answers are ready. Advanced AI is on for questions not covered by the local ECAT guide."
     : (localHelpStatus[byId("helpLang")?.value || "bi"] || localHelpStatus.en);
 })();
