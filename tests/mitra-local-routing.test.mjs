@@ -84,7 +84,6 @@ test("local routing returns inside ask() before the first remote Worker path", (
 });
 
 test("Advanced AI is optional, obtains fresh tokens per Worker and exposes retry/human handoff", () => {
-  const guard = readFile; // The helper is independently tested in mitra-guard.test.mjs.
   assert.match(bridge, /let advancedModeEnabled = true/);
   assert.match(bridge, /MITRA_FALLBACK_ENDPOINT/);
   assert.match(bridge, /postWithWorkerFailover/);
