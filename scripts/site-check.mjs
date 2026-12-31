@@ -225,7 +225,8 @@ if (/<style\b|\sstyle=["']/i.test(html)) fail("homepage still contains inline st
 else pass("homepage CSS is externalised");
 const homepageCsp = html.match(/http-equiv="Content-Security-Policy"\s+content="([^"]+)"/i)?.[1] || "";
 const mitraBridgeSource = read("assets/mitra-ai.js");
-const mitraEndpoint = mitraBridgeSource.match(/const MITRA_API_ENDPOINT = "([^"]*)"/)?.[1] || "";\nconst mitraFallbackEndpoint = mitraBridgeSource.match(/const MITRA_FALLBACK_ENDPOINT = "([^"]*)"/)?.[1] || "";
+const mitraEndpoint = mitraBridgeSource.match(/const MITRA_API_ENDPOINT = "([^"]*)"/)?.[1] || "";
+const mitraFallbackEndpoint = mitraBridgeSource.match(/const MITRA_FALLBACK_ENDPOINT = "([^"]*)"/)?.[1] || "";
 const mitraSiteKey = mitraBridgeSource.match(/const TURNSTILE_SITE_KEY = "([^"]*)"/)?.[1] || "";
 const localRouteAt = mitraBridgeSource.indexOf("ECAT_MITRA_LOCAL_ANSWER(value)");
 const firstTokenAt = mitraBridgeSource.indexOf("getTurnstileToken()");
@@ -252,7 +253,7 @@ if (mitraEndpoint) {
     else {
       const standby = new URL(mitraFallbackEndpoint);
       if (standby.protocol !== "https:" || !standby.pathname.endsWith("/chat")) fail("Mitra standby endpoint must be an HTTPS /chat URL");
-      if (!connectDirective.split(/\\s+/).includes(standby.origin)) fail("Mitra standby Worker origin is missing from the exact homepage CSP connect-src allowlist");
+      if (!connectDirective.split(/\s+/).includes(standby.origin)) fail("Mitra standby Worker origin is missing from the exact homepage CSP connect-src allowlist");
       else pass("Mitra standby Worker endpoint is configured with an exact HTTPS CSP origin");
     }
   } catch (_) { fail("Mitra Worker endpoint is not a valid absolute URL"); }
