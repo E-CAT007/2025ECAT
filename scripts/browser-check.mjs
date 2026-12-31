@@ -413,7 +413,7 @@ try {
     if (path === "ecat-subha-activities.html") {
       const heading = await gamePage.locator("#kineticTitle").innerText();
       record(
-        /Welcome\\s+to\\s+ECAT\\s+Subha\\s+Activities\\./.test(heading),
+        /Welcome\s+to\s+ECAT\s+Subha\s+Activities\./.test(heading),
         path + ": generated H1 matches the Activities page title"
       );
     }
