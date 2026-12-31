@@ -753,7 +753,7 @@
     const holder=byId('q');if(!holder)return;holder.replaceChildren();
     ((window.ECAT_MITRA_AI_ENABLED?academicQuickLabels:quickLabels)[helpLanguage()]||(window.ECAT_MITRA_AI_ENABLED?academicQuickLabels:quickLabels).bi).forEach(label=>{
       const button=document.createElement('button');button.type='button';button.textContent=label;
-      button.addEventListener('click',()=>askMitra(label));holder.append(button);
+      button.addEventListener('click',()=>{if(!window.ECAT_MITRA_AI_ENABLED)askMitra(label);});holder.append(button);
     });
   }
   function openHelp(){if(!helpPanel)return;helpPanel.hidden=false;helpButton?.setAttribute('aria-expanded','true');byId('barMitraOpen')?.setAttribute('aria-expanded','true');if(!helpLog.children.length)addMessage(answers[helpLanguage()].welcome);buildQuickQuestions();helpInput?.focus();}
@@ -763,7 +763,11 @@
   byId('methodMitraOpen')?.addEventListener('click',openHelp);
   byId('helpClose')?.addEventListener('click',closeHelp);
   helpLang?.addEventListener('change',()=>{buildQuickQuestions();if(helpStatus)helpStatus.textContent='Language changed.';});
-  byId('cf')?.addEventListener('submit',event=>{event.preventDefault();if(helpInput?.value.trim()){askMitra(helpInput.value);helpInput.value='';}});
+  byId('cf')?.addEventListener('submit',event=>{
+    event.preventDefault();
+    if(window.ECAT_MITRA_AI_ENABLED)return;
+    if(helpInput?.value.trim()){askMitra(helpInput.value);helpInput.value='';}
+  });
   byId('voiceStop')?.addEventListener('click',()=>{if(recognition){try{recognition.stop();}catch(error){}recognition=null;}if('speechSynthesis'in window)speechSynthesis.cancel();if(helpStatus)helpStatus.textContent='Voice stopped.';});
   byId('voiceAsk')?.addEventListener('click',()=>{
     const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
