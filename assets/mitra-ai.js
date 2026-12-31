@@ -400,10 +400,11 @@
     }
 
     if (!advancedModeEnabled) {
-      if (typeof window.ECAT_MITRA_LOCAL_HANDOFF === "function") window.ECAT_MITRA_LOCAL_HANDOFF(value);
-      else addTextMessage("For this question, contact ECAT Coaching on WhatsApp 8101375578.", "bot-message");
+      addTextMessage(value, "me");
+      addTextMessage("Advanced AI is turned off. The ECAT Coaching team can help with questions beyond the standard ECAT information.", "bot-message");
+      addWhatsAppHandoff();
       input.value = "";
-      if (status) status.textContent = "Advanced AI is off. The ECAT Coaching team can help with this question.";
+      if (status) status.textContent = "Advanced AI is off. No AI or verification service was contacted.";
       return;
     }
 
