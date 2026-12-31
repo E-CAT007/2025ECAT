@@ -185,7 +185,7 @@
     log.scrollTop = log.scrollHeight;
   }
 
-  function addFailureActions(question) {
+  function addFailureActions() {
     const wrap = document.createElement("div");
     wrap.className = "mitra-handoff";
     const retry = document.createElement("button");
@@ -342,7 +342,7 @@
     } catch (error) {
       pending.remove();
       addTextMessage("Mitra could not complete this advanced answer. Please retry or contact the ECAT Coaching team.", "bot-message");
-      addFailureActions(value);
+      addFailureActions();
       if (status) status.textContent = error?.message || "Both AI services could not complete this request. WhatsApp support is available below.";
     } finally {
       setTurnstileRowVisible(false);
