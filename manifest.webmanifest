@@ -1,0 +1,24 @@
+{
+  "name": "ECAT Coaching Centre",
+  "short_name": "ECAT",
+  "description": "ECAT Coaching Centre · Danrpur, Hooghly",
+  "start_url": "/2025ECAT/",
+  "scope": "/2025ECAT/",
+  "display": "standalone",
+  "background_color": "#08132f",
+  "theme_color": "#08132f",
+  "icons": [
+    {
+      "src": "assets/ecat-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

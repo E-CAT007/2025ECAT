@@ -16,6 +16,7 @@ const requiredFiles = [
   "google560e3f82636d23c8.html",
   "robots.txt",
   "sitemap.xml",
+  "manifest.webmanifest",
   ".nojekyll"
 ];
 const publicDirectories = ["assets"];
@@ -76,7 +77,7 @@ for (const name of forbiddenNames) {
 }
 const expectedTopLevel = new Set([
   "index.html", "about-ecat.html", "boards-and-classes.html",
-  "coaching-danrpur-hooghly.html", "learning-games.html", "games.html", "ecat-subha-games.html", "ecat-subha-activities.html", "ecat-prep-arcade.html", "privacy-policy.html", "google560e3f82636d23c8.html", "robots.txt", "sitemap.xml",
+  "coaching-danrpur-hooghly.html", "learning-games.html", "games.html", "ecat-subha-games.html", "ecat-subha-activities.html", "ecat-prep-arcade.html", "privacy-policy.html", "google560e3f82636d23c8.html", "robots.txt", "sitemap.xml", "manifest.webmanifest",
   ".nojekyll", ".well-known", "assets"
 ]);
 for (const name of fs.readdirSync(output)) {
