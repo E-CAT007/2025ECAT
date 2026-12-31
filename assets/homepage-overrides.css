@@ -333,3 +333,46 @@ header.hero::before{
     line-height:1.5;
   }
 }
+
+
+/* Mitra full-panel layout: keep controls fixed and let only the transcript/topics scroll. */
+#chat.mitra-panel{
+  bottom:calc(12px + env(safe-area-inset-bottom,0px));
+  height:min(690px,calc(100vh - 24px - env(safe-area-inset-bottom,0px)));
+  max-height:calc(100vh - 24px - env(safe-area-inset-bottom,0px));
+}
+@supports(height:100dvh){
+  #chat.mitra-panel{
+    height:min(690px,calc(100dvh - 24px - env(safe-area-inset-bottom,0px)));
+    max-height:calc(100dvh - 24px - env(safe-area-inset-bottom,0px));
+  }
+}
+#chat>.mitra-header,
+#chat>.mitra-status,
+#chat>.mitra-context-row,
+#chat>.mitra-mode-row,
+#chat>.mitra-turnstile-slot,
+#chat>.mitra-topics-toggle,
+#chat>.mitra-compose,
+#chat>.mitra-voice-controls,
+#chat>.mitra-note{
+  flex:0 0 auto;
+  min-width:0;
+}
+#chat .mitra-log{
+  flex:1 1 0;
+  min-height:0;
+  max-height:none;
+  overflow-y:auto;
+  overflow-x:hidden;
+  overscroll-behavior:contain;
+}
+#chat .mitra-quick-questions{
+  flex:0 1 auto;
+  min-height:0;
+  max-height:92px;
+  overflow-y:auto;
+  overflow-x:hidden;
+  align-content:flex-start;
+  overscroll-behavior:contain;
+}
