@@ -312,3 +312,7 @@ header.hero .arcade-hero-jump {
 }
 #chat .mitra-handoff .mitra-retry-button:hover{background:#102f67}
 #chat .mitra-handoff .mitra-retry-button:focus-visible{outline:3px solid #f4b400;outline-offset:2px}
+
+#enquiry .guardian-consent{display:flex;align-items:flex-start;gap:10px;margin:12px 0 16px;line-height:1.55}
+#enquiry .guardian-consent input{flex:0 0 18px;width:18px;min-width:18px;margin:4px 0 0}
+#enquiry .guardian-consent span{display:block;font-size:.9rem;color:#273754}
