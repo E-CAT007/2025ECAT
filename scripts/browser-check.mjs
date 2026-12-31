@@ -224,12 +224,96 @@ try {
 
         const language = page.locator("#siteLanguage");
         await language.selectOption("en");
+        const heroEnglishState = await page.locator("header.hero").evaluate(hero => {
+          const bounds = hero.getBoundingClientRect();
+          const overflowing = [...hero.querySelectorAll("*")].map(el => {
+            const rect = el.getBoundingClientRect();
+            const style = getComputedStyle(el);
+            return {
+              element: el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") +
+                (typeof el.className === "string" && el.className ? "." + el.className.trim().replace(/\\s+/g, ".") : ""),
+              left: Math.round(rect.left * 10) / 10,
+              right: Math.round(rect.right * 10) / 10,
+              width: Math.round(rect.width * 10) / 10,
+              minWidth: style.minWidth
+            };
+          }).filter(item => item.right > bounds.right + 1 || item.left < bounds.left - 1).slice(0, 12);
+          return {
+            scrollLeft: hero.scrollLeft,
+            scrollWidth: hero.scrollWidth,
+            clientWidth: hero.clientWidth,
+            overflowing,
+            beforeRight: getComputedStyle(hero, "::before").right,
+            beforeWidth: getComputedStyle(hero, "::before").width
+          };
+        });
+        record(
+          heroEnglishState.scrollLeft === 0 && heroEnglishState.scrollWidth <= heroEnglishState.clientWidth + 1,
+          label + ": English language keeps the hero at horizontal position 0 without overflowing (" +
+            heroEnglishState.scrollWidth + "/" + heroEnglishState.clientWidth + "; offenders " + JSON.stringify(heroEnglishState.overflowing) + ")"
+        );
         const enTitle = await page.locator("#method-title").innerText();
         record(enTitle.includes("Understand first"), label + ": English teaching copy switches correctly");
         await language.selectOption("hi");
+        const heroHindiState = await page.locator("header.hero").evaluate(hero => {
+          const bounds = hero.getBoundingClientRect();
+          const overflowing = [...hero.querySelectorAll("*")].map(el => {
+            const rect = el.getBoundingClientRect();
+            const style = getComputedStyle(el);
+            return {
+              element: el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") +
+                (typeof el.className === "string" && el.className ? "." + el.className.trim().replace(/\\s+/g, ".") : ""),
+              left: Math.round(rect.left * 10) / 10,
+              right: Math.round(rect.right * 10) / 10,
+              width: Math.round(rect.width * 10) / 10,
+              minWidth: style.minWidth
+            };
+          }).filter(item => item.right > bounds.right + 1 || item.left < bounds.left - 1).slice(0, 12);
+          return {
+            scrollLeft: hero.scrollLeft,
+            scrollWidth: hero.scrollWidth,
+            clientWidth: hero.clientWidth,
+            overflowing,
+            beforeRight: getComputedStyle(hero, "::before").right,
+            beforeWidth: getComputedStyle(hero, "::before").width
+          };
+        });
+        record(
+          heroHindiState.scrollLeft === 0 && heroHindiState.scrollWidth <= heroHindiState.clientWidth + 1,
+          label + ": Hindi language keeps the hero at horizontal position 0 without overflowing (" +
+            heroHindiState.scrollWidth + "/" + heroHindiState.clientWidth + "; offenders " + JSON.stringify(heroHindiState.overflowing) + ")"
+        );
         const hiTitle = await page.locator("#method-title").innerText();
         record(hiTitle.includes("समझकर"), label + ": Hindi teaching copy switches correctly");
         await language.selectOption("bi");
+        const heroDefaultState = await page.locator("header.hero").evaluate(hero => {
+          const bounds = hero.getBoundingClientRect();
+          const overflowing = [...hero.querySelectorAll("*")].map(el => {
+            const rect = el.getBoundingClientRect();
+            const style = getComputedStyle(el);
+            return {
+              element: el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") +
+                (typeof el.className === "string" && el.className ? "." + el.className.trim().replace(/\\s+/g, ".") : ""),
+              left: Math.round(rect.left * 10) / 10,
+              right: Math.round(rect.right * 10) / 10,
+              width: Math.round(rect.width * 10) / 10,
+              minWidth: style.minWidth
+            };
+          }).filter(item => item.right > bounds.right + 1 || item.left < bounds.left - 1).slice(0, 12);
+          return {
+            scrollLeft: hero.scrollLeft,
+            scrollWidth: hero.scrollWidth,
+            clientWidth: hero.clientWidth,
+            overflowing,
+            beforeRight: getComputedStyle(hero, "::before").right,
+            beforeWidth: getComputedStyle(hero, "::before").width
+          };
+        });
+        record(
+          heroDefaultState.scrollLeft === 0 && heroDefaultState.scrollWidth <= heroDefaultState.clientWidth + 1,
+          label + ": default bilingual language restores the hero to horizontal position 0 without overflowing (" +
+            heroDefaultState.scrollWidth + "/" + heroDefaultState.clientWidth + "; offenders " + JSON.stringify(heroDefaultState.overflowing) + ")"
+        );
         const bnTitle = await page.locator("#method-title").innerText();
         record(bnTitle.includes("বুঝে শেখা"), label + ": Bengali default copy restores correctly");
 
