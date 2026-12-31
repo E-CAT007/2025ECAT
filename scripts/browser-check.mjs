@@ -894,7 +894,7 @@ try {
         linksShareRow: tops.length > 0 && tops.every(top => top === tops[0]),
         heroLetterSpacing: heroSubtitle ? getComputedStyle(heroSubtitle).letterSpacing : "",
         ciFont: input ? parseFloat(getComputedStyle(input).fontSize) : 0,
-        languageWidth: language ? language.getBoundingClientRect().width : 0,
+        languageWidth: language ? parseFloat(getComputedStyle(language).width) : 0,
         noteFont: note ? parseFloat(getComputedStyle(note).fontSize) : 0,
         advancedFont: advanced ? parseFloat(getComputedStyle(advanced).fontSize) : 0,
         voiceOptIn: document.getElementById("speakReplies")?.checked ?? null
