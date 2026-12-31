@@ -65,6 +65,15 @@ async function openPage(path, viewport, name) {
       }
     }
   }
+  const mobileCtaPages = ["about-ecat.html","boards-and-classes.html","coaching-danrpur-hooghly.html","games.html","learning-games.html"];
+  if (mobileCtaPages.includes(path) && viewport.width <= 768) {
+    const cta = page.locator(".ecat-mobile-cta");
+    record(await cta.isVisible(), name + ": mobile Call / WhatsApp bar is visible");
+    record(await cta.locator(".cta-call").getAttribute("href") === "tel:+917003818850", name + ": mobile Call action uses the main call line");
+    record(await cta.locator(".cta-wa").getAttribute("href") === "https://wa.me/918101375578?text=Hello%20ECAT%2C%20please%20share%20batch%20and%20demo%20details", name + ": mobile WhatsApp action uses the coaching enquiry message");
+    const bottomPadding = await page.locator("body").evaluate(el => parseFloat(getComputedStyle(el).paddingBottom));
+    record(bottomPadding >= 76, name + ": page reserves space below content for the fixed mobile contact bar");
+  }
   if (path === "index.html") {
     record(await page.locator("#contactEmail").isVisible() && await page.locator("#contactEmail").getAttribute("type") === "email", name + ": admission form exposes the parent/guardian email field");
     record(await page.locator("#f button[type='submit']").count() === 1 && await page.locator(".cf-turnstile").count() === 1, name + ": one secure submit action and one Turnstile widget are present");
@@ -379,18 +388,36 @@ try {
   }
 
 
-  // Verify the About-page contact link stays completely visible at the tablet breakpoint.
-  const aboutTablet = await browser.newPage({ viewport: { width: 800, height: 900 }, reducedMotion: "reduce" });
-  const aboutTabletResponse = await aboutTablet.goto(new URL("about-ecat.html", base).href, { waitUntil: "domcontentloaded" });
-  record(Boolean(aboutTabletResponse && aboutTabletResponse.status() === 200), "About tablet: page loads");
-  const aboutNavRect = await aboutTablet.locator(".site-nav").evaluate(el => el.getBoundingClientRect().toJSON());
-  const aboutCallRect = await aboutTablet.locator(".site-call-link").evaluate(el => el.getBoundingClientRect().toJSON());
-  record(
-    aboutCallRect.width > 0 && aboutCallRect.height > 0 &&
-    aboutCallRect.left >= aboutNavRect.left - 1 && aboutCallRect.right <= aboutNavRect.right + 1,
-    "About tablet: Call 7003818850 link is fully visible within navigation"
-  );
-  await aboutTablet.close();
+  // Verify the phone link stays fully visible in the shared standalone navigation
+  // on desktop and tablet widths across all three academic landing pages.
+  for (const width of [800, 1280]) {
+    for (const path of ["about-ecat.html","boards-and-classes.html","coaching-danrpur-hooghly.html"]) {
+      const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: "reduce" });
+      const response = await page.goto(new URL(path, base).href, { waitUntil: "domcontentloaded" });
+      record(Boolean(response && response.status() === 200), path + " " + width + "px: page loads");
+      const navState = await page.locator(".site-nav").evaluate(el => {
+        const rect = el.getBoundingClientRect();
+        const call = el.querySelector(".site-call-link").getBoundingClientRect();
+        const style = getComputedStyle(el);
+        return {
+          navLeft: rect.left, navRight: rect.right,
+          callLeft: call.left, callRight: call.right,
+          callWidth: call.width, callHeight: call.height,
+          overflowX: style.overflowX, overflowY: style.overflowY,
+          flexWrap: style.flexWrap
+        };
+      });
+      record(
+        navState.callWidth > 0 && navState.callHeight > 0 &&
+        navState.callLeft >= navState.navLeft - 1 &&
+        navState.callRight <= navState.navRight + 1 &&
+        navState.overflowX === "visible" && navState.overflowY === "visible" &&
+        navState.flexWrap === "wrap",
+        path + " " + width + "px: Call 7003818850 is fully visible in wrapping navigation"
+      );
+      await page.close();
+    }
+  }
 
   // Smoke-test the three newly published standalone game experiences.
   for (const path of ["ecat-subha-games.html","ecat-subha-activities.html","ecat-prep-arcade.html"]) {
