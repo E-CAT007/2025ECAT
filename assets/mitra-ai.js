@@ -496,8 +496,7 @@
   // The remote AI bridge is attached only after both endpoint and Turnstile key are configured.
   // Until then, ECAT's local, pre-written help in ecat-core.js remains fully functional.
   if (MITRA_READY) {
-    document.addEventListener("submit", (event) => {
-      if (event.target !== form) return;
+    form.addEventListener("submit", (event) => {
       event.preventDefault();
       event.stopImmediatePropagation();
       ask(input.value);
