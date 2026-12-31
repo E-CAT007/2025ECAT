@@ -241,6 +241,15 @@ else pass("Mitra includes an Advanced AI on/off toggle");
 if (!mitraBridgeSource.includes('appearance: "interaction-only"') || !html.includes('id="mitra-turnstile-row" class="mitra-turnstile-slot" hidden')) {
   fail("Mitra Turnstile must be interaction-only and appear in its own hidden row only when needed");
 } else pass("Mitra Turnstile is interaction-only and has a dedicated hidden row");
+if (/\.ready\s*\(/.test(mitraBridgeSource) ||
+    !mitraBridgeSource.includes('script.addEventListener("load", loaded, { once: true })') ||
+    !mitraBridgeSource.includes("script.onload = loaded") ||
+    !mitraBridgeSource.includes('script.setAttribute("data-turnstile-api", "")') ||
+    !mitraBridgeSource.includes("turnstileWidgetId = api.render(container, {") ||
+    !mitraBridgeSource.includes("item.src && item.src.startsWith(apiPrefix)") ||
+    /script\.(?:async|defer)\s*=/.test(mitraBridgeSource)) {
+  fail("Mitra Turnstile must reuse an existing API script and render after onload without ready(), async or defer flags");
+} else pass("Mitra Turnstile reuses the shared API script and renders directly after onload without ready(), async or defer flags");
 if (mitraEndpoint && !mitraSiteKey) fail("Mitra Worker endpoint cannot be enabled without a Turnstile site key");
 if (mitraSiteKey && !/^[A-Za-z0-9_-]{10,300}$/.test(mitraSiteKey)) fail("Mitra public Turnstile site key has an invalid format");
 if (mitraEndpoint) {
