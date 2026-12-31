@@ -119,6 +119,19 @@ test("postJSON exposes retryable Worker status for standby failover", async () =
   );
 });
 
+test("postJSON keeps non-JSON 5xx responses retryable", async () => {
+  const fixture = loadGuard(async () => ({
+    ok: false,
+    status: 503,
+    json: async () => { throw new Error("not-json"); }
+  }));
+
+  await assert.rejects(
+    fixture.guard.postJSON("https://ecat-mitra-api.workers.dev/chat", { question: "test" }, 18000),
+    error => error.status === 503 && error.retryable === true
+  );
+});
+
 test("guard helper bounds script loading while the bridge retains its existing Enter handler", () => {
   assert.match(source, /setTimeout\(fail, 10000\)/);
   assert.match(source, /setTimeout\(\(\) => finish\(new Error\("Cloudflare verification timed out after 10 seconds\."\)\), 10000\)/);
