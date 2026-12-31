@@ -137,7 +137,7 @@
       } catch (_) {
         const error = new Error("Mitra AI returned an unreadable response.");
         error.status = response.status;
-        error.retryable = response.ok;
+        error.retryable = response.ok || [408, 425, 429, 404].includes(response.status) || response.status >= 500;
         throw error;
       }
 
