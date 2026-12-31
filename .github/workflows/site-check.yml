@@ -65,9 +65,11 @@ jobs:
           node --check assets/ecat-sound.js
           node --check assets/ecat-premium.js
           node --check assets/mitra-ai.js
+          node --check assets/contact-form.js
           node --check assets/programme-slideshow.js
           node --check assets/page-motion.js
           node --check scripts/browser-check.mjs
           node --check scripts/build-social-image.mjs
           node --check scripts/configure-mitra-frontend.mjs
+          node --check scripts/configure-mitra-turnstile.mjs
           node --check assets/learning-games.js
