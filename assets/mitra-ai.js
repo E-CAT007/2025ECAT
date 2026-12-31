@@ -164,38 +164,69 @@
     if (window.turnstile?.render) return Promise.resolve(window.turnstile);
     if (turnstileLoadPromise) return turnstileLoadPromise;
 
-    turnstileLoadPromise = new Promise((resolve, reject) => {
-      const apiPrefix = "https://challenges.cloudflare.com/turnstile/v0/api.js";
-      let script = [...document.scripts].find((item) => item.src.startsWith(apiPrefix));
+    const apiPrefix = "https://challenges.cloudflare.com/turnstile/v0/api.js";
+    const pending = new Promise((resolve, reject) => {
+      let script = [...document.scripts].find((item) => item.src && item.src.startsWith(apiPrefix));
+      let createdScript = false;
+      let settled = false;
+      let timer = null;
 
-      const ready = () => {
-        if (window.turnstile?.ready) {
-          window.turnstile.ready(() => resolve(window.turnstile));
-        } else if (window.turnstile?.render) {
-          resolve(window.turnstile);
-        } else {
-          turnstileLoadPromise = null;
-          reject(new Error("Cloudflare verification did not finish loading."));
+      const cleanup = () => {
+        if (timer !== null) clearTimeout(timer);
+        if (!script) return;
+        script.removeEventListener("load", loaded);
+        script.removeEventListener("error", failed);
+        if (createdScript) {
+          script.onload = null;
+          script.onerror = null;
         }
       };
+      const finish = (error, api) => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        if (error) {
+          if (script?.parentNode) script.parentNode.removeChild(script);
+          reject(error);
+        } else {
+          resolve(api);
+        }
+      };
+      const loaded = () => {
+        const api = window.turnstile;
+        if (!api || typeof api.render !== "function") {
+          finish(new Error("Cloudflare verification loaded without its render API."));
+          return;
+        }
+        finish(null, api);
+      };
       const failed = () => {
-        turnstileLoadPromise = null;
-        reject(new Error("Cloudflare verification could not load. Check your connection and try again."));
+        finish(new Error("Cloudflare verification could not load. Check your connection and try again."));
       };
 
+      timer = setTimeout(
+        () => finish(new Error("Cloudflare verification could not load within 10 seconds. Please try again.")),
+        10000
+      );
+
       if (script) {
-        script.addEventListener("load", ready, { once: true });
+        script.addEventListener("load", loaded, { once: true });
         script.addEventListener("error", failed, { once: true });
-        if (window.turnstile?.render) ready();
+        if (window.turnstile?.render) loaded();
       } else {
         script = document.createElement("script");
+        createdScript = true;
         script.src = apiPrefix + "?render=explicit";
-        script.async = true;
-        script.defer = true;
-        script.onload = ready;
+        script.setAttribute("data-turnstile-api", "");
+        script.onload = loaded;
         script.onerror = failed;
         document.head.append(script);
       }
+    });
+
+    turnstileLoadPromise = pending.catch((error) => {
+      turnstileLoadPromise = null;
+      throw error;
     });
     return turnstileLoadPromise;
   }
@@ -207,62 +238,56 @@
     if (turnstileWidgetId !== null) return;
 
     const api = await loadTurnstileApi();
-    await new Promise((resolve, reject) => {
-      const renderWidget = () => {
-        if (turnstileWidgetId !== null) {
-          resolve();
-          return;
+    if (!api || typeof api.render !== "function") {
+      throw new Error("Cloudflare verification is unavailable. Please refresh and try again.");
+    }
+    try {
+      turnstileWidgetId = api.render(container, {
+        sitekey: TURNSTILE_SITE_KEY,
+        action: "mitra-chat",
+        execution: "render",
+        appearance: "interaction-only",
+        size: "flexible",
+        retry: "auto",
+        "retry-interval": 8000,
+        "before-interactive-callback": () => {
+          setTurnstileRowVisible(true);
+          if (status) status.textContent = "Cloudflare needs a quick human check for this advanced question.";
+        },
+        "after-interactive-callback": () => {
+          if (turnstileToken) setTurnstileRowVisible(false);
+        },
+        callback: (token) => {
+          turnstileToken = token;
+          setTurnstileRowVisible(false);
+          finishTokenWait(token);
+        },
+        "error-callback": (errorCode) => {
+          turnstileToken = "";
+          const codeValue = errorCode ? " (Cloudflare code " + String(errorCode).slice(0, 32) + ")" : "";
+          setTurnstileRowVisible(true);
+          if (status) status.textContent = "Cloudflare could not complete verification" + codeValue + ". Retrying automatically.";
+          console.warn("ECAT Mitra Turnstile error:", errorCode || "unknown");
+          return false;
+        },
+        "expired-callback": () => {
+          turnstileToken = "";
+          if (status) status.textContent = "The verification expired. Mitra will request a fresh token for the next attempt.";
+        },
+        "timeout-callback": () => {
+          turnstileToken = "";
+          setTurnstileRowVisible(true);
+          if (status) status.textContent = "Cloudflare needs you to finish the human check shown above.";
         }
-        try {
-          turnstileWidgetId = api.render(container, {
-            sitekey: TURNSTILE_SITE_KEY,
-            action: "mitra-chat",
-            execution: "render",
-            appearance: "interaction-only",
-            size: "flexible",
-            retry: "auto",
-            "retry-interval": 8000,
-            "before-interactive-callback": () => {
-              setTurnstileRowVisible(true);
-              if (status) status.textContent = "Cloudflare needs a quick human check for this advanced question.";
-            },
-            "after-interactive-callback": () => {
-              if (turnstileToken) setTurnstileRowVisible(false);
-            },
-            callback: (token) => {
-              turnstileToken = token;
-              setTurnstileRowVisible(false);
-              finishTokenWait(token);
-            },
-            "error-callback": (errorCode) => {
-              turnstileToken = "";
-              const codeValue = errorCode ? " (Cloudflare code " + String(errorCode).slice(0, 32) + ")" : "";
-              setTurnstileRowVisible(true);
-              if (status) status.textContent = "Cloudflare could not complete verification" + codeValue + ". Retrying automatically.";
-              console.warn("ECAT Mitra Turnstile error:", errorCode || "unknown");
-              return false;
-            },
-            "expired-callback": () => {
-              turnstileToken = "";
-              if (status) status.textContent = "The verification expired. Mitra will request a fresh token for the next attempt.";
-            },
-            "timeout-callback": () => {
-              turnstileToken = "";
-              setTurnstileRowVisible(true);
-              if (status) status.textContent = "Cloudflare needs you to finish the human check shown above.";
-            }
-          });
-          if (turnstileWidgetId === undefined || turnstileWidgetId === null) {
-            throw new Error("Cloudflare did not create the verification widget.");
-          }
-          resolve();
-        } catch (error) {
-          reject(error?.message ? error : new Error("Cloudflare verification could not start."));
-        }
-      };
-      if (typeof api.ready === "function") api.ready(renderWidget);
-      else renderWidget();
-    });
+      });
+      if (turnstileWidgetId === undefined || turnstileWidgetId === null) {
+        turnstileWidgetId = null;
+        throw new Error("Cloudflare did not create the verification widget.");
+      }
+    } catch (error) {
+      turnstileWidgetId = null;
+      throw error?.message ? error : new Error("Cloudflare verification could not start.");
+    }
   }
 
   function waitForTurnstileToken(timeoutMs = 45000) {
