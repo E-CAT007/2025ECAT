@@ -616,12 +616,40 @@
     if(languageSelect)languageSelect.value=lang;
     try{localStorage.setItem('ecat-language',lang);}catch(error){}
   }
+  function resetHeroHorizontalScroll(){
+    const hero=document.querySelector('header.hero');
+    if(hero)hero.scrollLeft=0;
+    window.scrollTo({left:0,top:window.scrollY,behavior:'instant'});
+  }
   if(languageSelect){
-    try{const saved=localStorage.getItem('ecat-language');if(saved&&['bi','bn','en','hi'].includes(saved))languageSelect.value=saved;}catch(error){}
-    languageSelect.addEventListener('change',()=>{if(languageSelect.value==='bi'){document.querySelectorAll('[data-i18n]').forEach(el=>{const original=el.dataset.defaultText;if(original)el.textContent=original;});const routeSelect=byId('sc'),routeResult=byId('r');if(routeSelect&&routeSelect.options.length)routeSelect.options[0].textContent='Choose a school or landmark…';if(routeSelect&&routeResult&&routeSelect.value==='')routeResult.textContent='Choose one of the 13 schools or landmarks above to see its saved approximate route information.';document.documentElement.lang='en';const methodSection=byId('method');if(methodSection)methodSection.lang='bn';const heroTitleText=byId('heroTitleText'),heroSubtitleText=byId('heroSubtitleText');if(heroTitleText)heroTitleText.lang='en';if(heroSubtitleText)heroSubtitleText.lang='en';try{localStorage.setItem('ecat-language','bi');}catch(error){}}
-      else setWebsiteLanguage(languageSelect.value);
+    try{
+      const saved=localStorage.getItem('ecat-language');
+      if(saved&&['bi','bn','en','hi'].includes(saved))languageSelect.value=saved;
+    }catch(error){}
+    languageSelect.addEventListener('change',()=>{
+      if(languageSelect.value==='bi'){
+        document.querySelectorAll('[data-i18n]').forEach(el=>{
+          const original=el.dataset.defaultText;
+          if(original)el.textContent=original;
+        });
+        const routeSelect=byId('sc'),routeResult=byId('r');
+        if(routeSelect&&routeSelect.options.length)routeSelect.options[0].textContent='Choose a school or landmark…';
+        if(routeSelect&&routeResult&&routeSelect.value==='')routeResult.textContent='Choose one of the 13 schools or landmarks above to see its saved approximate route information.';
+        document.documentElement.lang='en';
+        const methodSection=byId('method');
+        if(methodSection)methodSection.lang='bn';
+        const heroTitleText=byId('heroTitleText'),heroSubtitleText=byId('heroSubtitleText');
+        if(heroTitleText)heroTitleText.lang='en';
+        if(heroSubtitleText)heroSubtitleText.lang='en';
+        try{localStorage.setItem('ecat-language','bi');}catch(error){}
+      }else{
+        setWebsiteLanguage(languageSelect.value);
+      }
+      resetHeroHorizontalScroll();
     });
-    document.querySelectorAll('[data-i18n]').forEach(el=>{el.dataset.defaultText=el.textContent;});
+    document.querySelectorAll('[data-i18n]').forEach(el=>{
+      el.dataset.defaultText=el.textContent;
+    });
     if(languageSelect.value!=='bi')setWebsiteLanguage(languageSelect.value);
   }
 
@@ -688,6 +716,7 @@
   }
   function answerKey(question){
     const q=String(question??'').toLowerCase().replace(/\s+/g,' ').trim();
+
     if(/fee|fees|tuition charge|cost|payment|scholarship|financial support|ফি|বেতন|টাকা|বিনামূল্যে|ফ্রি|शुल्क|फीस|निःशुल्क|मुफ्त/.test(q))return 'fees';
     if(/free demo|demo class|trial class|ডেমো ক্লাস|ফ্রি ডেমো|डेमो क्लास|मुफ्त डेमो/.test(q))return 'demo';
     if(/hir[a]?nmoy|subha chatterjee|mentor|guide|doctor|lawyer|counselling|counseling|মেন্টর|গাইড|কাউন্সেলিং|হিরণ্ময়|डॉक्टर|वकील|परामर्श|मार्गदर्शक/.test(q))return 'mentor';
@@ -695,12 +724,21 @@
     if(/w59x|712305|danrpur|danpur|gobindapur|babnan|puinan|address|location|where is ecat|কোথায়|ঠিকানা|দানরপুর|গোবিন্দপুর|পুয়িনান|বাবনান|पता|कहाँ|दानरपुर|पुइनान|बाबन/.test(q))return 'location';
     if(/2 jan(?:uary)? 2027|2nd jan(?:uary)? 2027|morning batch|bangla medium batch|bengali medium batch|batch timing|batch time|batch schedule|batch availability|available batch|current batch|batch details|ব্যাচের সময়|ব্যাচ|সকালের ব্যাচ|बैच की जानकारी|बैच का समय|২ জানুয়ারি ২০২৭|2 जनवरी 2027|सुबह का बैच/.test(q))return 'timing';
     if(/phone number|contact number|mobile number|whatsapp|call ecat|phone|telephone|email|যোগাযোগ|ফোন|নম্বর|হোয়াটসঅ্যাপ|संपर्क|फोन|नंबर|व्हाट्सऐप/.test(q))return 'contact';
-    if(/online classes|online batch|online coaching|অনলাইন ক্লাস|অনলাইন ব্যাচ|ऑनलाइन कक्षा|ऑनलाइन क्लास/.test(q))return 'classes';
-    if(/play group|playgroup|ukg|class xii|class 12|class xi|class 11|class 10|class ix|class 9|class viii|class 8|class vii|class 7|class vi|class 6|class v|class 5|class iv|class 4|class iii|class 3|class ii|class 2|class i|class 1|wbbse|wbchse|cbse|cisce|icse|isc|bengali medium|bangla medium|english medium|science stream|commerce stream|arts stream|which classes|what classes|classes offered|classes does ecat|which courses|what courses|courses offered|boards supported|which boards|what boards|boards does ecat|boards|which mediums?|what mediums?|mediums?|medium does ecat|bengali and english medium|english and bengali medium|বাংলা ও ইংরেজি মাধ্যম|बंगाली और अंग्रेज़ी माध्यम|does ecat offer.*(?:science|commerce|arts)|do you offer.*(?:science|commerce|arts)|do you have.*(?:science|commerce|arts)|which streams|what streams|streams offered|(?:science|commerce|arts).*ecat|কোন ক্লাস|কোন শ্রেণি|বাংলা মাধ্যম|ইংরেজি মাধ্যম|কোন বোর্ড|কোন মাধ্যম|कौन सी कक्षा|कौन सा बोर्ड|बंगाली माध्यम|अंग्रेज़ी माध्यम|कौन सा माध्यम/.test(q))return 'classes';
     if(/admission|enrol|enrollment|apply|application|register|join|ভর্তি|ভর্তির নিয়ম|दाखिला|प्रवेश/.test(q))return 'admission';
     if(/about ecat|what is ecat|who are ecat|your mission|ecat mission|ইক্যাট কী|আপনারা কারা|পরিচিতি|ecat পরিচিতি|परिचय|ईकैट क्या है/.test(q))return 'about';
     if(/entrance preparation|entrance exam|jee|neet|clat|cuet|wbjee|jenpas|প্রবেশিকা|প্রবেশ পরীক্ষা|प्रवेश परीक्षा/.test(q))return 'entrance';
     if(/\b(?:photo|photos|google|gallery)\b|ছবি|গুগল|फोटो|गूगल/.test(q))return 'googlePhotos';
+
+    // Concept, subject and homework questions must not be mistaken for a class-offering enquiry.
+    const studyIntent=/\b(?:explain|define|solve|derive|why|how\s+does|how\s+do|formula|law|difference\s+between|summary|summarize|meaning|calculate|compute|prove|demonstrate|describe|discuss|homework|assignment|exercise|numerical|theorem|equation|photosynthesis|calculus|algebra|trigonometry|geometry|physics|chemistry|biology|grammar|literature|electricity|voltage|current|resistance|force|momentum|ohm'?s)\b/i;
+    if(studyIntent.test(q))return 'unknown';
+
+    // Only classify a question as "classes" when it asks what ECAT offers or supports.
+    // Merely mentioning a school level (for example, "Class 10") is not enough.
+    const offeringIntent=/\b(?:what|which|do you have|does ecat have|do you offer|does ecat offer|do you teach|does ecat teach|are there|is there|tell me|list|available|offered|offer|provide|support|supported)\b/i;
+    const programmeTerms=/\b(?:classes?|grades?|courses?|streams?|boards?|mediums?|wbbse|wbchse|cbse|cisce|icse|isc|play group|playgroup|ukg|science|commerce|arts|bengali medium|bangla medium|english medium|অনলাইন ক্লাস|কোন ক্লাস|কোন শ্রেণি|বাংলা মাধ্যম|ইংরেজি মাধ্যম|কোন বোর্ড|কোন মাধ্যম|कौन सी कक्षा|कौन सा बोर्ड|बंगाली माध्यम|अंग्रेज़ी माध्यम|कौन सा माध्यम)\b/i;
+    if(offeringIntent.test(q)&&programmeTerms.test(q))return 'classes';
+
     return 'unknown';
   }
   let inappropriateAttempts=0;
