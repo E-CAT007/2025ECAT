@@ -687,7 +687,7 @@
     helpLog?.append(box);if(helpLog)helpLog.scrollTop=helpLog.scrollHeight;
   }
   function answerKey(question){
-    const q=String(question??'').toLowerCase().replace(/\\s+/g,' ').trim();
+    const q=String(question??'').toLowerCase().replace(/\s+/g,' ').trim();
     if(/fee|fees|tuition charge|cost|payment|scholarship|financial support|ফি|বেতন|টাকা|বিনামূল্যে|ফ্রি|शुल्क|फीस|निःशुल्क|मुफ्त/.test(q))return 'fees';
     if(/free demo|demo class|trial class|ডেমো ক্লাস|ফ্রি ডেমো|डेमो क्लास|मुफ्त डेमो/.test(q))return 'demo';
     if(/hir[a]?nmoy|subha chatterjee|mentor|guide|doctor|lawyer|counselling|counseling|মেন্টর|গাইড|কাউন্সেলিং|হিরণ্ময়|डॉक्टर|वकील|परामर्श|मार्गदर्शक/.test(q))return 'mentor';
