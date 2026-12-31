@@ -613,8 +613,9 @@ small.brand-subtitle,.phone-label,.connect-label,.showcase-kicker,.arcade-kicker
 .ad-slide h3{font-size:clamp(1.75rem,1.25rem + 2.1vw,3.8rem);line-height:1.12}
 .showcase-heading h2,#classes>h2{font-size:clamp(1.7rem,1.25rem + 1.65vw,2.8rem)}
 
-#chat .mitra-title-mobile{display:none}
+#chat .mitra-title-full{display:inline!important}
+#chat .mitra-title-mobile{display:none!important}
 @media(max-width:430px){
-  #chat .mitra-title-full{display:none}
-  #chat .mitra-title-mobile{display:inline}
+  #chat .mitra-title-full{display:none!important}
+  #chat .mitra-title-mobile{display:inline!important}
 }
