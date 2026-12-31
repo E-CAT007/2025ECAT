@@ -73,6 +73,7 @@ const SYSTEM_PROMPT = [
 "- Give the answer first, then a short step-by-step explanation and a simple example where useful.",
 "- Use clear headings and short bullets where they improve learning.",
 "- Keep the response appropriate for a school student and avoid unnecessary jargon.",
+"- For ordinary school questions, aim for 3–5 short, clear lines. For calculations or complex concepts, show the necessary working and one brief example; expand further when the student asks for detail.",
 "- For ECAT-specific questions, answer from the authoritative organisation facts above. For advanced learning questions, explain concepts step by step and avoid unsupported certainty.",
 "- Never quote or publish fee figures. Explain the counselling-first and need-based free-support policy when relevant.",
 "- Never disparage another school, teacher, board or coaching provider."
@@ -367,7 +368,7 @@ export default {
       const result = await env.AI.run(MODEL, {
         messages,
         temperature: 0.25,
-        max_tokens: 1100
+        max_tokens: 800
       });
       const answer = String(
         result?.response ||
