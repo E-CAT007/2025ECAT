@@ -142,7 +142,7 @@
       }
 
       if (!response.ok) {
-        const error = new Error(typeof data.error === "string" ? data.error : "Mitra AI returned HTTP " + response.status);
+        const error = new Error(typeof data?.error === "string" ? data.error : "Mitra AI returned HTTP " + response.status);
         error.status = response.status;
         error.retryable = [408, 425, 429, 404].includes(response.status) || response.status >= 500;
         throw error;
