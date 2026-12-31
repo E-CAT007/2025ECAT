@@ -271,7 +271,7 @@ try {
           const offModeStatus = await page.locator("#helpStatus").innerText();
           const offModeLog = await page.locator("#log").innerText();
           const offModeWhatsAppCount = await page.locator('#log .mitra-handoff a[href^="https://wa.me/918101375578"]').count();
-          record(offModeStatus.includes("No AI or verification service was contacted."), "Advanced AI off gives a local-only status: " + offModeStatus);
+          record(offModeStatus.includes("Advanced AI is off"), "Advanced AI off keeps the local-only mode status: " + offModeStatus);
           record(offModeWhatsAppCount > 0, "Advanced AI off shows the direct coaching WhatsApp handoff: " + offModeLog.slice(-350));
           record(mitraRemoteRequests.length === 0, "Advanced AI off uses a local WhatsApp handoff without contacting Turnstile or a Worker");
           await page.locator("#helpClose").click();
