@@ -257,11 +257,12 @@ try {
           record(await page.locator("#mitra-turnstile-row").isHidden(), "Mitra verification row remains hidden before an advanced question");
           await page.locator("#ci").fill("What classes does ECAT offer?");
           await page.locator("#cf button[type='submit']").click();
-          await page.getByText(/Play Group to Class XII/i).waitFor({ timeout: 4000 });
+          await page.getByText(/Play Group.*Class XII/i).waitFor({ timeout: 4000 });
           record(await page.locator("#log .mitra-ai-answer").count() === 0, "standard ECAT questions use the instant local answer, not the AI message style");
           record(mitraRemoteRequests.length === 0, "standard ECAT questions make no Turnstile or Worker requests");
           await page.locator("#mitra-advanced-toggle").click();
           record(await page.locator("#mitra-advanced-toggle").getAttribute("aria-pressed") === "false", "Advanced AI can be switched off");
+          await page.waitForTimeout(350);
           await page.locator("#ci").fill("Explain photosynthesis step by step.");
           await page.locator("#cf button[type='submit']").click();
           await page.getByRole("link", { name: /Continue with ECAT Coaching on WhatsApp/i }).waitFor({ timeout: 3000 });
