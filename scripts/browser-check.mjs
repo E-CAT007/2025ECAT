@@ -265,7 +265,11 @@ try {
           await page.waitForTimeout(350);
           await page.locator("#ci").fill("Explain photosynthesis step by step.");
           await page.locator("#cf button[type='submit']").click();
-          await page.locator("#log .mitra-handoff a[href^=\"https://wa.me/918101375578\"]").waitFor({ state: "attached", timeout: 3000 });
+          await page.waitForTimeout(500);
+          const offModeStatus = await page.locator("#helpStatus").innerText();
+          const offModeWhatsAppCount = await page.locator("#log .mitra-handoff a[href^="https://wa.me/918101375578"]").count();
+          record(offModeStatus.includes("No AI or verification service was contacted."), "Advanced AI off gives a local-only status");
+          record(offModeWhatsAppCount > 0, "Advanced AI off shows the direct coaching WhatsApp handoff");
           record(mitraRemoteRequests.length === 0, "Advanced AI off uses a local WhatsApp handoff without contacting Turnstile or a Worker");
           await page.locator("#helpClose").click();
         }
