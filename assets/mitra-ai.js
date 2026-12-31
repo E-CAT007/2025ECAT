@@ -328,6 +328,10 @@
     if (!message || !message.matches?.("p.bot-message") || message.classList.contains("mitra-pending")) return null;
     if (message.dataset.mitraTtsReady === "true") return message._mitraListenButton || null;
     message.dataset.mitraTtsReady = "true";
+    const transcript = message.parentElement;
+    const wasNearTranscriptEnd = transcript
+      ? transcript.scrollHeight - transcript.clientHeight - transcript.scrollTop <= 40
+      : false;
     message.textContent = cleanDisplayText(message.textContent);
     const actions = document.createElement("div");
     actions.className = "mitra-message-actions";
@@ -343,6 +347,7 @@
     });
     actions.append(button);
     message.after(actions);
+    if (transcript && wasNearTranscriptEnd) transcript.scrollTop = transcript.scrollHeight;
     message._mitraListenButton = button;
     return button;
   }
