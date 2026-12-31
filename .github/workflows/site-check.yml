@@ -33,6 +33,10 @@ jobs:
       - name: Validate website, SEO and security basics
         run: node scripts/site-check.mjs
 
+      - name: Probe public Mitra Worker routes (GET only)
+        run: node scripts/probe-mitra-workers.mjs
+        continue-on-error: true
+
       - name: Build and verify the public-only Pages directory
         run: node scripts/prepare-pages.mjs
 
