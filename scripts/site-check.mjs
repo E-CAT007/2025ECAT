@@ -249,6 +249,12 @@ if (!html.includes('<script src="assets/mitra-guard.js" defer></script>') ||
   fail("Mitra guard must load before the bridge and handle fresh Turnstile tokens plus 18-second AI requests");
 } else pass("Mitra guard loads before the bridge and bounds fresh-token and 18-second AI requests");
 const mitraGuardSource = read("assets/mitra-guard.js");
+if (/\.ready\s*\(/.test(mitraGuardSource)) fail("Mitra must not call turnstile.ready(); use the script onload promise");
+else pass("Mitra waits for the Turnstile script onload event and does not call turnstile.ready()");
+if (!mitraGuardSource.includes("setTimeout(onScriptError, 10000)") ||
+    !mitraGuardSource.includes("armTimeout(10000)") || !mitraGuardSource.includes("armTimeout(60000)")) {
+  fail("Mitra verification must allow 10 seconds for loading/automatic checks and 60 seconds after an interactive challenge appears");
+} else pass("Mitra verification has a 10-second automatic bound and a 60-second interactive-challenge window");
 if (!mitraBridgeSource.includes("MITRA_FALLBACK_ENDPOINT") ||
     !mitraBridgeSource.includes("postWithWorkerFailover") ||
     !mitraBridgeSource.includes("const turnstileToken = await getFreshTurnstileToken()") ||
