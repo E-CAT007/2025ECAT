@@ -101,6 +101,10 @@
             "expired-callback": () => finish(new Error("The Cloudflare verification expired. Please retry."))
           });
           if (id === undefined || id === null) finish(new Error("Cloudflare did not create a verification widget."));
+          // Handle an API that invokes callback synchronously during render().
+          if (settled && id !== undefined && id !== null && window.turnstile && typeof window.turnstile.remove === "function") {
+            try { window.turnstile.remove(id); } catch (_) {}
+          }
         } catch (error) {
           finish(error instanceof Error ? error : new Error("Cloudflare verification could not start."));
         }
