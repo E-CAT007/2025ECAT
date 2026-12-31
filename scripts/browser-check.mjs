@@ -948,7 +948,7 @@ try {
   });
   const ttsResponse = await ttsPage.goto(new URL("index.html", base).href, { waitUntil: "domcontentloaded" });
   record(Boolean(ttsResponse && ttsResponse.status() === 200), "PR B TTS: test homepage loads");
-  await ttsPage.locator("#ab").click();
+  await ttsPage.locator("#ab").evaluate(element => element.click());
   await ttsPage.locator("#log").waitFor({ state: "visible" });
   record(!(await ttsPage.locator("#speakReplies").isChecked()), "PR B TTS: read-aloud is opt-in by default");
   await ttsPage.evaluate(() => {
