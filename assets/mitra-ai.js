@@ -371,7 +371,7 @@
     for (let index = 0; index < endpoints.length; index += 1) {
       if (index > 0) {
         // Turnstile tokens are single-use. Obtain a fresh token before the standby Worker.
-        payload = { ...payload, turnstileToken: await getTurnstileToken(true) };
+        payload = { ...payload, turnstileToken: await boundedVerification(true) };
         if (!payload.turnstileToken) throw new Error("Cloudflare verification needs attention before the standby AI can be tried.");
       }
       try {
@@ -387,11 +387,11 @@
 
   // Bound the waiting UI even if the verification service never loads.
   // A timeout never bypasses verification or sends an unverified request.
-  async function boundedVerification() {
+  async function boundedVerification(refresh = false) {
     let timer;
     try {
       return await Promise.race([
-        getTurnstileToken(),
+        getTurnstileToken(refresh),
         new Promise((_, reject) => {
           timer = setTimeout(() => reject(new Error("Verification timed out. Please retry or contact ECAT on WhatsApp.")), 10000);
         })
