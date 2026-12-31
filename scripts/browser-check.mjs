@@ -414,7 +414,7 @@ try {
           const offModeStatus = await page.locator("#helpStatus").innerText();
           const offModeLog = await page.locator("#log").innerText();
           const offModeWhatsAppCount = await page.locator('#log .mitra-handoff a[href^="https://wa.me/918101375578"]').count();
-          record(offModeStatus.includes("Instant ECAT guide active"), "Advanced AI off explains that instant ECAT information remains active: " + offModeStatus);
+          record(offModeStatus.includes("Advanced AI is off") && offModeStatus.includes("No AI or verification service was contacted"), "Advanced AI off confirms the question was kept local and no verification or Worker was contacted: " + offModeStatus);
           record(offModeWhatsAppCount > 0, "Advanced AI off shows the direct coaching WhatsApp handoff: " + offModeLog.slice(-350));
           record(mitraWorkerRequests.length === 0, "Advanced AI off uses a local WhatsApp handoff without contacting an AI Worker");
           await page.locator("#helpClose").click();
