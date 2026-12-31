@@ -259,6 +259,30 @@ else pass("Mitra includes an Advanced AI on/off toggle");
 if (!mitraBridgeSource.includes('appearance: "interaction-only"') || !html.includes('id="mitra-turnstile-row" class="mitra-turnstile-slot" hidden')) {
   fail("Mitra Turnstile must be interaction-only and appear in its own hidden row only when needed");
 } else pass("Mitra Turnstile is interaction-only and has a dedicated hidden row");
+if (!html.includes('<link rel="preconnect" href="https://challenges.cloudflare.com" crossorigin>')) {
+  fail("homepage should preconnect to Cloudflare before Mitra is opened");
+} else pass("homepage preconnects to Cloudflare's Turnstile origin");
+const preloadStart = mitraBridgeSource.indexOf("function preloadTurnstileForMitraOpen");
+const preloadEnd = mitraBridgeSource.indexOf("\n  async function ensureTurnstileWidget()", preloadStart);
+const preloadBody = preloadStart >= 0 && preloadEnd > preloadStart
+  ? mitraBridgeSource.slice(preloadStart, preloadEnd)
+  : "";
+if (!preloadBody.includes("loadTurnstileApi().catch") ||
+    !preloadBody.includes("#ab, #barMitraOpen, #methodMitraOpen") ||
+    preloadBody.includes("ensureTurnstileWidget") ||
+    preloadBody.includes("api.render")) {
+  fail("opening Mitra must preload only the Turnstile API, without rendering a challenge or requesting a token");
+} else pass("opening Mitra preloads the API only; widget rendering remains deferred until submission");
+if (!mitraBridgeSource.includes('checking: "Checking your question securely…"') ||
+    !mitraBridgeSource.includes('writing: "Quick check complete ✓ — writing your answer…"') ||
+    !mitraBridgeSource.includes("status.textContent = progress.writing")) {
+  fail("Mitra must clearly report the security-check and answer-generation stages");
+} else pass("Mitra shows a clear transition from completed security check to answer generation");
+const mitraWorkerResponseStyle = read("mitra-worker/src/index.js");
+if (!mitraWorkerResponseStyle.includes("aim for 3–5 short, clear lines") ||
+    !mitraWorkerResponseStyle.includes("max_tokens: 800")) {
+  fail("Mitra Worker should prefer concise school answers while preserving worked steps and a lower output cap");
+} else pass("Mitra Worker prefers concise answers, preserves necessary worked steps and caps output at 800 tokens");
 if (/\.ready\s*\(/.test(mitraBridgeSource) ||
     !mitraBridgeSource.includes('script.addEventListener("load", loaded, { once: true })') ||
     !mitraBridgeSource.includes("script.onload = loaded") ||
