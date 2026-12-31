@@ -33,8 +33,8 @@ test("plain-text display cleanup removes stray Markdown markers", () => {
 });
 
 test("speech cleanup removes markup, arrows, emojis and raw URLs", () => {
-  const clean = helpers.toSpeechText("**Course** * bullet * * * # Heading _name_ \x60code\x60 ~tilde |pipe > quote [brackets] <b>html</b> ↗ https://example.com 😃 Bengali/English");
-  for (const forbidden of ["*", "#", "_", "\x60", "~", "|", ">", "[", "]", "<b>", "↗", "https://", "example.com", "😃"]) {
+  const clean = helpers.toSpeechText("**Course** * bullet * * * # Heading _name_ \x60code\x60 ~tilde |pipe > quote [brackets] <b>html</b> ↗ https://example.com plain-domain.example 😃 Bengali/English");
+  for (const forbidden of ["*", "#", "_", "\x60", "~", "|", ">", "[", "]", "<b>", "↗", "https://", "example.com", "plain-domain.example", "😃"]) {
     assert.equal(clean.includes(forbidden), false, "unexpected speech token: " + forbidden);
   }
   assert.match(clean, /Bengali or English/);

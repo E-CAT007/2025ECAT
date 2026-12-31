@@ -121,7 +121,7 @@ try {
     const logText = liveReply.textContent || "";
     const logHasLiteralStars = /\*/.test(logText);
     const speechText = api.toSpeechText(sample + " \x60inline\x60 ~tilde |pipe > quote [brackets] Bengali/English. Call 8101375578. <script>alert(1)</script>");
-    const speechForbidden = ["*", "#", "_", "\x60", "~", "|", ">", "[", "]", "↗", "😃", "https://", "example.com", "<script>"];
+    const speechForbidden = ["*", "#", "_", "\x60", "~", "|", ">", "[", "]", "↗", "😃", "https://", "example.com", "plain-domain.example", "<script>"];
     const speechClean = speechForbidden.every(token => !speechText.includes(token));
     const runs = api.splitSpeechRuns("নমস্কার, welcome to ECAT, आपका स्वागत है!", "bi");
     const starsRemain = /[*#_\x60]/.test(cleanText);

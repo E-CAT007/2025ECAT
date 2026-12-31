@@ -194,7 +194,9 @@
 
   function toSpeechText(rawText) {
     return cleanMitraText(rawText)
-      .replace(/\b(?:https?:\/\/|www\.)\S+/gi, " ")
+      .replace(/\b(?:https?|ftp):\/\/\S+/gi, " ")
+      .replace(/\bwww\.\S+/gi, " ")
+      .replace(/\b(?:[a-z0-9-]+\.)+[a-z]{2,}(?:\/\S*)?/gi, " ")
       .replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, " ")
       .replace(/(?<!\d)(?:\+?91[\s().-]*)?([6-9](?:[\s().-]*\d){9})(?!\d)/g, (_match, digits) => digits.replace(/\D/g, "").split("").join(" "))
       .replace(/\s*\/\s*/g, " or ")
@@ -205,7 +207,7 @@
       .replace(/&quot;|&apos;|&#39;/gi, " ")
       .replace(/[\u200D\uFE0E\uFE0F]/g, " ")
       .replace(/[\p{Extended_Pictographic}\p{Regional_Indicator}]/gu, " ")
-      .replace(/[↗↘↙↖→←↑↓⇢⇒➜➤]/gu, " ")
+      .replace(/[\u2190-\u21FF\u27F0-\u27FF\u2900-\u297F\u2B00-\u2BFF]/gu, " ")
       .replace(/[\[\]{}()<>]/g, " ")
       .replace(/[*#_\x60~|]/g, " ")
       .replace(/[\r\n]+/g, ". ")
