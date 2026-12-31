@@ -23,7 +23,17 @@ Confirm in Cloudflare that the existing widget allows the hostname `e-cat007.git
 
 The private secret must never be put in website source, a public file, or chat. Because the previously shared secret was exposed, rotate it in Cloudflare before using it. The deployment workflow expects the replacement in GitHub Actions as the `TURNSTILE_SECRET_KEY` repository secret and installs it as a Cloudflare Worker secret.
 
-## 2. Create a scoped Cloudflare API token
+## 2. Configure the existing Turnstile widget for Managed mode
+
+The repository includes a **Configure ECAT Mitra Turnstile Managed mode** GitHub Actions workflow. After these changes merge to `main`, it runs automatically and can also be run manually from the Actions tab.
+
+The workflow reads the current widget, confirms that `e-cat007.github.io` is still an allowed hostname, updates only its mode to `managed`, and reads it back to verify the setting. It preserves the existing widget name, hostname list and optional settings. It does not create a new widget, rotate the secret or change the hostname list.
+
+The Cloudflare API token must have **Turnstile Sites Read and Turnstile Sites Write** permissions (or the equivalent **Account Settings Read and Account Settings Write** permissions). If Cloudflare returns HTTP 403, add those permissions to the existing `CLOUDFLARE_API_TOKEN` GitHub secret and rerun the workflow.
+
+Managed mode automatically uses a background check for ordinary low-risk visitors and may ask for a checkbox on visits Cloudflare considers higher risk. The frontend uses `appearance: "interaction-only"` and keeps the challenge row hidden until Cloudflare requests interaction. No website can promise that Cloudflare will never ask a particular visitor to interact.
+
+## 3. Create a scoped Cloudflare API token
 
 1. In Cloudflare, open Account API Tokens and create a token using the **Edit Cloudflare Workers** permission template.
 2. Scope it to the Cloudflare account where the Worker will run.
@@ -31,7 +41,7 @@ The private secret must never be put in website source, a public file, or chat. 
 
 Do not use a Global API Key. Do not paste the token into the repository or chat.
 
-## 3. Store values in GitHub Actions
+## 4. Store values in GitHub Actions
 
 Open the ECAT repository on GitHub, then go to **Settings → Secrets and variables → Actions**.
 
@@ -48,7 +58,7 @@ No GitHub variable is required for the public site key: it is already checked in
 
 Keep Tavily usage/billing limits configured in the Tavily dashboard to match your budget. The Worker can operate without a search key, but current-source lookup will not work.
 
-## 4. Run the automated deployment
+## 5. Run the automated deployment
 
 1. Open the repository's **Actions** tab.
 2. Select **Deploy ECAT Mitra Worker**.
@@ -60,7 +70,7 @@ Keep Tavily usage/billing limits configured in the Tavily dashboard to match you
 
 If values are missing or Cloudflare deployment fails, the workflow stops rather than inserting a guessed URL or opening a wildcard CSP permission.
 
-## 5. Verify after activation
+## 6. Verify after activation
 
 The Worker URL printed in the deployment run should answer:
 
