@@ -504,7 +504,17 @@ try {
         elements,
         log: {
           minHeight: logStyle.minHeight, maxHeight: logStyle.maxHeight,
-          overflowY: logStyle.overflowY, flexGrow: logStyle.flexGrow
+          overflowY: logStyle.overflowY, flexGrow: logStyle.flexGrow,
+          height: document.querySelector("#log").getBoundingClientRect().height,
+          firstMessageVisible: (() => {
+            const log = document.querySelector("#log");
+            const first = log.querySelector("p");
+            if (!first) return false;
+            const box = log.getBoundingClientRect();
+            const message = first.getBoundingClientRect();
+            return message.top >= box.top - 1 && message.top < box.bottom &&
+              message.bottom > box.top + 12;
+          })()
         },
         topics: {
           maxHeight: topicsStyle.maxHeight, overflowY: topicsStyle.overflowY,
@@ -527,11 +537,23 @@ try {
     record(clipped.length === 0,
       "Mitra layout " + label + ": header, status, context, AI toggle, chat, topics, input, voice and disclaimer are not clipped" +
         (clipped.length ? " (" + clipped.map(item => item.selector).join(", ") + ")" : ""));
-    record(panelState.log.minHeight === "0px" && panelState.log.maxHeight === "none" &&
+    const expectedTopicsCap = width <= 430 ? "68px" : "92px";
+    const expectedLogMinHeight = width <= 430 ? "96px" : "0px";
+    record(panelState.log.minHeight === expectedLogMinHeight && panelState.log.maxHeight === "none" &&
       panelState.log.overflowY === "auto" && panelState.log.flexGrow === "1",
       "Mitra layout " + label + ": transcript can shrink and scroll independently");
-    record(panelState.topics.maxHeight === "92px" && panelState.topics.overflowY === "auto" &&
-      panelState.topics.height <= 94,
+    record(panelState.log.height >= (width <= 430 ? 96 : 80) && panelState.log.firstMessageVisible,
+      "Mitra layout " + label + ": first welcome message has a usable, visible reading area");
+    const orderedRows = panelState.elements
+      .filter(item => !item.missing && !item.hidden && item.height > 0)
+      .sort((a,b) => a.top - b.top);
+    const overlappingRows = orderedRows.filter((item,index) =>
+      index > 0 && item.top < orderedRows[index - 1].bottom - 1
+    );
+    record(overlappingRows.length === 0,
+      "Mitra layout " + label + ": visible chat rows do not overlap");
+    record(panelState.topics.maxHeight === expectedTopicsCap && panelState.topics.overflowY === "auto" &&
+      panelState.topics.height <= (width <= 430 ? 70 : 94),
       "Mitra layout " + label + ": expanded suggested topics stay within their scroll cap");
 
     await panelPage.locator("#mitra-advanced-toggle").click();
@@ -738,6 +760,44 @@ try {
         /Welcome\s+to\s+ECAT\s+Subha\s+Activities\./.test(heading),
         path + ": generated H1 matches the Activities page title"
       );
+      for (const width of [320, 360, 390, 430]) {
+        await gamePage.setViewportSize({ width, height: 844 });
+        const mobileState = await gamePage.evaluate(() => {
+          const title = document.querySelector("#kineticTitle");
+          const titleBox = title.getBoundingClientRect();
+          const words = [...title.querySelectorAll(".kinetic-word")];
+          const wordBoxesFit = words.length === 5 && words.every(word => {
+            const rect = word.getBoundingClientRect();
+            return getComputedStyle(word).whiteSpace === "nowrap" &&
+              rect.left >= titleBox.left - 1 && rect.right <= titleBox.right + 1;
+          });
+          const footer = document.querySelector("footer.activities-footer");
+          const footerStyle = footer ? getComputedStyle(footer) : null;
+          const footerAlpha = footerStyle
+            ? Number(footerStyle.backgroundColor.match(/rgba?\([^,]+,[^,]+,[^,]+,\s*([0-9.]+)\)/)?.[1] ?? 0)
+            : 0;
+          const particleProbe = document.createElement("div");
+          particleProbe.className = "float-pts";
+          document.body.appendChild(particleProbe);
+          const particleZ = Number.parseInt(getComputedStyle(particleProbe).zIndex, 10);
+          particleProbe.remove();
+          return {
+            wordLabels: words.map(word => word.textContent).join("|"),
+            wordBoxesFit,
+            noHorizontalOverflow: document.documentElement.scrollWidth <= innerWidth + 1,
+            footerAboveEffects: Boolean(footerStyle && Number.parseInt(footerStyle.zIndex, 10) > particleZ),
+            footerOpaque: footerAlpha >= 0.9,
+            copyrightInsideFooter: Boolean(footer && footer.textContent.includes("© 2026–2027 ECAT Subha Activities. All rights reserved."))
+          };
+        });
+        record(mobileState.wordLabels === "Welcome|to|ECAT|Subha|Activities." && mobileState.wordBoxesFit,
+          path + " " + width + "px: title words stay intact and within the heading");
+        record(mobileState.noHorizontalOverflow,
+          path + " " + width + "px: no horizontal page overflow");
+        record(mobileState.footerAboveEffects && mobileState.footerOpaque && mobileState.copyrightInsideFooter,
+          path + " " + width + "px: opaque footer contains decorative effects and copyright");
+      }
+      await gamePage.setViewportSize({ width: 390, height: 844 });
     }
     const gameSoundToggle = gamePage.locator("#ecatSoundToggle");
     const gameSoundControls = gamePage.locator("#ecatSoundControls");
