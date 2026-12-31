@@ -566,7 +566,7 @@ try {
       "Mitra layout " + label + ": Advanced AI can be switched off again");
 
     if (width === 390) {
-      await panelPage.evaluate(() => {
+      await panelPage.evaluate(async () => {
         const log = document.querySelector("#log");
         for (let index = 0; index < 24; index += 1) {
           const message = document.createElement("p");
