@@ -33,6 +33,9 @@ jobs:
       - name: Validate website, SEO and security basics
         run: node scripts/site-check.mjs
 
+      - name: Validate technical, local and structured-data SEO
+        run: node scripts/seo-audit.mjs
+
       - name: Probe public Mitra Worker routes (GET only)
         run: node scripts/probe-mitra-workers.mjs
         continue-on-error: true
