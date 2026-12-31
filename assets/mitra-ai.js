@@ -8,6 +8,7 @@
   const MITRA_API_ENDPOINT = "https://ecat-mitra-api.ecat007.workers.dev/chat";
   const MITRA_FALLBACK_ENDPOINT = "https://ecat-mitra.ecat007.workers.dev/chat";
   const TURNSTILE_SITE_KEY = "0x4AAAAAAHJy_-0XXud3UH73";
+  const MITRA_REQUEST_TIMEOUT_MS = 35_000;
 
   const byId = (id) => document.getElementById(id);
   const form = byId("cf");
@@ -476,9 +477,17 @@
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
-        signal: AbortSignal.timeout(18_000)
+        signal: AbortSignal.timeout(MITRA_REQUEST_TIMEOUT_MS)
       });
     } catch (error) {
+      const timedOut = error?.name === "TimeoutError" || /timed out|timeout/i.test(error?.message || "");
+      if (timedOut) {
+        const timeoutError = new Error("Mitra is taking longer than usual. Your question remains visible in the chat. Please try again shortly.");
+        timeoutError.name = "MitraTimeoutError";
+        timeoutError.retryable = true;
+        timeoutError.isMitraTimeout = true;
+        throw timeoutError;
+      }
       error.retryable = true;
       throw error;
     }
@@ -497,6 +506,7 @@
   async function postWithWorkerFailover(payload) {
     const endpoints = [MITRA_API_ENDPOINT, MITRA_FALLBACK_ENDPOINT].filter(Boolean);
     let lastError = null;
+    let primaryTimedOut = false;
     for (let index = 0; index < endpoints.length; index += 1) {
       if (index > 0) {
         // Turnstile tokens are single-use. Obtain a fresh token before the standby Worker.
@@ -507,7 +517,19 @@
         return await postToWorker(endpoints[index], payload);
       } catch (error) {
         lastError = error;
-        if (!error.retryable || index === endpoints.length - 1) throw error;
+        if (index === 0 && error?.isMitraTimeout) primaryTimedOut = true;
+        if (!error.retryable || index === endpoints.length - 1) {
+          if (index > 0) {
+            const backupError = new Error(primaryTimedOut
+              ? "Mitra's main AI service took too long and its backup service could not complete the request. Your question remains visible in the chat. Please try again shortly or contact ECAT on WhatsApp."
+              : "Mitra's backup service is unavailable right now. Your question remains visible in the chat. Please try again shortly or contact ECAT on WhatsApp.");
+            backupError.status = error.status;
+            backupError.retryable = false;
+            backupError.isMitraTimeout = primaryTimedOut;
+            throw backupError;
+          }
+          throw error;
+        }
         console.warn("Mitra primary AI endpoint unavailable; trying standby Worker.", error.status || error.name || "network error");
       }
     }
