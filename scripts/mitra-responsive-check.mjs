@@ -123,6 +123,15 @@ try {
       viewport.width + "px global Stop voice control is visible");
     record(await page.locator("#helpLang").evaluate(el => el.getBoundingClientRect().width >= 140),
       viewport.width + "px bilingual language selector has enough width");
+    if (viewport.width <= 430) {
+      record(await page.locator("#chat .mitra-title-mobile").isVisible() &&
+        !(await page.locator("#chat .mitra-title-full").isVisible()),
+        viewport.width + "px Mitra header uses the compact mobile title");
+    } else {
+      record(await page.locator("#chat .mitra-title-full").isVisible() &&
+        !(await page.locator("#chat .mitra-title-mobile").isVisible()),
+        viewport.width + "px Mitra header keeps its full desktop title");
+    }
     await page.screenshot({ path: artifacts + "/mitra-responsive-" + viewport.width + ".png", animations: "disabled" });
     record(errors.length === 0, viewport.width + "px no uncaught browser errors", errors.join("; "));
     await page.close();
