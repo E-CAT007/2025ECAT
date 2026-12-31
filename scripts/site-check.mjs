@@ -282,6 +282,13 @@ else pass("Turnstile is not loaded globally; the secure contact-form controller 
 const contactFormSource = read("assets/contact-form.js");
 if (!contactFormSource.includes('appearance: "interaction-only"') || !contactFormSource.includes('form.addEventListener("focusin"')) fail("admission form Turnstile must be lazy-loaded with interaction-only appearance");
 else pass("admission form Turnstile uses lazy interaction-only rendering");
+if (/\.ready\s*\(/.test(contactFormSource) ||
+    !contactFormSource.includes("script.onload = loaded") ||
+    !contactFormSource.includes("api.render(widgetContainer") ||
+    !contactFormSource.includes("10000") || !contactFormSource.includes("60000") ||
+    !contactFormSource.includes("https://wa.me/918101375578")) {
+  fail("admission Turnstile must use a script onload promise, direct render, 10-second load/automatic-token bounds, a 60-second visible challenge window and WhatsApp recovery");
+} else pass("admission Turnstile uses onload plus direct render, bounded 10/60-second verification and WhatsApp recovery");
 if (!contactFormSource.includes('https://turnstile-verify.ecat007.workers.dev') || !contactFormSource.includes('"cf-turnstile-response"') || !contactFormSource.includes('result.success !== true') || !contactFormSource.includes('credentials: "omit"')) fail("contact form must send the Turnstile token to the exact Worker and handle its success result");
 else pass("contact form posts the Turnstile token to the exact Worker and handles success without credentials");
 if (!html.includes('<script src="assets/ecat-security.js" defer></script>')) fail("browser-side form hardening script is not loaded");
