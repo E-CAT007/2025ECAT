@@ -549,7 +549,7 @@
     methodV2NextText:'ছোট কুইজে নিজের প্রস্তুতি যাচাই করুন, Mitra-র কাছে ECAT সম্পর্কে জানুন, অথবা পড়াশোনার সহায়তার জন্য শিক্ষক দলের সঙ্গে কথা বলুন।',
     methodV2Games:'Prep Arcade-এ অনুশীলন করুন ↗',methodV2Mitra:'Mitra-কে ECAT সম্পর্কে জিজ্ঞাসা করুন',
     methodV2WhatsApp:'শিক্ষক দলের সঙ্গে WhatsApp-এ কথা বলুন ↗',methodV2Note:'Mitra-র কাছে ECAT, ক্লাস, ভর্তি ও কেন্দ্র সম্পর্কে সাধারণ তথ্য পাওয়া যাবে। নির্দিষ্ট বিষয়ের পড়াশোনায় সাহায্যের জন্য শিক্ষক দলের সঙ্গে যোগাযোগ করুন।',
-    mitraNote:'Mitra-তে ECAT-এর ক্লাস, ভর্তি, ব্যাচ, কেন্দ্র ও যোগাযোগ সম্পর্কে সাধারণ তথ্য পাবেন। স্কুলের বিষয় বোঝা বা প্রশ্নের সমাধানের জন্য শিক্ষক দলের সঙ্গে যোগাযোগ করুন। ব্যক্তিগত তথ্য শেয়ার করবেন না।'
+    mitraNote:'Mitra-তে ECAT-এর ক্লাস, ভর্তি, ফি, ব্যাচ, কেন্দ্র ও যোগাযোগ সম্পর্কে তথ্য পাবেন। Advanced AI চালু থাকলে স্কুলের বিষয় বুঝতেও সাহায্য করতে পারে; গুরুত্বপূর্ণ উত্তরের জন্য শিক্ষক দলের সঙ্গে মিলিয়ে নিন। ব্যক্তিগত তথ্য শেয়ার করবেন না।'
   });
   Object.assign(translations.en,{
     galleryHowTo:'How to explore: Choose a learning card, read its short guide, then open the relevant class, practice or guidance link.',
@@ -566,7 +566,7 @@
     methodV2NextText:'Check your preparation with a short quiz, ask Mitra for general information about ECAT, or speak with the teaching team about academic support.',
     methodV2Games:'Practise in Prep Arcade ↗',methodV2Mitra:'Ask Mitra about ECAT',
     methodV2WhatsApp:'Talk to the teaching team on WhatsApp ↗',methodV2Note:'Mitra provides general information about ECAT, classes, admission and centres. For help with school subjects, contact the teaching team.',
-    mitraNote:'Mitra provides ECAT information and can help explain school topics when Advanced AI is on. AI answers may need checking; contact the teaching team for personal guidance. Do not share private information.'
+    mitraNote:'Mitra provides information about ECAT classes, admission, fees, batches, centres and contacts. With Advanced AI on, it can also help explain school topics; please verify important answers with the teaching team. Do not share private information.'
   });
   Object.assign(translations.hi,{
     galleryHowTo:'इस भाग को कैसे देखें: कोई learning card चुनें, उसका छोटा विवरण पढ़ें और फिर कक्षा, अभ्यास या मार्गदर्शन का संबंधित लिंक खोलें।',
@@ -583,7 +583,7 @@
     methodV2NextText:'छोटी Quiz से अपनी तैयारी जाँचें, ECAT की सामान्य जानकारी के लिए Mitra से पूछें या पढ़ाई में सहायता के लिए शिक्षण टीम से बात करें।',
     methodV2Games:'Prep Arcade में अभ्यास करें ↗',methodV2Mitra:'ECAT के बारे में Mitra से पूछें',
     methodV2WhatsApp:'शिक्षण टीम से WhatsApp पर बात करें ↗',methodV2Note:'Mitra, ECAT, कक्षाओं, प्रवेश और केंद्रों की सामान्य जानकारी देता है। स्कूल के विषयों में सहायता के लिए शिक्षण टीम से संपर्क करें।',
-    mitraNote:'Mitra ECAT की जानकारी देता है और Advanced AI चालू होने पर स्कूल के विषय समझने में मदद कर सकता है। व्यक्तिगत मार्गदर्शन के लिए शिक्षण टीम से संपर्क करें। निजी जानकारी साझा न करें।'
+    mitraNote:'Mitra से ECAT की कक्षाओं, प्रवेश, फीस, बैच, केंद्रों और संपर्क की जानकारी पाएँ। Advanced AI चालू होने पर यह स्कूल के विषय समझने में भी मदद कर सकता है; महत्वपूर्ण उत्तरों की पुष्टि शिक्षण टीम से करें। निजी जानकारी साझा न करें।'
   });
 
   Object.assign(translations.bn,{
