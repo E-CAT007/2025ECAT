@@ -335,24 +335,40 @@ try {
           await page.locator("#helpClose").click();
           await page.locator("#chat").waitFor({ state: "hidden" });
         }
-        await page.locator("#methodMitraOpen").click();
+        const mitraTurnstileApiRequests = [];
+        const mitraWorkerRequests = [];
+        if (label === "desktop") {
+          page.on("request", request => {
+            const url = request.url();
+            if (/challenges\\.cloudflare\\.com\\/turnstile\\/v0\\/api\\.js/.test(url)) {
+              mitraTurnstileApiRequests.push(url);
+            }
+            if (/ecat-mitra(?:-api)?\\.ecat007\\.workers\\.dev/.test(url)) {
+              mitraWorkerRequests.push(url);
+            }
+          });
+          const preloadRequestPromise = page.waitForRequest(
+            request => /challenges\\.cloudflare\\.com\\/turnstile\\/v0\\/api\\.js/.test(request.url()),
+            { timeout: 3000 }
+          ).catch(() => null);
+          await page.locator("#methodMitraOpen").click();
+          record(Boolean(await preloadRequestPromise), "opening Mitra starts preloading Cloudflare's API before Send is tapped");
+        } else {
+          await page.locator("#methodMitraOpen").click();
+        }
         const expanded = await page.locator("#ab").getAttribute("aria-expanded");
         record(expanded === "true", label + ": teaching section opens the existing Mitra panel");
 
         if (label === "desktop") {
-          const mitraRemoteRequests = [];
-          page.on("request", request => {
-            if (/challenges\.cloudflare\.com|ecat-mitra(?:-api)?\.ecat007\.workers\.dev/.test(request.url())) {
-              mitraRemoteRequests.push(request.url());
-            }
-          });
+          record(mitraTurnstileApiRequests.length > 0, "Mitra API preload is observed before any advanced question is sent");
           record(await page.locator("#mitra-advanced-toggle").isVisible(), "Mitra shows the Advanced AI on/off toggle");
           record(await page.locator("#mitra-turnstile-row").isHidden(), "Mitra verification row remains hidden before an advanced question");
           await page.locator("#ci").fill("What classes does ECAT offer?");
           await page.locator("#cf button[type='submit']").click();
           await page.locator("#log p.bot-message").filter({ hasText: /Play Group.*Class XII/i }).last().waitFor({ timeout: 4000 });
           record(await page.locator("#log .mitra-ai-answer").count() === 0, "standard ECAT questions use the instant local answer, not the AI message style");
-          record(mitraRemoteRequests.length === 0, "standard ECAT questions make no Turnstile or Worker requests");
+          record(mitraWorkerRequests.length === 0, "standard ECAT questions stay local and do not contact either AI Worker");
+          record(await page.locator("#mitra-turnstile-row").isHidden(), "local ECAT questions do not render a Turnstile challenge");
           await page.locator("#mitra-advanced-toggle").click();
           record(await page.locator("#mitra-advanced-toggle").getAttribute("aria-pressed") === "false", "Advanced AI can be switched off");
           const unmatchedIsLocal = await page.evaluate(() => window.ECAT_MITRA_LOCAL_ANSWER("Explain photosynthesis step by step."));
@@ -366,7 +382,7 @@ try {
           const offModeWhatsAppCount = await page.locator('#log .mitra-handoff a[href^="https://wa.me/918101375578"]').count();
           record(offModeStatus.includes("Advanced AI is off"), "Advanced AI off keeps the local-only mode status: " + offModeStatus);
           record(offModeWhatsAppCount > 0, "Advanced AI off shows the direct coaching WhatsApp handoff: " + offModeLog.slice(-350));
-          record(mitraRemoteRequests.length === 0, "Advanced AI off uses a local WhatsApp handoff without contacting Turnstile or a Worker");
+          record(mitraWorkerRequests.length === 0, "Advanced AI off uses a local WhatsApp handoff without contacting an AI Worker");
           await page.locator("#helpClose").click();
         }
         if (label === "desktop") {
