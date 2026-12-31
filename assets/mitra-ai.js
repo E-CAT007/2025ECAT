@@ -386,7 +386,7 @@
 
   let lastAskAt = 0;
   async function ask(question) {
-    const value = String(question || "").replace(/[\\u0000-\\u001F\\u007F]/g, " ").replace(/\\s+/g, " ").trim();
+    const value = String(question || "").replace(/[\u0000-\u001F\u007F]/g, " ").replace(/\s+/g, " ").trim();
     if (!value || busy || disabledForMisuse) return;
     if (value.length < 2 || value.length > 300) {
       addTextMessage("Please keep each question under 300 characters. You can send a follow-up question separately.", "bot-message");
