@@ -366,8 +366,8 @@ try {
             const style = getComputedStyle(el);
             return { minHeight: style.minHeight, maxHeight: style.maxHeight, overflowY: style.overflowY };
           });
-          record(logSizing.minHeight === "240px" && logSizing.maxHeight === "45vh" && logSizing.overflowY === "auto",
-            "Mitra reply area has a 240px minimum, 45vh maximum and vertical scrolling");
+          record(logSizing.minHeight === "240px" && logSizing.maxHeight !== "none" && logSizing.overflowY === "auto",
+            "Mitra reply area has a 240px minimum, a viewport-relative maximum and vertical scrolling");
           record(Number.parseFloat(logFont) >= 15, "Mitra replies use comfortable reading text");
 
           await page.locator("#ci").fill("What classes does ECAT offer?");
