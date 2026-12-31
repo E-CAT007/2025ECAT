@@ -736,7 +736,7 @@
     // Only classify a question as "classes" when it asks what ECAT offers or supports.
     // Merely mentioning a school level (for example, "Class 10") is not enough.
     const offeringIntent=/\b(?:what|which|do you have|does ecat have|do you offer|does ecat offer|do you teach|does ecat teach|are there|is there|tell me|list|available|offered|offer|provide|support|supported)\b/i;
-    const programmeTerms=/\b(?:classes?|grades?|courses?|streams?|boards?|mediums?|wbbse|wbchse|cbse|cisce|icse|isc|play group|playgroup|ukg|science|commerce|arts|bengali medium|bangla medium|english medium|অনলাইন ক্লাস|কোন ক্লাস|কোন শ্রেণি|বাংলা মাধ্যম|ইংরেজি মাধ্যম|কোন বোর্ড|কোন মাধ্যম|कौन सी कक्षा|कौन सा बोर्ड|बंगाली माध्यम|अंग्रेज़ी माध्यम|कौन सा माध्यम)\b/i;
+    const programmeTerms=/\b(?:class(?:es)?|grades?|courses?|streams?|boards?|mediums?|wbbse|wbchse|cbse|cisce|icse|isc|play group|playgroup|ukg|science|commerce|arts|bengali medium|bangla medium|english medium|অনলাইন ক্লাস|কোন ক্লাস|কোন শ্রেণি|বাংলা মাধ্যম|ইংরেজি মাধ্যম|কোন বোর্ড|কোন মাধ্যম|कौन सी कक्षा|कौन सा बोर्ड|बंगाली माध्यम|अंग्रेज़ी माध्यम|कौन सा माध्यम)\b/i;
     if(offeringIntent.test(q)&&programmeTerms.test(q))return 'classes';
 
     return 'unknown';
