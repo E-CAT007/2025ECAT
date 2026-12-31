@@ -128,7 +128,7 @@
 
     function buildKineticTitle(){
       const h1=document.getElementById('kineticTitle'); h1.innerHTML=''; let idx=0;
-      [{t:'Welcome to the',c:'text-white'},{t:'ECAT Subha Games.',c:'grad-text'}].forEach((ln,li)=>{
+      [{t:'Welcome to',c:'text-white'},{t:'ECAT Subha Activities.',c:'grad-text'}].forEach((ln,li)=>{
         const d=document.createElement('div');
         [...ln.t].forEach(ch=>{ const sp=document.createElement('span'); sp.className=`k-letter ${ln.c}`; sp.textContent=ch===' '?'\u00A0':ch; sp.style.animationDelay=`${0.08+idx*0.026}s`; idx++; d.appendChild(sp); });
         h1.appendChild(d); if(li===0) d.classList.add('mb-1');

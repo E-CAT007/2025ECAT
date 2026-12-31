@@ -96,3 +96,22 @@ ul.clean{padding-left:20px;color:var(--muted)}ul.clean li{margin:6px 0}
   }
   .site-nav>a{flex:0 0 auto}
 }
+
+
+/* About page: let the full navigation wrap at tablet widths instead of clipping
+   the final contact link inside a horizontal scroller. */
+@media (min-width:681px) and (max-width:920px){
+  .about-page .site-nav{
+    flex-wrap:wrap;
+    overflow:visible;
+    white-space:normal;
+  }
+  .about-page .site-nav a{
+    flex:0 1 auto;
+    white-space:normal;
+  }
+  .about-page .site-nav .site-call-link{
+    flex:0 0 auto;
+    white-space:nowrap;
+  }
+}
