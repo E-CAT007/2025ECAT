@@ -262,14 +262,17 @@ try {
           record(mitraRemoteRequests.length === 0, "standard ECAT questions make no Turnstile or Worker requests");
           await page.locator("#mitra-advanced-toggle").click();
           record(await page.locator("#mitra-advanced-toggle").getAttribute("aria-pressed") === "false", "Advanced AI can be switched off");
+          const unmatchedIsLocal = await page.evaluate(() => window.ECAT_MITRA_LOCAL_ANSWER("Explain photosynthesis step by step."));
+          record(unmatchedIsLocal === false, "Photosynthesis is correctly classified as an Advanced AI question");
           await page.waitForTimeout(350);
           await page.locator("#ci").fill("Explain photosynthesis step by step.");
           await page.locator("#cf button[type='submit']").click();
           await page.waitForTimeout(500);
           const offModeStatus = await page.locator("#helpStatus").innerText();
+          const offModeLog = await page.locator("#log").innerText();
           const offModeWhatsAppCount = await page.locator('#log .mitra-handoff a[href^="https://wa.me/918101375578"]').count();
-          record(offModeStatus.includes("No AI or verification service was contacted."), "Advanced AI off gives a local-only status");
-          record(offModeWhatsAppCount > 0, "Advanced AI off shows the direct coaching WhatsApp handoff");
+          record(offModeStatus.includes("No AI or verification service was contacted."), "Advanced AI off gives a local-only status: " + offModeStatus);
+          record(offModeWhatsAppCount > 0, "Advanced AI off shows the direct coaching WhatsApp handoff: " + offModeLog.slice(-350));
           record(mitraRemoteRequests.length === 0, "Advanced AI off uses a local WhatsApp handoff without contacting Turnstile or a Worker");
           await page.locator("#helpClose").click();
         }
