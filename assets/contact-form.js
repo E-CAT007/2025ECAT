@@ -19,6 +19,9 @@
   let turnstileToken = "";
   let tokenWaiter = null;
   let challengeVisible = false;
+  let tokenWaitTimedOut = false;
+  const TURNSTILE_WAITING_COPY = "Please complete the quick security check above, then tap Send again.";
+  const TURNSTILE_READY_COPY = "Security check completed ✓ — tap Send to submit.";
 
   const clean = (value, limit) => String(value ?? "")
     .replace(/[\u0000-\u001F\u007F]/g, " ")
@@ -37,6 +40,7 @@
     clearTimeout(tokenWaiter.timer);
     const resolve = tokenWaiter.resolve;
     tokenWaiter = null;
+    tokenWaitTimedOut = false;
     resolve(token);
   }
 
@@ -100,7 +104,12 @@
         document.head.append(script);
       }
     });
-    loadPromise = pending.catch(error => { loadPromise = null; throw error; });
+    loadPromise = pending.catch(error => {
+      loadPromise = null;
+      const loadError = error instanceof Error ? error : new Error(String(error));
+      loadError.turnstileLoadFailure = true;
+      throw loadError;
+    });
     return loadPromise;
   }
 
@@ -129,26 +138,26 @@
       retry: "auto",
       "before-interactive-callback": () => {
         markChallengeVisible();
-        setStatus("Cloudflare needs a quick human check before the enquiry can be sent.");
+        setStatus(TURNSTILE_WAITING_COPY);
       },
       callback: token => {
         turnstileToken = token;
         finishToken(token);
-        setStatus("Security check completed. Your enquiry is ready to send.", "success");
+        setStatus(TURNSTILE_READY_COPY, "success");
       },
       "error-callback": code => {
         turnstileToken = "";
         console.warn("ECAT enquiry Turnstile error:", code || "unknown");
-        setStatus("Cloudflare verification is retrying. Please keep this form open.", "error");
+        setStatus(TURNSTILE_WAITING_COPY, "error");
         return false;
       },
       "expired-callback": () => {
         turnstileToken = "";
-        setStatus("The security check expired. Please submit again.", "error");
+        setStatus(TURNSTILE_WAITING_COPY, "error");
       },
       "timeout-callback": () => {
         turnstileToken = "";
-        setStatus("Please complete the security check shown above.", "error");
+        setStatus(TURNSTILE_WAITING_COPY, "error");
       }
     });
     if (widgetId === undefined || widgetId === null) {
@@ -162,18 +171,28 @@
     if (tokenWaiter) return tokenWaiter.promise;
     let resolveWait;
     const promise = new Promise(resolve => { resolveWait = resolve; });
+    const timeoutMs = challengeVisible ? 60000 : 10000;
     const waiter = { promise, resolve: resolveWait, timer: null };
+    tokenWaitTimedOut = false;
     waiter.timer = setTimeout(() => {
       if (tokenWaiter !== waiter) return;
       tokenWaiter = null;
+      tokenWaitTimedOut = true;
       resolveWait("");
-    }, challengeVisible ? 60000 : 10000);
+    }, timeoutMs);
     tokenWaiter = waiter;
     return promise;
   }
 
   form.addEventListener("focusin", () => {
-    ensureWidget().catch(error => showWhatsAppFallback(error.message || "Security verification is unavailable."));
+    setStatus(TURNSTILE_WAITING_COPY);
+    ensureWidget().catch(error => {
+      if (error?.turnstileLoadFailure) {
+        showWhatsAppFallback(error.message || "Cloudflare verification could not load after 10 seconds.");
+      } else {
+        setStatus(TURNSTILE_WAITING_COPY, "error");
+      }
+    });
   }, { once: true });
 
   form.addEventListener("submit", async (event) => {
@@ -201,13 +220,25 @@
       submitButton.textContent = "Checking…";
     }
 
+    let preserveTokenForSecondTap = false;
     try {
-      setStatus("Checking your browser in the background…");
-      await ensureWidget();
       let token = turnstileToken || "";
-      if (!token) token = await waitForToken();
       if (!token) {
-        showWhatsAppFallback("Cloudflare needs a human check. Complete the check above and press Send again.");
+        setStatus(TURNSTILE_WAITING_COPY);
+        await ensureWidget();
+        token = await waitForToken();
+        if (!token) {
+          if (tokenWaitTimedOut && !challengeVisible) {
+            showWhatsAppFallback("Cloudflare verification timed out after 10 seconds. Please try again or contact ECAT on WhatsApp.");
+          } else {
+            setStatus(TURNSTILE_WAITING_COPY, "error");
+          }
+          return;
+        }
+        // The challenge completed after Send was first tapped. Keep the single-use
+        // token ready and let the parent tap Send again to submit the enquiry.
+        setStatus(TURNSTILE_READY_COPY, "success");
+        preserveTokenForSecondTap = true;
         return;
       }
 
@@ -260,7 +291,11 @@
         : " Message ECAT coaching team on WhatsApp";
       status?.append(whatsappLink);
     } catch (error) {
-      showWhatsAppFallback(error?.message || "Network error. Please try again or contact ECAT by phone or WhatsApp.");
+      if (error?.turnstileLoadFailure) {
+        showWhatsAppFallback(error.message || "Cloudflare verification could not load after 10 seconds.");
+      } else {
+        setStatus(error?.message || "Your enquiry could not be submitted. Please try again.", "error");
+      }
     } finally {
       busy = false;
       form.removeAttribute("aria-busy");
@@ -268,10 +303,12 @@
         submitButton.disabled = false;
         submitButton.textContent = originalButtonText;
       }
-      turnstileToken = "";
-      challengeVisible = false;
-      if (window.turnstile && widgetId !== null) {
-        try { window.turnstile.reset(widgetId); } catch (_) {}
+      if (!preserveTokenForSecondTap) {
+        turnstileToken = "";
+        challengeVisible = false;
+        if (window.turnstile && widgetId !== null) {
+          try { window.turnstile.reset(widgetId); } catch (_) {}
+        }
       }
     }
   }, true);

@@ -291,3 +291,45 @@ header.hero::before{
   max-width:calc(100% - 110px);
   box-sizing:border-box;
 }
+
+/* Mitra reading space and compact topic disclosure. */
+#chat .mitra-log{
+  flex:1 1 auto;
+  min-height:240px;
+  max-height:45vh;
+  overflow-y:auto;
+  overflow-x:hidden;
+}
+#chat .mitra-log p{
+  font-size:16px;
+  line-height:1.5;
+}
+#chat .mitra-quick-questions[hidden],
+#chat .mitra-topics-toggle[hidden]{
+  display:none!important;
+}
+#chat .mitra-topics-toggle{
+  align-self:flex-start;
+  min-height:32px;
+  margin:5px 10px 4px;
+  padding:5px 10px;
+  border:1px solid #ccd7ec;
+  border-radius:999px;
+  background:#f4f7ff;
+  color:#23417d;
+  font:700 .72rem 'Hind Siliguri',sans-serif;
+  cursor:pointer;
+}
+#chat .mitra-topics-toggle:hover{
+  background:#e7edff;
+}
+#chat .mitra-topics-toggle:focus-visible{
+  outline:3px solid #f4b400;
+  outline-offset:2px;
+}
+@media(max-width:760px){
+  #chat .mitra-log p{
+    font-size:15px;
+    line-height:1.5;
+  }
+}

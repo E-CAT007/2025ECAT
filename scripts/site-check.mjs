@@ -262,17 +262,48 @@ if (!mitraBridgeSource.includes('appearance: "interaction-only"') || !html.inclu
 if (!html.includes('<link rel="preconnect" href="https://challenges.cloudflare.com" crossorigin>')) {
   fail("homepage should preconnect to Cloudflare before Mitra is opened");
 } else pass("homepage preconnects to Cloudflare's Turnstile origin");
-const preloadStart = mitraBridgeSource.indexOf("function preloadTurnstileForMitraOpen");
+const preloadStart = mitraBridgeSource.indexOf("function preloadTurnstileForAdvancedMode()");
 const preloadEnd = mitraBridgeSource.indexOf("\n  async function ensureTurnstileWidget()", preloadStart);
 const preloadBody = preloadStart >= 0 && preloadEnd > preloadStart
   ? mitraBridgeSource.slice(preloadStart, preloadEnd)
   : "";
+const toggleStart = mitraBridgeSource.indexOf('advancedToggle.addEventListener("click"');
+const toggleEnd = mitraBridgeSource.indexOf("\n    });", toggleStart);
+const toggleBody = toggleStart >= 0 && toggleEnd > toggleStart
+  ? mitraBridgeSource.slice(toggleStart, toggleEnd)
+  : "";
 if (!preloadBody.includes("loadTurnstileApi().catch") ||
-    !preloadBody.includes("#ab, #barMitraOpen, #methodMitraOpen") ||
-    preloadBody.includes("ensureTurnstileWidget") ||
-    preloadBody.includes("api.render")) {
-  fail("opening Mitra must preload only the Turnstile API, without rendering a challenge or requesting a token");
-} else pass("opening Mitra preloads the API only; widget rendering remains deferred until submission");
+    !toggleBody.includes("if (advancedModeEnabled) preloadTurnstileForAdvancedMode();") ||
+    mitraBridgeSource.includes("preloadTurnstileForMitraOpen")) {
+  fail("Mitra must preload the Turnstile API only after Advanced AI is explicitly switched on");
+} else pass("Mitra preloads Turnstile only after the user enables Advanced AI; widget rendering remains deferred");
+if (!/id="mitra-advanced-toggle"[^>]*aria-pressed="false">Advanced AI: Off/.test(html) ||
+    !mitraBridgeSource.includes("let advancedModeEnabled = false") ||
+    !html.includes("Instant ECAT guide active — turn on Advanced AI for subject help.")) {
+  fail("Mitra must start in Advanced AI off mode with a clear instant-guide explanation");
+} else pass("Mitra defaults to the instant ECAT guide with Advanced AI off");
+if (!mitraBridgeSource.includes('event.key !== "Enter"') ||
+    !mitraBridgeSource.includes("form.requestSubmit()") ||
+    !mitraBridgeSource.includes("if (event.shiftKey) return")) {
+  fail("Mitra input must submit on Enter without Shift and preserve Shift+Enter");
+} else pass("Mitra binds Enter to the normal form submit handler without treating Shift+Enter as Send");
+if (!html.includes('id="mitra-topics-toggle"') ||
+    !mitraBridgeSource.includes("collapseTopicsAfterFirstMessage()") ||
+    !mitraBridgeSource.includes('topics.hidden = true')) {
+  fail("Mitra must collapse quick topics after the first message and provide a Show topics control");
+} else pass("Mitra collapses quick topics after the first message and exposes a Show topics toggle");
+const mitraUxCss = read("assets/homepage-overrides.css");
+if (!mitraUxCss.includes("min-height:240px") ||
+    !mitraUxCss.includes("max-height:45vh") ||
+    !mitraUxCss.includes("overflow-y:auto") ||
+    !mitraUxCss.includes("font-size:15px")) {
+  fail("Mitra reading area must be expanded and use comfortable mobile text sizing");
+} else pass("Mitra reading area has a 240px minimum, 45vh maximum and readable mobile text");
+if (!mitraBridgeSource.includes("For subject doubts, contact our teachers on WhatsApp: 8101375578.") ||
+    !mitraBridgeSource.includes("Advanced AI provides quick study guidance alongside ECAT’s teaching team.") ||
+    !mitraBridgeSource.includes("Please keep private personal details out of chat.")) {
+  fail("Mitra disclaimer must describe the active mode and its WhatsApp/privacy guidance");
+} else pass("Mitra disclaimer changes between instant ECAT information and AI study guidance");
 if (!mitraBridgeSource.includes('checking: "Checking your question securely…"') ||
     !mitraBridgeSource.includes('writing: "Quick check complete ✓ — writing your answer…"') ||
     !mitraBridgeSource.includes("status.textContent = progress.writing")) {
@@ -338,9 +369,15 @@ if (/\.ready\s*\(/.test(contactFormSource) ||
     !contactFormSource.includes("script.onload = loaded") ||
     !contactFormSource.includes("api.render(widgetContainer") ||
     !contactFormSource.includes("10000") || !contactFormSource.includes("60000") ||
-    !contactFormSource.includes("https://wa.me/918101375578")) {
-  fail("admission Turnstile must use a script onload promise, direct render, 10-second load/automatic-token bounds, a 60-second visible challenge window and WhatsApp recovery");
-} else pass("admission Turnstile uses onload plus direct render, bounded 10/60-second verification and WhatsApp recovery");
+    !contactFormSource.includes("https://wa.me/918101375578") ||
+    !contactFormSource.includes("Please complete the quick security check above, then tap Send again.") ||
+    !contactFormSource.includes("Security check completed ✓ — tap Send to submit.") ||
+    !contactFormSource.includes("tokenWaitTimedOut && !challengeVisible") ||
+    !contactFormSource.includes("preserveTokenForSecondTap") ||
+    !contactFormSource.includes("error?.turnstileLoadFailure") ||
+    contactFormSource.includes('showWhatsAppFallback(error?.message')) {
+  fail("admission Turnstile must show calm waiting/ready copy and offer WhatsApp only for real verification load or 10-second timeout failures");
+} else pass("admission Turnstile uses calm waiting and ready messages, a deliberate second tap and narrowly scoped WhatsApp recovery");
 if (!contactFormSource.includes('https://turnstile-verify.ecat007.workers.dev') || !contactFormSource.includes('"cf-turnstile-response"') || !contactFormSource.includes('result.success !== true') || !contactFormSource.includes('credentials: "omit"')) fail("contact form must send the Turnstile token to the exact Worker and handle its success result");
 else pass("contact form posts the Turnstile token to the exact Worker and handles success without credentials");
 if (!html.includes('<script src="assets/ecat-security.js" defer></script>')) fail("browser-side form hardening script is not loaded");

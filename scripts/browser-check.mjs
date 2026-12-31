@@ -347,40 +347,74 @@ try {
               mitraWorkerRequests.push(url);
             }
           });
-          const preloadRequestPromise = page.waitForRequest(
-            request => /challenges\.cloudflare\.com\/turnstile\/v0\/api\.js/.test(request.url()),
-            { timeout: 3000 }
-          ).catch(() => null);
-          await page.locator("#methodMitraOpen").click();
-          record(Boolean(await preloadRequestPromise), "opening Mitra starts preloading Cloudflare's API before Send is tapped");
-        } else {
-          await page.locator("#methodMitraOpen").click();
         }
+        await page.locator("#methodMitraOpen").click();
         const expanded = await page.locator("#ab").getAttribute("aria-expanded");
         record(expanded === "true", label + ": teaching section opens the existing Mitra panel");
 
         if (label === "desktop") {
-          record(mitraTurnstileApiRequests.length > 0, "Mitra API preload is observed before any advanced question is sent");
+          await page.waitForTimeout(250);
+          record(mitraTurnstileApiRequests.length === 0, "opening Mitra alone does not load Turnstile");
           record(await page.locator("#mitra-advanced-toggle").isVisible(), "Mitra shows the Advanced AI on/off toggle");
-          record(await page.locator("#mitra-turnstile-row").isHidden(), "Mitra verification row remains hidden before an advanced question");
+          record(await page.locator("#mitra-advanced-toggle").getAttribute("aria-pressed") === "false", "Mitra defaults to Advanced AI off");
+          record((await page.locator("#helpStatus").innerText()).includes("Instant ECAT guide active"), "default mode clearly identifies the instant ECAT guide");
+          record((await page.locator("#mitra-note").innerText()).includes("8101375578"), "Advanced AI off directs subject doubts to teachers on Coaching WhatsApp");
+          record(await page.locator("#mitra-turnstile-row").isHidden(), "Mitra verification row remains hidden before Advanced AI is enabled");
+
+          const logFont = await page.locator("#log p").first().evaluate(el => getComputedStyle(el).fontSize);
+          const logSizing = await page.locator("#log").evaluate(el => {
+            const style = getComputedStyle(el);
+            return { minHeight: style.minHeight, maxHeight: style.maxHeight, overflowY: style.overflowY };
+          });
+          record(logSizing.minHeight === "240px" && logSizing.maxHeight !== "none" && logSizing.overflowY === "auto",
+            "Mitra reply area has a 240px minimum, a viewport-relative maximum and vertical scrolling");
+          record(Number.parseFloat(logFont) >= 15, "Mitra replies use comfortable reading text");
+
           await page.locator("#ci").fill("What classes does ECAT offer?");
-          await page.locator("#cf button[type='submit']").click();
+          await page.locator("#ci").press("Enter");
           await page.locator("#log p.bot-message").filter({ hasText: /Play Group.*Class XII/i }).last().waitFor({ timeout: 4000 });
           record(await page.locator("#log .mitra-ai-answer").count() === 0, "standard ECAT questions use the instant local answer, not the AI message style");
           record(mitraWorkerRequests.length === 0, "standard ECAT questions stay local and do not contact either AI Worker");
           record(await page.locator("#mitra-turnstile-row").isHidden(), "local ECAT questions do not render a Turnstile challenge");
+          record(await page.locator("#q").isHidden() && await page.locator("#mitra-topics-toggle").isVisible(),
+            "quick topics collapse after the first message and reveal a Show topics control");
+          await page.locator("#mitra-topics-toggle").click();
+          record(await page.locator("#q").isVisible() && await page.locator("#mitra-topics-toggle").getAttribute("aria-expanded") === "true",
+            "Show topics expands the quick-action chips");
+          await page.locator("#mitra-topics-toggle").click();
+
+          const sentMessagesBeforeShiftEnter = await page.locator("#log p.me").count();
+          await page.locator("#ci").fill("Explain Ohm's law simply for Class 10.");
+          await page.locator("#ci").press("Shift+Enter");
+          record(await page.locator("#log p.me").count() === sentMessagesBeforeShiftEnter && await page.locator("#ci").inputValue() === "Explain Ohm's law simply for Class 10.",
+            "Shift+Enter does not submit Mitra's single-line question input");
+
+          const preloadRequestPromise = page.waitForRequest(
+            request => /challenges\.cloudflare\.com\/turnstile\/v0\/api\.js/.test(request.url()),
+            { timeout: 4000 }
+          ).catch(() => null);
           await page.locator("#mitra-advanced-toggle").click();
-          record(await page.locator("#mitra-advanced-toggle").getAttribute("aria-pressed") === "false", "Advanced AI can be switched off");
+          record(await page.locator("#mitra-advanced-toggle").getAttribute("aria-pressed") === "true", "Advanced AI switches on only after an explicit click");
+          record(Boolean(await preloadRequestPromise), "enabling Advanced AI starts preloading Cloudflare's API");
+          record(mitraTurnstileApiRequests.some(url => url.includes("?render=explicit")), "Mitra preloads the explicit-rendering Turnstile API");
+          record(await page.locator("#mitra-turnstile-row").isHidden(), "API preloading alone does not render a Turnstile challenge");
+          record((await page.locator("#mitra-note").innerText()).includes("quick study guidance"),
+            "Advanced AI on disclaimer describes quick study guidance alongside the teaching team");
+
+          await page.locator("#mitra-advanced-toggle").click();
+          record(await page.locator("#mitra-advanced-toggle").getAttribute("aria-pressed") === "false", "Advanced AI can be switched off again");
+          record((await page.locator("#mitra-note").innerText()).includes("8101375578"),
+            "switching Advanced AI off restores the instant-guide WhatsApp disclaimer");
+
           const unmatchedIsLocal = await page.evaluate(() => window.ECAT_MITRA_LOCAL_ANSWER("Explain photosynthesis step by step."));
           record(unmatchedIsLocal === false, "Photosynthesis is correctly classified as an Advanced AI question");
-          await page.waitForTimeout(350);
           await page.locator("#ci").fill("Explain photosynthesis step by step.");
           await page.locator("#cf button[type='submit']").click();
           await page.waitForTimeout(500);
           const offModeStatus = await page.locator("#helpStatus").innerText();
           const offModeLog = await page.locator("#log").innerText();
           const offModeWhatsAppCount = await page.locator('#log .mitra-handoff a[href^="https://wa.me/918101375578"]').count();
-          record(offModeStatus.includes("Advanced AI is off"), "Advanced AI off keeps the local-only mode status: " + offModeStatus);
+          record(offModeStatus.includes("Advanced AI is off") && offModeStatus.includes("No AI or verification service was contacted"), "Advanced AI off confirms the question was kept local and no verification or Worker was contacted: " + offModeStatus);
           record(offModeWhatsAppCount > 0, "Advanced AI off shows the direct coaching WhatsApp handoff: " + offModeLog.slice(-350));
           record(mitraWorkerRequests.length === 0, "Advanced AI off uses a local WhatsApp handoff without contacting an AI Worker");
           await page.locator("#helpClose").click();
@@ -403,6 +437,104 @@ try {
     }
   }
 
+
+  // Exercise the admission form's human-check waiting -> ready -> second-tap flow.
+  const admissionFormPage = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  const admissionPayloads = [];
+  let failNextAdmissionPost = false;
+  await admissionFormPage.addInitScript(() => {
+    window.__ecatTurnstileOptions = null;
+    window.turnstile = {
+      render(_container, options) {
+        window.__ecatTurnstileOptions = options;
+        return "ecat-browser-test-widget";
+      },
+      reset() {},
+      getResponse() { return ""; }
+    };
+  });
+  await admissionFormPage.route(/https:\/\/turnstile-verify\.ecat007\.workers\.dev\/?/, async route => {
+    const request = route.request();
+    const corsHeaders = {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "POST, OPTIONS",
+      "access-control-allow-headers": "content-type",
+      "access-control-max-age": "60"
+    };
+    if (request.method() === "OPTIONS") {
+      await route.fulfill({ status: 204, headers: corsHeaders, body: "" });
+      return;
+    }
+    admissionPayloads.push(JSON.parse(request.postData() || "{}"));
+    if (failNextAdmissionPost) {
+      await route.fulfill({
+        status: 503,
+        headers: { ...corsHeaders, "content-type": "application/json" },
+        body: JSON.stringify({ success: false, error: "Test submission service unavailable." })
+      });
+      return;
+    }
+    await route.fulfill({
+      status: 200,
+      headers: { ...corsHeaders, "content-type": "application/json" },
+      body: JSON.stringify({ success: true })
+    });
+  });
+  const admissionResponse = await admissionFormPage.goto(new URL("index.html", base).href, { waitUntil: "domcontentloaded" });
+  record(Boolean(admissionResponse && admissionResponse.status() === 200), "admission form mock: homepage loads");
+  record(await admissionFormPage.locator("#s a.admission-whatsapp-fallback").count() === 0,
+    "admission form does not show a WhatsApp failure link before verification starts");
+  await admissionFormPage.locator("#n").focus();
+  await admissionFormPage.waitForFunction(() => Boolean(window.__ecatTurnstileOptions));
+  record((await admissionFormPage.locator("#s").innerText()).includes("Please complete the quick security check above, then tap Send again."),
+    "admission form shows calm security-check wording while Turnstile loads");
+  await admissionFormPage.evaluate(() => window.__ecatTurnstileOptions["before-interactive-callback"]());
+  record(await admissionFormPage.locator("#s a.admission-whatsapp-fallback").count() === 0,
+    "normal human-check waiting does not display the WhatsApp failure fallback");
+
+  await admissionFormPage.locator("#n").fill("ECAT Browser Test");
+  await admissionFormPage.locator("#contactEmail").fill("parent@example.com");
+  await admissionFormPage.locator("#c").selectOption({ label: "Classes IX and X" });
+  await admissionFormPage.locator("#m").fill("Please share admission details.");
+  await admissionFormPage.locator("#f button[type='submit']").click();
+  await admissionFormPage.waitForTimeout(100);
+  await admissionFormPage.evaluate(() => window.__ecatTurnstileOptions.callback("ecat-browser-test-token"));
+  await admissionFormPage.locator("#s").filter({ hasText: "Security check completed ✓ — tap Send to submit." }).waitFor();
+  record((await admissionFormPage.locator("#s").innerText()).includes("Security check completed ✓ — tap Send to submit."),
+    "admission form confirms token readiness and asks for the second tap");
+  record(admissionPayloads.length === 0,
+    "admission form does not submit automatically when the security check completes after the first tap");
+  record(await admissionFormPage.locator("#s a.admission-whatsapp-fallback").count() === 0,
+    "successful verification does not show a WhatsApp failure fallback");
+
+  await admissionFormPage.locator("#f button[type='submit']").click();
+  await admissionFormPage.locator("#s").filter({ hasText: "Thank you. Your enquiry has been received by ECAT." }).waitFor();
+  record(admissionPayloads.length === 1 && admissionPayloads[0]["cf-turnstile-response"] === "ecat-browser-test-token",
+    "the second tap submits the enquiry with the verified Turnstile token");
+
+  // A normal submission-service error is not a Turnstile failure and must not offer the fallback.
+  failNextAdmissionPost = true;
+  await admissionFormPage.locator("#n").fill("ECAT Browser Test");
+  await admissionFormPage.locator("#contactEmail").fill("parent@example.com");
+  await admissionFormPage.locator("#c").selectOption({ label: "Classes IX and X" });
+  await admissionFormPage.locator("#m").fill("Please share admission details.");
+  await admissionFormPage.evaluate(() => window.__ecatTurnstileOptions.callback("ecat-browser-test-token-2"));
+  await admissionFormPage.locator("#f button[type='submit']").click();
+  await admissionFormPage.locator("#s").filter({ hasText: "Test submission service unavailable." }).waitFor();
+  record(await admissionFormPage.locator("#s a.admission-whatsapp-fallback").count() === 0,
+    "a normal enquiry submission error does not display the Turnstile WhatsApp fallback");
+  await admissionFormPage.close();
+
+  // A real Turnstile script load failure does show the direct WhatsApp recovery link.
+  const failedTurnstilePage = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  await failedTurnstilePage.route("https://challenges.cloudflare.com/turnstile/v0/api.js*", route => route.abort());
+  const failedTurnstileResponse = await failedTurnstilePage.goto(new URL("index.html", base).href, { waitUntil: "domcontentloaded" });
+  record(Boolean(failedTurnstileResponse && failedTurnstileResponse.status() === 200), "Turnstile failure mock: homepage loads");
+  await failedTurnstilePage.locator("#n").focus();
+  await failedTurnstilePage.locator("#s a.admission-whatsapp-fallback").waitFor({ timeout: 4000 });
+  record((await failedTurnstilePage.locator("#s a.admission-whatsapp-fallback").getAttribute("href")).startsWith("https://wa.me/918101375578"),
+    "a genuine Turnstile API load failure shows the ECAT Coaching WhatsApp recovery link");
+  await failedTurnstilePage.close();
 
   // Verify the phone link stays fully visible in the shared standalone navigation
   // on desktop and tablet widths across all three academic landing pages.
