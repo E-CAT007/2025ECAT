@@ -21,7 +21,7 @@ function loadGuard(fetchImpl = async () => ({
     render(container, options) {
       renderedOptions = options;
       options["before-interactive-callback"]?.();
-      options.callback("fresh-single-use-token");
+      Promise.resolve().then(() => options.callback("fresh-single-use-token"));
       return "widget-1";
     },
     remove(id) { removedWidgets.push(id); }
