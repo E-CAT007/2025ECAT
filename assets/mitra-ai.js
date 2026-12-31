@@ -28,20 +28,110 @@
   if (contextRow) contextRow.hidden = !MITRA_READY;
   const advancedRow = byId("mitra-advanced-row");
   const advancedToggle = byId("mitra-advanced-toggle");
-  let advancedModeEnabled = true;
-  if (advancedRow) advancedRow.hidden = !MITRA_READY;
-  if (advancedToggle) {
-    advancedToggle.setAttribute("aria-pressed", "true");
-    advancedToggle.textContent = "Advanced AI: On";
-    advancedToggle.addEventListener("click", () => {
-      advancedModeEnabled = !advancedModeEnabled;
+  const modeHelp = byId("mitra-mode-help");
+  const modeNote = byId("mitra-note");
+  const topics = byId("q");
+  const topicsToggle = byId("mitra-topics-toggle");
+  let advancedModeEnabled = false;
+  let activeCopyLanguage = byId("siteLanguage")?.value || "bi";
+
+  const modeCopy = {
+    bi: {
+      offHint: "Instant ECAT guide active — subject help-এর জন্য Advanced AI On করুন।",
+      onHint: "Advanced AI চালু আছে — ECAT teaching team-এর পাশাপাশি quick study guidance পাবেন।",
+      offNote: "Mitra-তে ECAT-এর ক্লাস, ভর্তি, ফি, ব্যাচ ও কেন্দ্রের instant তথ্য পান। School subject-এর doubt হলে Coaching WhatsApp 8101375578-এ শিক্ষকদের সঙ্গে কথা বলুন।",
+      onNote: "Advanced AI, ECAT teaching team-এর পাশাপাশি quick study guidance দেয়। Chat-এ ব্যক্তিগত তথ্য শেয়ার করবেন না।",
+      showTopics: "Show topics",
+      hideTopics: "Hide topics"
+    },
+    bn: {
+      offHint: "ECAT-এর তাৎক্ষণিক তথ্য চালু — বিষয়ভিত্তিক সাহায্যের জন্য Advanced AI চালু করুন।",
+      onHint: "Advanced AI চালু — ECAT-এর শিক্ষক দলের পাশাপাশি দ্রুত পড়াশোনার সহায়তা পাবেন।",
+      offNote: "Mitra-তে ECAT-এর ক্লাস, ভর্তি, ফি, ব্যাচ ও কেন্দ্রের তাৎক্ষণিক তথ্য পান। স্কুলের বিষয় নিয়ে প্রশ্ন থাকলে Coaching WhatsApp 8101375578-এ শিক্ষকদের সঙ্গে কথা বলুন।",
+      onNote: "Advanced AI, ECAT-এর শিক্ষক দলের পাশাপাশি দ্রুত পড়াশোনার সহায়তা দেয়। চ্যাটে ব্যক্তিগত তথ্য শেয়ার করবেন না।",
+      showTopics: "বিষয় দেখুন",
+      hideTopics: "বিষয় লুকান"
+    },
+    en: {
+      offHint: "Instant ECAT guide active — turn on Advanced AI for subject help.",
+      onHint: "Advanced AI is on — quick study guidance is available alongside ECAT’s teaching team.",
+      offNote: "Mitra shares instant ECAT information. For subject doubts, contact our teachers on WhatsApp: 8101375578.",
+      onNote: "Advanced AI provides quick study guidance alongside ECAT’s teaching team. Please keep private personal details out of chat.",
+      showTopics: "Show topics",
+      hideTopics: "Hide topics"
+    },
+    hi: {
+      offHint: "ECAT की तुरंत जानकारी उपलब्ध — विषयों में मदद के लिए Advanced AI चालू करें।",
+      onHint: "Advanced AI चालू है — ECAT की teaching team के साथ त्वरित पढ़ाई मार्गदर्शन भी उपलब्ध है।",
+      offNote: "Mitra ECAT की कक्षाओं, प्रवेश, फीस, बैच और केंद्रों की तुरंत जानकारी देता है। विषय संबंधी प्रश्नों के लिए WhatsApp 8101375578 पर शिक्षकों से संपर्क करें।",
+      onNote: "Advanced AI, ECAT की teaching team के साथ त्वरित पढ़ाई मार्गदर्शन देता है। चैट में निजी व्यक्तिगत जानकारी साझा न करें।",
+      showTopics: "विषय दिखाएँ",
+      hideTopics: "विषय छिपाएँ"
+    }
+  };
+
+  function currentCopy() {
+    return modeCopy[activeCopyLanguage] || modeCopy.bi;
+  }
+
+  function updateModeInterface(announce = false) {
+    const copy = currentCopy();
+    if (advancedToggle) {
       advancedToggle.setAttribute("aria-pressed", advancedModeEnabled ? "true" : "false");
       advancedToggle.textContent = advancedModeEnabled ? "Advanced AI: On" : "Advanced AI: Off";
-      if (status) status.textContent = advancedModeEnabled
-        ? "Advanced AI is on. Standard ECAT questions still receive instant local answers."
-        : "Advanced AI is off. Unmatched questions will be handed to the ECAT coaching team.";
+    }
+    if (modeHelp) modeHelp.textContent = advancedModeEnabled ? copy.onHint : copy.offHint;
+    if (modeNote) modeNote.textContent = advancedModeEnabled ? copy.onNote : copy.offNote;
+    if (topicsToggle && !topicsToggle.hidden) {
+      topicsToggle.textContent = topics?.hidden ? copy.showTopics : copy.hideTopics;
+    }
+    if (announce && status) status.textContent = advancedModeEnabled ? copy.onHint : copy.offHint;
+  }
+
+  function collapseTopicsAfterFirstMessage() {
+    if (!topics || !topicsToggle) return;
+    topics.hidden = true;
+    topicsToggle.hidden = false;
+    topicsToggle.setAttribute("aria-expanded", "false");
+    topicsToggle.textContent = currentCopy().showTopics;
+  }
+
+  topicsToggle?.addEventListener("click", () => {
+    if (!topics) return;
+    const expanded = topicsToggle.getAttribute("aria-expanded") === "true";
+    const show = !expanded;
+    topics.hidden = !show;
+    topicsToggle.setAttribute("aria-expanded", show ? "true" : "false");
+    topicsToggle.textContent = show ? currentCopy().hideTopics : currentCopy().showTopics;
+  });
+
+  if (advancedRow) advancedRow.hidden = !MITRA_READY;
+  if (advancedToggle) {
+    advancedToggle.setAttribute("aria-pressed", "false");
+    advancedToggle.textContent = "Advanced AI: Off";
+    advancedToggle.addEventListener("click", () => {
+      advancedModeEnabled = !advancedModeEnabled;
+      updateModeInterface(true);
+      if (advancedModeEnabled) preloadTurnstileForAdvancedMode();
     });
   }
+  updateModeInterface(false);
+
+  document.addEventListener("change", event => {
+    const target = event.target;
+    if (target?.id === "helpLang" || target?.id === "siteLanguage") {
+      if (["bi", "bn", "en", "hi"].includes(target.value)) activeCopyLanguage = target.value;
+      updateModeInterface(false);
+    }
+  });
+
+  input.addEventListener("keydown", event => {
+    if (event.key !== "Enter") return;
+    event.preventDefault();
+    if (event.shiftKey) return;
+    if (typeof form.requestSubmit === "function") form.requestSubmit();
+    else form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+  });
 
   const localHelpStatus = {
     bi: "আমি ECAT-এর ক্লাস, ভর্তি, ফি, ব্যাচ, কেন্দ্র ও guidance সম্পর্কে সাহায্য করতে পারি। স্কুলের বিষয় বুঝতে বা প্রশ্ন সমাধান করতে Coaching WhatsApp-এ আমাদের teaching team-এর সঙ্গে যোগাযোগ করুন।",
@@ -231,16 +321,14 @@
     return turnstileLoadPromise;
   }
 
-  // Warm the API connection when a visitor opens Mitra. Do not render a widget
-  // or request a token until an advanced question is actually submitted.
-  function preloadTurnstileForMitraOpen(event) {
-    if (!MITRA_READY || !advancedModeEnabled || !(event.target instanceof Element)) return;
-    if (!event.target.closest("#ab, #barMitraOpen, #methodMitraOpen")) return;
+  // Load the explicit Turnstile API only after a visitor opts into Advanced AI.
+  // The widget and interaction-only challenge remain deferred until an AI question is submitted.
+  function preloadTurnstileForAdvancedMode() {
+    if (!MITRA_READY || !advancedModeEnabled) return;
     void loadTurnstileApi().catch(() => {
-      // If preloading fails, the normal submit path retries and shows the real error.
+      // The submit path retries the API load and reports a failure only if needed.
     });
   }
-  document.addEventListener("click", preloadTurnstileForMitraOpen, true);
 
   async function ensureTurnstileWidget() {
     if (!TURNSTILE_SITE_KEY) throw new Error("Mitra security verification is not configured.");
@@ -434,6 +522,8 @@
       return;
     }
 
+    collapseTopicsAfterFirstMessage();
+
     // Always answer recognised ECAT FAQs locally: no Turnstile, no Worker and no API delay.
     if (typeof window.ECAT_MITRA_LOCAL_ANSWER === "function" && window.ECAT_MITRA_LOCAL_ANSWER(value)) {
       input.value = "";
@@ -580,7 +670,6 @@
     }, true);
   }
 
-  if (status) status.textContent = MITRA_READY
-    ? "Instant ECAT answers are ready. Advanced AI is on for questions not covered by the local ECAT guide."
-    : (localHelpStatus[byId("helpLang")?.value || "bi"] || localHelpStatus.en);
+  if (MITRA_READY) updateModeInterface(true);
+  else updateLocalHelpStatus();
 })();
