@@ -93,7 +93,13 @@
     const line1 = document.createElement("span");
     line1.textContent = "Our aim is to be the best local coaching and guidance destination in Danrpur and Puinan.";
     const line2 = document.createElement("span");
-    line2.textContent = "Fees are discussed after counselling. Students with genuine financial need, including those from financially weaker backgrounds, may receive free support after assessment.";
+    const feePolicyByLanguage = {
+      bi: "Fees are discussed after counselling. Students with genuine financial need may be considered for educational support after an individual assessment. / ফি নিয়ে counselling-এর পর আলোচনা করা হয়। প্রকৃত আর্থিক প্রয়োজন থাকলে ব্যক্তিগত মূল্যায়নের পর শিক্ষাসহায়তার জন্য বিবেচনা করা হতে পারে।",
+      bn: "ফি নিয়ে পরামর্শের পর আলোচনা করা হয়। প্রকৃত আর্থিক প্রয়োজন থাকলে ব্যক্তিগত মূল্যায়নের পর শিক্ষাসহায়তার জন্য বিবেচনা করা হতে পারে।",
+      en: "Fees are discussed only after counselling. Students with genuine financial need may be considered for educational support after an individual assessment.",
+      hi: "फीस पर चर्चा केवल परामर्श के बाद होती है। वास्तविक आर्थिक आवश्यकता होने पर व्यक्तिगत मूल्यांकन के बाद शैक्षणिक सहायता के लिए विचार किया जा सकता है।"
+    };
+    line2.textContent = feePolicyByLanguage[currentLanguage()] || feePolicyByLanguage.en;
     footer.append(strong, line1, line2);
     log.append(footer);
     log.scrollTop = log.scrollHeight;
