@@ -282,7 +282,7 @@ else pass("Turnstile is not loaded globally; the secure contact-form controller 
 const contactFormSource = read("assets/contact-form.js");
 if (!contactFormSource.includes('appearance: "interaction-only"') || !contactFormSource.includes('form.addEventListener("focusin"')) fail("admission form Turnstile must be lazy-loaded with interaction-only appearance");
 else pass("admission form Turnstile uses lazy interaction-only rendering");
-if (/\\.ready\\s*\\(/.test(contactFormSource) ||
+if (/\.ready\s*\(/.test(contactFormSource) ||
     !contactFormSource.includes("script.onload = loaded") ||
     !contactFormSource.includes("api.render(widgetContainer") ||
     !contactFormSource.includes("10000") || !contactFormSource.includes("60000") ||
