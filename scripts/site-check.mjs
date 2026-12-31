@@ -566,7 +566,7 @@ if (!mitraCore.includes("if(key==='unknown'||key==='contact')addHandoff();")) {
 } else pass("Mitra contact questions show direct coaching and counselling links");
 for (const [label, pattern] of [
   ["admission intent", "apply|application|register|join"],
-  ["centre intent", "danrpur|puinan|babnan|address|location"],
+  ["centre intent", "danrpur|danpur|gobindapur|babnan|puinan|address|location"],
   ["counselling intent", "counselling|counseling"],
   ["open-ended study questions routed to Advanced AI", "return 'unknown'"],
   ["About ECAT intent", "about ecat"],
