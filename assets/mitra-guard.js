@@ -17,38 +17,50 @@
       let settled = false;
       let timer;
 
+      const cleanup = () => {
+        clearTimeout(timer);
+        if (!script) return;
+        script.removeEventListener?.("load", onScriptLoad);
+        script.removeEventListener?.("error", onScriptError);
+        if (ownsScript) {
+          script.onload = null;
+          script.onerror = null;
+        }
+      };
+
       const finish = (error, api) => {
         if (settled) return;
         settled = true;
-        clearTimeout(timer);
-        if (error && ownsScript && script && script.parentNode) script.parentNode.removeChild(script);
-        if (error) reject(error);
-        else resolve(api);
-      };
-      const fail = () => finish(new Error("Cloudflare Turnstile could not load within 10 seconds."));
-      const ready = () => {
-        const api = window.turnstile;
-        if (!api || typeof api.render !== "function") {
-          fail();
-          return;
-        }
-        if (typeof api.ready === "function") api.ready(() => finish(null, api));
-        else finish(null, api);
+        cleanup();
+        if (error) {
+          if (ownsScript && script && script.parentNode) script.parentNode.removeChild(script);
+          reject(error);
+        } else resolve(api);
       };
 
-      timer = setTimeout(fail, 10000);
+      const onScriptError = () => finish(new Error("Cloudflare Turnstile could not load within 10 seconds."));
+      const onScriptLoad = () => {
+        const api = window.turnstile;
+        if (!api || typeof api.render !== "function") {
+          finish(new Error("Cloudflare loaded without its render API."));
+          return;
+        }
+        finish(null, api);
+      };
+
+      timer = setTimeout(onScriptError, 10000);
       if (script) {
-        script.addEventListener("load", ready, { once: true });
-        script.addEventListener("error", fail, { once: true });
-        if (window.turnstile && typeof window.turnstile.render === "function") ready();
+        script.addEventListener("load", onScriptLoad, { once: true });
+        script.addEventListener("error", onScriptError, { once: true });
+        if (window.turnstile && typeof window.turnstile.render === "function") onScriptLoad();
       } else {
         script = document.createElement("script");
         ownsScript = true;
         script.src = SRC;
         script.async = true;
         script.defer = true;
-        script.onload = ready;
-        script.onerror = fail;
+        script.onload = onScriptLoad;
+        script.onerror = onScriptError;
         document.head.appendChild(script);
       }
     }).catch(error => {
@@ -58,8 +70,8 @@
     return loading;
   }
 
-  // Returns a fresh, single-use token. Script loading and human verification share
-  // one 10-second deadline, so the chat cannot wait 10 seconds twice.
+  // Returns a fresh, single-use token. Loading/automatic checks are limited to 10 seconds;
+  // if Cloudflare displays an interactive challenge, that challenge receives up to 60 seconds.
   function getToken(container, sitekey, onInteraction) {
     if (!container) return Promise.reject(new Error("Mitra verification container is missing."));
     if (!sitekey) return Promise.reject(new Error("Mitra Turnstile site key is not configured."));
@@ -67,7 +79,8 @@
     return new Promise((resolve, reject) => {
       let id;
       let settled = false;
-      const timer = setTimeout(() => finish(new Error("Cloudflare verification timed out after 10 seconds.")), 10000);
+      let timer;
+      let interactionRequired = false;
 
       const finish = (error, token) => {
         if (settled) return;
@@ -80,6 +93,16 @@
         else resolve(token);
       };
 
+      const armTimeout = milliseconds => {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          finish(new Error(interactionRequired
+            ? "Cloudflare verification timed out after 60 seconds."
+            : "Cloudflare verification timed out after 10 seconds."));
+        }, milliseconds);
+      };
+
+      armTimeout(10000);
       loadTurnstile().then(api => {
         if (settled) return;
         try {
@@ -91,6 +114,8 @@
             size: "flexible",
             callback: token => finish(null, token),
             "before-interactive-callback": () => {
+              interactionRequired = true;
+              armTimeout(60000);
               if (typeof onInteraction === "function") onInteraction();
             },
             "error-callback": code => {
@@ -101,7 +126,6 @@
             "expired-callback": () => finish(new Error("The Cloudflare verification expired. Please retry."))
           });
           if (id === undefined || id === null) finish(new Error("Cloudflare did not create a verification widget."));
-          // Handle an API that invokes callback synchronously during render().
           if (settled && id !== undefined && id !== null && window.turnstile && typeof window.turnstile.remove === "function") {
             try { window.turnstile.remove(id); } catch (_) {}
           }
