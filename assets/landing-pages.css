@@ -71,15 +71,15 @@ ul.clean{padding-left:20px;color:var(--muted)}ul.clean li{margin:6px 0}
     box-sizing:border-box;
     justify-content:flex-start;
     align-items:center;
+    align-content:center;
     gap:8px 12px;
-    flex-wrap:nowrap;
-    overflow-x:auto;
-    overflow-y:hidden;
-    scrollbar-width:none;
-    scroll-padding-left:6px;
+    flex-wrap:wrap;
+    overflow:visible;
+    white-space:normal;
   }
-  .site-nav::-webkit-scrollbar{display:none}
-  .site-nav a{flex:0 0 auto;font-size:.8rem;white-space:nowrap}
+  .site-nav a{flex:0 1 auto;font-size:.8rem;white-space:normal}
+  .site-nav a[href="index.html"]{flex:0 0 auto;white-space:nowrap}
+  .site-nav .site-call-link{flex:0 0 auto;white-space:nowrap}
 }
 @media(max-width:920px){
   .site-top{overflow-x:clip}
@@ -98,20 +98,73 @@ ul.clean{padding-left:20px;color:var(--muted)}ul.clean li{margin:6px 0}
 }
 
 
-/* About page: let the full navigation wrap at tablet widths instead of clipping
-   the final contact link inside a horizontal scroller. */
+/* Let the full standalone-page navigation wrap at tablet widths so the
+   contact link stays visible on About, Boards, Centres and Games pages. */
 @media (min-width:681px) and (max-width:920px){
-  .about-page .site-nav{
+  .site-top-inner{
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:8px 12px;
+    width:100%;
+    max-width:100%;
+    min-width:0;
+  }
+  .site-nav{
+    display:flex;
+    width:100%;
+    min-width:0;
+    margin:0;
+    padding:8px 14px 10px;
+    gap:8px 12px;
     flex-wrap:wrap;
     overflow:visible;
     white-space:normal;
+    justify-content:flex-start;
+    align-content:center;
   }
-  .about-page .site-nav a{
+  .site-nav a{
     flex:0 1 auto;
     white-space:normal;
   }
-  .about-page .site-nav .site-call-link{
-    flex:0 0 auto;
-    white-space:nowrap;
+  .site-nav a[href="index.html"]{flex:0 0 auto;white-space:nowrap}
+  .site-nav .site-call-link{flex:0 0 auto;white-space:nowrap}
+}
+
+/* A single two-action mobile contact bar for standalone pages.
+   The homepage already has its own four-action quick-access bar. */
+.ecat-mobile-cta{display:none}
+@media(max-width:768px){
+  body.has-mobile-cta{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+  .ecat-mobile-cta{
+    position:fixed;
+    left:0;
+    right:0;
+    bottom:0;
+    z-index:900;
+    display:flex;
+    gap:10px;
+    padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));
+    background:rgba(10,15,38,.96);
+    border-top:1px solid rgba(255,255,255,.14);
+    box-shadow:0 -8px 24px rgba(5,11,29,.18);
   }
+  .ecat-mobile-cta a{
+    flex:1 1 0;
+    min-width:0;
+    min-height:44px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:11px 12px;
+    border-radius:10px;
+    color:#fff;
+    font-weight:800;
+    line-height:1.2;
+    text-align:center;
+    text-decoration:none;
+  }
+  .ecat-mobile-cta .cta-call{background:#1e40af}
+  .ecat-mobile-cta .cta-wa{background:#16a34a}
+  .ecat-mobile-cta a:focus-visible{outline:3px solid #f4c65e;outline-offset:2px}
 }
