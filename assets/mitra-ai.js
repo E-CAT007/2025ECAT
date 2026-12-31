@@ -5,7 +5,7 @@
 
   // The Worker endpoint is filled automatically by the deployment workflow.
   // Turnstile site keys are public by design; never put the secret key here.
-  const MITRA_API_ENDPOINT = "";
+  const MITRA_API_ENDPOINT = "https://ecat-mitra-api.ecat007.workers.dev/chat";
   const TURNSTILE_SITE_KEY = "0x4AAAAAAHJy_-0XXud3UH73";
 
   const byId = (id) => document.getElementById(id);
