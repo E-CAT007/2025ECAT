@@ -200,6 +200,7 @@
     whatsapp.href = "https://wa.me/918101375578?text=" + encodeURIComponent("Hello ECAT, Mitra could not complete this question: " + String(question).slice(0, 240) + ". Please guide me.");
     whatsapp.target = "_blank";
     whatsapp.rel = "noopener noreferrer";
+    whatsapp.className = "mitra-whatsapp-button";
     whatsapp.textContent = "WhatsApp ECAT · 8101375578";
     wrap.append(retry, whatsapp);
     log.append(wrap);
