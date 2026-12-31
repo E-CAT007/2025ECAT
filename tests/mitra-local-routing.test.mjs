@@ -39,16 +39,35 @@ test("all standard ECAT questions are classified for instant local answers", () 
   }
 });
 
-test("open-ended questions are left for Advanced AI instead of forced into a local FAQ", () => {
+test("school-level references do not turn subject questions into the local classes answer", () => {
   const cases = [
+    "Explain Ohm's law simply for Class 10.",
     "Explain photosynthesis with a diagram.",
     "Explain photosynthesis step by step.",
     "Can you solve this algebra problem step by step?",
     "What is the difference between force and momentum?",
-    "Help me prepare a study plan for my examination."
+    "Help me prepare a study plan for my examination.",
+    "Class 10 Mathematics homework.",
+    "What is calculus?",
+    "Why does current change when resistance increases?"
   ];
   for (const question of cases) {
     assert.equal(answerKey(question), "unknown", question);
+  }
+});
+
+test("class, board and medium FAQs require an actual offering question", () => {
+  const cases = [
+    ["What classes does ECAT offer?", "classes"],
+    ["Which class does ECAT teach for Grade 10?", "classes"],
+    ["Do you teach Class 10?", "classes"],
+    ["Which board does ECAT support?", "classes"],
+    ["Which mediums are available?", "classes"],
+    ["Do you have Bengali and English medium?", "classes"],
+    ["Do you offer Science, Commerce and Arts?", "classes"]
+  ];
+  for (const [question, expected] of cases) {
+    assert.equal(answerKey(question), expected, question);
   }
 });
 
