@@ -76,4 +76,5 @@ jobs:
           node --check scripts/build-social-image.mjs
           node --check scripts/configure-mitra-frontend.mjs
           node --check scripts/configure-mitra-turnstile.mjs
+          node --check scripts/probe-mitra-workers.mjs
           node --check assets/learning-games.js
