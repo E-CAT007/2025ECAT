@@ -20,6 +20,7 @@ test("all standard ECAT questions are classified for instant local answers", () 
     ["Which boards does ECAT support?", "classes"],
     ["Which mediums are available?", "classes"],
     ["Do you have Bengali and English medium?", "classes"],
+    ["Do you offer Science, Commerce and Arts?", "classes"],
     ["What are the fees after counselling?", "fees"],
     ["What is the Danrpur address?", "location"],
     ["Is ECAT in 712305?", "location"],
