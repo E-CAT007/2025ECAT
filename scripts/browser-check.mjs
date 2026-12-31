@@ -257,7 +257,7 @@ try {
           record(await page.locator("#mitra-turnstile-row").isHidden(), "Mitra verification row remains hidden before an advanced question");
           await page.locator("#ci").fill("What classes does ECAT offer?");
           await page.locator("#cf button[type='submit']").click();
-          await page.getByText(/Play Group.*Class XII/i).waitFor({ timeout: 4000 });
+          await page.locator("#log p.bot-message").filter({ hasText: /Play Group.*Class XII/i }).last().waitFor({ timeout: 4000 });
           record(await page.locator("#log .mitra-ai-answer").count() === 0, "standard ECAT questions use the instant local answer, not the AI message style");
           record(mitraRemoteRequests.length === 0, "standard ECAT questions make no Turnstile or Worker requests");
           await page.locator("#mitra-advanced-toggle").click();
