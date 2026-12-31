@@ -130,8 +130,23 @@
       const h1=document.getElementById('kineticTitle'); h1.innerHTML=''; let idx=0;
       [{t:'Welcome to',c:'text-white'},{t:'ECAT Subha Activities.',c:'grad-text'}].forEach((ln,li)=>{
         const d=document.createElement('div');
-        [...ln.t].forEach(ch=>{ const sp=document.createElement('span'); sp.className=`k-letter ${ln.c}`; sp.textContent=ch===' '?'\u00A0':ch; sp.style.animationDelay=`${0.08+idx*0.026}s`; idx++; d.appendChild(sp); });
-        h1.appendChild(d); if(li===0) d.classList.add('mb-1');
+        const words=ln.t.split(' ');
+        words.forEach((word,wordIndex)=>{
+          const group=document.createElement('span');
+          group.className='kinetic-word';
+          [...word].forEach(ch=>{
+            const sp=document.createElement('span');
+            sp.className=`k-letter ${ln.c}`;
+            sp.textContent=ch;
+            sp.style.animationDelay=`${0.08+idx*0.026}s`;
+            idx++;
+            group.appendChild(sp);
+          });
+          d.appendChild(group);
+          if(wordIndex<words.length-1) d.appendChild(document.createTextNode(' '));
+        });
+        h1.appendChild(d);
+        if(li===0) d.classList.add('mb-1');
       });
     }
 
