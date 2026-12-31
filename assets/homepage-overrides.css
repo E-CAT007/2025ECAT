@@ -244,3 +244,20 @@ html,body{width:100%;max-width:100%;overflow-x:clip}
   .mitra-language-label{flex:1 1 auto;margin-left:52px}
   .mitra-language-label select,#helpLang{min-width:155px!important;max-width:min(190px,calc(100vw - 170px))}
 }
+
+
+/* Mitra: reserve a dedicated row for the visible Turnstile challenge. */
+#chat .mitra-turnstile-slot{
+  display:flex;
+  flex:0 0 78px;
+  flex-shrink:0;
+  align-items:center;
+  justify-content:center;
+  min-height:78px;
+  box-sizing:border-box;
+  padding:5px 8px;
+  overflow:visible;
+  border-top:1px solid #e7ebf3;
+  border-bottom:1px solid #e7ebf3;
+  background:#fff;
+}
