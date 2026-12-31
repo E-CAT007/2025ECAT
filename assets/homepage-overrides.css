@@ -338,13 +338,13 @@ header.hero::before{
 /* Mitra full-panel layout: keep controls fixed and let only the transcript/topics scroll. */
 #chat.mitra-panel{
   bottom:calc(12px + env(safe-area-inset-bottom,0px));
-  height:min(690px,calc(100vh - 24px - env(safe-area-inset-bottom,0px)));
-  max-height:calc(100vh - 24px - env(safe-area-inset-bottom,0px));
+  height:min(690px,calc(100vh - 64px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)));
+  max-height:calc(100vh - 64px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
 }
 @supports(height:100dvh){
   #chat.mitra-panel{
-    height:min(690px,calc(100dvh - 24px - env(safe-area-inset-bottom,0px)));
-    max-height:calc(100dvh - 24px - env(safe-area-inset-bottom,0px));
+    height:min(690px,calc(100dvh - 64px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)));
+    max-height:calc(100dvh - 64px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
   }
 }
 #chat>.mitra-header,
@@ -377,6 +377,48 @@ header.hero::before{
   overscroll-behavior:contain;
 }
 
+
+/* Keep the full Mitra header on one row and clear the sticky page navigation. */
+#chat>.mitra-header{
+  flex-wrap:nowrap;
+  gap:8px;
+  padding:9px 11px;
+}
+#chat .mitra-header-bot{
+  width:38px;
+  height:38px;
+  flex:0 0 38px;
+}
+#chat .mitra-heading{
+  flex:1 1 auto;
+  min-width:0;
+}
+#chat .mitra-heading strong{
+  font-size:.84rem;
+  line-height:1.18;
+}
+#chat .mitra-heading small{
+  display:none;
+}
+#chat .mitra-language-label{
+  flex:0 0 auto;
+  margin-left:0;
+  font-size:0;
+}
+#chat .mitra-language-label select,
+#chat #helpLang{
+  box-sizing:border-box;
+  width:100px!important;
+  min-width:0!important;
+  max-width:100px;
+  padding:5px 18px 5px 7px!important;
+  font-size:.68rem;
+}
+#chat .mitra-close{
+  width:30px;
+  height:30px;
+  flex:0 0 30px;
+}
 
 /* Compact the phone header and reserve real reading space for the first Mitra reply. */
 @media(max-width:430px){
