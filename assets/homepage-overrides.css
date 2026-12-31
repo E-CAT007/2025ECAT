@@ -376,3 +376,104 @@ header.hero::before{
   align-content:flex-start;
   overscroll-behavior:contain;
 }
+
+
+/* Compact the phone header and reserve real reading space for the first Mitra reply. */
+@media(max-width:430px){
+  #chat>.mitra-header{
+    flex-wrap:nowrap;
+    gap:6px;
+    padding:8px;
+  }
+  #chat .mitra-header-bot{
+    width:34px;
+    height:34px;
+    flex:0 0 34px;
+  }
+  #chat .mitra-heading{
+    flex:1 1 auto;
+    min-width:0;
+  }
+  #chat .mitra-heading strong{
+    font-size:.78rem;
+    line-height:1.15;
+  }
+  #chat .mitra-heading small{
+    display:none;
+  }
+  #chat .mitra-language-label{
+    flex:0 0 auto;
+    margin-left:0;
+    font-size:0;
+  }
+  #chat .mitra-language-label select,
+  #chat #helpLang{
+    box-sizing:border-box;
+    width:86px!important;
+    min-width:0!important;
+    max-width:86px;
+    padding:5px 17px 5px 6px!important;
+    font-size:.6rem;
+  }
+  #chat .mitra-close{
+    width:30px;
+    height:30px;
+    flex:0 0 30px;
+  }
+  #chat>.mitra-status{
+    padding:5px 9px;
+    font-size:.66rem;
+    line-height:1.25;
+    max-height:34px;
+    overflow:hidden;
+  }
+  #chat>.mitra-context-row{
+    gap:5px;
+    padding:6px 8px;
+  }
+  #chat>.mitra-mode-row{
+    gap:7px;
+    padding:5px 8px;
+  }
+  #chat>.mitra-mode-row span{
+    display:none;
+  }
+  #chat .mitra-log{
+    min-height:96px;
+  }
+  #chat .mitra-quick-questions{
+    max-height:68px;
+    padding:5px 8px;
+  }
+  #chat .mitra-quick-questions button{
+    padding:5px 8px;
+    font-size:.68rem;
+  }
+  #chat .mitra-compose{
+    gap:6px;
+    padding:6px 8px;
+  }
+  #chat .mitra-compose input{
+    padding:8px 9px;
+    font-size:.82rem;
+  }
+  #chat .mitra-send{
+    padding:0 12px;
+  }
+  #chat .mitra-voice-controls{
+    gap:6px;
+    padding:0 8px 6px;
+  }
+  #chat .mitra-voice-controls button{
+    padding:6px 8px;
+    font-size:.68rem;
+  }
+  #chat .mitra-voice-controls label{
+    font-size:.66rem;
+  }
+  #chat .mitra-note{
+    padding:0 9px 7px;
+    font-size:.6rem;
+    line-height:1.25;
+  }
+}
