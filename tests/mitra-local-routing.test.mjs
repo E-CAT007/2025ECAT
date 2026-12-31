@@ -42,6 +42,7 @@ test("all standard ECAT questions are classified for instant local answers", () 
 test("open-ended questions are left for Advanced AI instead of forced into a local FAQ", () => {
   const cases = [
     "Explain photosynthesis with a diagram.",
+    "Explain photosynthesis step by step.",
     "Can you solve this algebra problem step by step?",
     "What is the difference between force and momentum?",
     "Help me prepare a study plan for my examination."
