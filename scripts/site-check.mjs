@@ -248,10 +248,18 @@ if (!html.includes('<script src="assets/mitra-guard.js" defer></script>') ||
     !mitraBridgeSource.includes("18000")) {
   fail("Mitra guard must load before the bridge and handle fresh Turnstile tokens plus 18-second AI requests");
 } else pass("Mitra guard loads before the bridge and bounds fresh-token and 18-second AI requests");
-if (!mitraBridgeSource.includes("MITRA_FALLBACK_ENDPOINT") || !mitraBridgeSource.includes("postWithWorkerFailover") ||
-    !mitraBridgeSource.includes("statusCode === 429") || !mitraBridgeSource.includes("statusCode >= 500") ||
-    !mitraBridgeSource.includes("(response.ok && !answer)")) fail("Mitra AI must silently fail over on 429, 5xx and network timeouts");
-else pass("Mitra AI supports primary/standby failover for rate limits, server errors and timeouts");
+const mitraGuardSource = read("assets/mitra-guard.js");
+if (!mitraBridgeSource.includes("MITRA_FALLBACK_ENDPOINT") ||
+    !mitraBridgeSource.includes("postWithWorkerFailover") ||
+    !mitraBridgeSource.includes("const turnstileToken = await getFreshTurnstileToken()") ||
+    !mitraBridgeSource.includes("if (!answer)") ||
+    !mitraBridgeSource.includes("error.retryable = true") ||
+    !mitraBridgeSource.includes("error?.retryable === true") ||
+    !mitraGuardSource.includes("[408, 425, 429, 404].includes(response.status)") ||
+    !mitraGuardSource.includes("response.status >= 500") ||
+    !mitraGuardSource.includes("controller.signal.aborted")) {
+  fail("Mitra AI must obtain fresh tokens and fail over on empty replies, network timeouts, 429 and 5xx");
+} else pass("Mitra AI obtains fresh tokens and supports primary/standby failover on empty replies, network timeouts, 429 and 5xx");
 if (!html.includes('id="mitra-advanced-toggle"') || !mitraBridgeSource.includes("advancedModeEnabled")) fail("Mitra Advanced AI toggle is missing");
 else pass("Mitra includes an Advanced AI on/off toggle");
 if (!mitraBridgeSource.includes('appearance: "interaction-only"') || !html.includes('id="mitra-turnstile-row" class="mitra-turnstile-slot" hidden')) {
