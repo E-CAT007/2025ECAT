@@ -737,9 +737,8 @@
   // Expose the existing saved ECAT FAQ as a transparent fallback when live AI is blocked.
   window.ECAT_MITRA_LOCAL_FALLBACK = function(question){
     const key=answerKey(String(question??'').toLowerCase());
-    if(key==='unknown')return false;
     askMitra(question);
-    return true;
+    return key==='unknown'?'handoff':'faq';
   };
   function buildQuickQuestions(){
     const holder=byId('q');if(!holder)return;holder.replaceChildren();
