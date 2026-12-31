@@ -88,3 +88,19 @@ test("Advanced AI defaults off and standby routing uses a fresh single-use token
   assert.match(bridge, /getTurnstileToken\(true\)/);
   assert.match(bridge, /Continue with ECAT Coaching on WhatsApp · 8101375578/);
 });
+
+
+test("Mitra Worker fetch timeout is extended and recovery does not blame Turnstile", () => {
+  assert.match(bridge, /MITRA_REQUEST_TIMEOUT_MS = 35_000/);
+  assert.match(bridge, /AbortSignal\.timeout\(MITRA_REQUEST_TIMEOUT_MS\)/);
+  assert.doesNotMatch(bridge, /AbortSignal\.timeout\(18_000\)/);
+  assert.match(bridge, /MitraTimeoutError/);
+  assert.match(bridge, /Your question remains visible in the chat/);
+  assert.match(bridge, /main AI service took too long and its backup service could not complete the request/);
+});
+
+test("Mitra transcript and suggested topics have bounded internal scrolling", async () => {
+  const css = await readFile(new URL("../assets/homepage-overrides.css", import.meta.url), "utf8");
+  assert.match(css, /#chat \.mitra-log\s*\{[^}]*min-height:0;[^}]*max-height:none;[^}]*overflow-y:auto/s);
+  assert.match(css, /#chat \.mitra-quick-questions\s*\{[^}]*max-height:92px;[^}]*overflow-y:auto/s);
+});
