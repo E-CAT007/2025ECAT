@@ -384,7 +384,6 @@
     throw lastError || new Error("Both Mitra AI services are unavailable.");
   }
 
-  let lastAskAt = 0;
   async function ask(question) {
     const value = String(question || "").replace(/[\u0000-\u001F\u007F]/g, " ").replace(/\s+/g, " ").trim();
     if (!value || busy || disabledForMisuse) return;
@@ -407,13 +406,6 @@
       if (status) status.textContent = "Advanced AI is off. No AI or verification service was contacted.";
       return;
     }
-
-    const now = Date.now();
-    if (now - lastAskAt < 700) {
-      if (status) status.textContent = "Please wait a moment before sending another question.";
-      return;
-    }
-    lastAskAt = now;
 
     if (abusivePattern.test(value)) {
       addTextMessage(value, "me");
