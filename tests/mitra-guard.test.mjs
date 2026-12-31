@@ -17,7 +17,6 @@ function loadGuard(fetchImpl = async () => ({
   let renderedOptions = null;
   const window = {};
   const api = {
-    ready(callback) { callback(); },
     render(container, options) {
       renderedOptions = options;
       options["before-interactive-callback"]?.();
@@ -82,7 +81,9 @@ test("Turnstile uses the Mitra server-verified action and reveals the row on int
   assert.equal(fixture.renderedOptions.action, "mitra-chat");
   assert.equal(fixture.renderedOptions.appearance, "interaction-only");
   assert.equal(fixture.removedWidgets[0], "widget-1");
-  assert.ok(fixture.timers.includes(10000), "verification has a 10-second timeout");
+  assert.ok(fixture.timers.includes(10000), "script loading and automatic verification have a 10-second bound");
+  assert.ok(fixture.timers.includes(60000), "a visible human challenge receives up to 60 seconds");
+  assert.doesNotMatch(source, /\.ready\s*\(/, "Turnstile must use script onload, not turnstile.ready()");
 });
 
 test("postJSON sends JSON, preserves the caller timeout and parses the Worker answer", async () => {
@@ -132,9 +133,12 @@ test("postJSON keeps non-JSON 5xx responses retryable", async () => {
   );
 });
 
-test("guard helper bounds script loading while the bridge retains its existing Enter handler", () => {
-  assert.match(source, /setTimeout\(fail, 10000\)/);
-  assert.match(source, /setTimeout\(\(\) => finish\(new Error\("Cloudflare verification timed out after 10 seconds\."\)\), 10000\)/);
+test("guard helper uses script onload, 10-second loading and a 60-second visible challenge while retaining Enter handling", () => {
+  assert.match(source, /setTimeout\(onScriptError, 10000\)/);
+  assert.match(source, /armTimeout\(10000\)/);
+  assert.match(source, /armTimeout\(60000\)/);
+  assert.doesNotMatch(source, /\.ready\s*\(/);
+  assert.match(source, /script\.onload = onScriptLoad/);
   assert.match(source, /function onEnter\(input, send\)/);
   assert.match(bridge, /input\.addEventListener\("keydown"/);
   assert.doesNotMatch(bridge, /MitraGuard\.onEnter/);
