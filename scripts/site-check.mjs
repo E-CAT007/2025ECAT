@@ -461,9 +461,12 @@ if (requiredSitemapUrls.some((url) => !sitemapUrls.includes(url))) fail("sitemap
 if (sitemapUrls.some((url) => !url.startsWith("https://e-cat007.github.io/2025ECAT/"))) fail("sitemap contains a non-canonical URL");
 else pass("sitemap lists all ten canonical ECAT routes");
 
-const feeScan = ["index.html", "assets/ecat-core.js"].map(read).join("\n");
-if (/no admission fee|ভর্তি ফি নেই|कोई Admission Fee नहीं/i.test(feeScan)) fail("old no-admission-fee promise remains");
-else pass("fee wording does not promise free support to everyone");
+const feeScan = ["index.html", "assets/ecat-core.js", "assets/mitra-ai.js"].map(read).join("\n");
+if (/no admission fee|does not charge an admission fee|admission fee নেই|admission fee नहीं है|ভর্তি ফি নেই|कोई Admission Fee नहीं/i.test(feeScan)) fail("unverified admission-fee waiver claim remains");
+else if (/may receive free support after assessment/i.test(feeScan)) fail("Mitra must describe need-based support as an individual consideration, not an expected outcome");
+else if (!/Fees are discussed (?:only )?after counselling/i.test(feeScan)) fail("homepage must retain the current fees-after-counselling policy");
+else if (!/ফি নিয়ে পরামর্শের পর আলোচনা করা হয়/.test(feeScan) || !/फीस पर चर्चा केवल परामर्श के बाद होती है/.test(feeScan)) fail("Mitra fee policy must be available in Bengali and Hindi");
+else pass("homepage and Mitra fee wording match the counselling-first policy in all language modes");
 
 
 const worker = read("mitra-worker/src/index.js");

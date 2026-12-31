@@ -379,6 +379,19 @@ try {
   }
 
 
+  // Verify the About-page contact link stays completely visible at the tablet breakpoint.
+  const aboutTablet = await browser.newPage({ viewport: { width: 800, height: 900 }, reducedMotion: "reduce" });
+  const aboutTabletResponse = await aboutTablet.goto(new URL("about-ecat.html", base).href, { waitUntil: "domcontentloaded" });
+  record(Boolean(aboutTabletResponse && aboutTabletResponse.status() === 200), "About tablet: page loads");
+  const aboutNavRect = await aboutTablet.locator(".site-nav").evaluate(el => el.getBoundingClientRect().toJSON());
+  const aboutCallRect = await aboutTablet.locator(".site-call-link").evaluate(el => el.getBoundingClientRect().toJSON());
+  record(
+    aboutCallRect.width > 0 && aboutCallRect.height > 0 &&
+    aboutCallRect.left >= aboutNavRect.left - 1 && aboutCallRect.right <= aboutNavRect.right + 1,
+    "About tablet: Call 7003818850 link is fully visible within navigation"
+  );
+  await aboutTablet.close();
+
   // Smoke-test the three newly published standalone game experiences.
   for (const path of ["ecat-subha-games.html","ecat-subha-activities.html","ecat-prep-arcade.html"]) {
     const gamePage = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
@@ -397,6 +410,13 @@ try {
     record(await hubLink.count() > 0 && await hubLink.isVisible().catch(() => false), path + ": visible All Games route");
     record((await gamePage.title()).length > 10, path + ": descriptive page title");
     record(await gamePage.locator("button:visible").count() > 0, path + ": interactive game controls render");
+    if (path === "ecat-subha-activities.html") {
+      const heading = await gamePage.locator("#kineticTitle").innerText();
+      record(
+        /Welcome\s+to\s+ECAT\s+Subha\s+Activities\./.test(heading),
+        path + ": generated H1 matches the Activities page title"
+      );
+    }
     const gameSoundToggle = gamePage.locator("#ecatSoundToggle");
     const gameSoundControls = gamePage.locator("#ecatSoundControls");
     await gameSoundToggle.click();
