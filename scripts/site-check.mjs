@@ -233,7 +233,8 @@ const firstTokenAt = mitraBridgeSource.indexOf("getTurnstileToken()");
 if (localRouteAt < 0 || firstTokenAt < 0 || localRouteAt > firstTokenAt) fail("Mitra must answer recognised ECAT questions locally before Turnstile or any Worker call");
 else pass("Mitra local-first FAQ routing runs before Turnstile and Worker requests");
 if (!mitraBridgeSource.includes("MITRA_FALLBACK_ENDPOINT") || !mitraBridgeSource.includes("postWithWorkerFailover") ||
-    !mitraBridgeSource.includes("statusCode === 429") || !mitraBridgeSource.includes("statusCode >= 500")) fail("Mitra AI must silently fail over on 429, 5xx and network timeouts");
+    !mitraBridgeSource.includes("statusCode === 429") || !mitraBridgeSource.includes("statusCode >= 500") ||
+    !mitraBridgeSource.includes("(response.ok && !answer)")) fail("Mitra AI must silently fail over on 429, 5xx and network timeouts");
 else pass("Mitra AI supports primary/standby failover for rate limits, server errors and timeouts");
 if (!html.includes('id="mitra-advanced-toggle"') || !mitraBridgeSource.includes("advancedModeEnabled")) fail("Mitra Advanced AI toggle is missing");
 else pass("Mitra includes an Advanced AI on/off toggle");
