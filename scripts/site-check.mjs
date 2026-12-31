@@ -764,6 +764,13 @@ if (/innerHTML\s*=|outerHTML\s*=|insertAdjacentHTML\s*\(|document\.write\s*\(/i.
 else pass("Browser scripts use DOM text nodes rather than unsafe HTML-writing sinks");
 const admissionForm = read("index.html");
 const admissionScript = read("assets/contact-form.js");
+if (/\.ready\s*\(/.test(admissionScript) ||
+    !admissionScript.includes("script.onload = loaded") ||
+    !admissionScript.includes("api.render(widgetContainer") ||
+    !admissionScript.includes("10000") || !admissionScript.includes("60000") ||
+    !admissionScript.includes("https://wa.me/918101375578")) {
+  fail("admission Turnstile must use onload plus direct render, bounded 10/60-second verification and WhatsApp recovery");
+} else pass("admission form Turnstile uses onload plus direct render, 10-second automatic verification, 60-second visible challenge and WhatsApp recovery");
 const privacyConsent = read("privacy-policy.html");
 if (!admissionForm.includes('name="guardian_consent"') || !admissionForm.includes('id="guardianConsent"') ||
     !admissionScript.includes('initialFields.get("guardian_consent")') ||
