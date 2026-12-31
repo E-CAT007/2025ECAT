@@ -462,8 +462,9 @@ if (sitemapUrls.some((url) => !url.startsWith("https://e-cat007.github.io/2025EC
 else pass("sitemap lists all ten canonical ECAT routes");
 
 const feeScan = ["index.html", "assets/ecat-core.js"].map(read).join("\n");
-if (/no admission fee|ভর্তি ফি নেই|कोई Admission Fee नहीं/i.test(feeScan)) fail("old no-admission-fee promise remains");
-else pass("fee wording does not promise free support to everyone");
+if (/no admission fee|does not charge an admission fee|admission fee নেই|admission fee नहीं है|ভর্তি ফি নেই|कोई Admission Fee नहीं/i.test(feeScan)) fail("unverified admission-fee waiver claim remains");
+else if (!/Fees are discussed (?:only )?after counselling/i.test(feeScan)) fail("homepage must retain the current fees-after-counselling policy");
+else pass("public and local Mitra fee wording matches counselling-first policy");
 
 
 const worker = read("mitra-worker/src/index.js");
