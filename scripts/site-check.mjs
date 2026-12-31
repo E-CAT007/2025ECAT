@@ -236,9 +236,10 @@ const askStart = mitraBridgeSource.indexOf("async function ask(question)");
 const askEnd = mitraBridgeSource.indexOf("// The remote AI bridge", askStart);
 const askBody = askStart >= 0 && askEnd > askStart ? mitraBridgeSource.slice(askStart, askEnd) : "";
 const localRouteAt = askBody.indexOf("ECAT_MITRA_LOCAL_ANSWER(value)");
+const localReturnAt = localRouteAt >= 0 ? askBody.indexOf("return;", localRouteAt) : -1;
 const remoteCallPositions = [askBody.indexOf("MitraGuard.getToken("), askBody.indexOf("MitraGuard.postJSON("), askBody.indexOf("postWithWorkerFailover(payload)")].filter(position => position >= 0);
 const firstRemoteCallAt = remoteCallPositions.length ? Math.min(...remoteCallPositions) : -1;
-if (!askBody || localRouteAt < 0 || firstRemoteCallAt < 0 || localRouteAt > firstRemoteCallAt) {
+if (!askBody || localRouteAt < 0 || localReturnAt < localRouteAt || firstRemoteCallAt < 0 || localReturnAt > firstRemoteCallAt) {
   fail("Mitra must check recognised ECAT questions inside ask() and return before any Turnstile or Worker call");
 } else pass("Mitra ask() checks local ECAT questions before any Turnstile or Worker call");
 if (!html.includes('<script src="assets/mitra-guard.js" defer></script>') ||
