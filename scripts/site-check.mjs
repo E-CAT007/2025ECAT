@@ -225,8 +225,20 @@ if (/<style\b|\sstyle=["']/i.test(html)) fail("homepage still contains inline st
 else pass("homepage CSS is externalised");
 const homepageCsp = html.match(/http-equiv="Content-Security-Policy"\s+content="([^"]+)"/i)?.[1] || "";
 const mitraBridgeSource = read("assets/mitra-ai.js");
-const mitraEndpoint = mitraBridgeSource.match(/const MITRA_API_ENDPOINT = "([^"]*)"/)?.[1] || "";
+const mitraEndpoint = mitraBridgeSource.match(/const MITRA_API_ENDPOINT = "([^"]*)"/)?.[1] || "";\nconst mitraFallbackEndpoint = mitraBridgeSource.match(/const MITRA_FALLBACK_ENDPOINT = "([^"]*)"/)?.[1] || "";
 const mitraSiteKey = mitraBridgeSource.match(/const TURNSTILE_SITE_KEY = "([^"]*)"/)?.[1] || "";
+const localRouteAt = mitraBridgeSource.indexOf("ECAT_MITRA_LOCAL_ANSWER(value)");
+const firstTokenAt = mitraBridgeSource.indexOf("getTurnstileToken()");
+if (localRouteAt < 0 || firstTokenAt < 0 || localRouteAt > firstTokenAt) fail("Mitra must answer recognised ECAT questions locally before Turnstile or any Worker call");
+else pass("Mitra local-first FAQ routing runs before Turnstile and Worker requests");
+if (!mitraBridgeSource.includes("MITRA_FALLBACK_ENDPOINT") || !mitraBridgeSource.includes("postWithWorkerFailover") ||
+    !mitraBridgeSource.includes("statusCode === 429") || !mitraBridgeSource.includes("statusCode >= 500")) fail("Mitra AI must silently fail over on 429, 5xx and network timeouts");
+else pass("Mitra AI supports primary/standby failover for rate limits, server errors and timeouts");
+if (!html.includes('id="mitra-advanced-toggle"') || !mitraBridgeSource.includes("advancedModeEnabled")) fail("Mitra Advanced AI toggle is missing");
+else pass("Mitra includes an Advanced AI on/off toggle");
+if (!mitraBridgeSource.includes('appearance: "interaction-only"') || !html.includes('id="mitra-turnstile-row" class="mitra-turnstile-slot" hidden')) {
+  fail("Mitra Turnstile must be interaction-only and appear in its own hidden row only when needed");
+} else pass("Mitra Turnstile is interaction-only and has a dedicated hidden row");
 if (mitraEndpoint && !mitraSiteKey) fail("Mitra Worker endpoint cannot be enabled without a Turnstile site key");
 if (mitraSiteKey && !/^[A-Za-z0-9_-]{10,300}$/.test(mitraSiteKey)) fail("Mitra public Turnstile site key has an invalid format");
 if (mitraEndpoint) {
@@ -235,7 +247,14 @@ if (mitraEndpoint) {
     const connectDirective = homepageCsp.split(";").find(directive => directive.trim().startsWith("connect-src ")) || "";
     if (endpoint.protocol !== "https:" || !endpoint.pathname.endsWith("/chat")) fail("Mitra Worker endpoint must be an HTTPS /chat URL");
     if (!connectDirective.split(/\s+/).includes(endpoint.origin)) fail("Mitra Worker origin is missing from the exact homepage CSP connect-src allowlist");
-    else pass("Mitra Worker endpoint is configured with an exact HTTPS CSP origin");
+    else pass("Mitra primary Worker endpoint is configured with an exact HTTPS CSP origin");
+    if (!mitraFallbackEndpoint) fail("Mitra standby Worker endpoint is missing");
+    else {
+      const standby = new URL(mitraFallbackEndpoint);
+      if (standby.protocol !== "https:" || !standby.pathname.endsWith("/chat")) fail("Mitra standby endpoint must be an HTTPS /chat URL");
+      if (!connectDirective.split(/\\s+/).includes(standby.origin)) fail("Mitra standby Worker origin is missing from the exact homepage CSP connect-src allowlist");
+      else pass("Mitra standby Worker endpoint is configured with an exact HTTPS CSP origin");
+    }
   } catch (_) { fail("Mitra Worker endpoint is not a valid absolute URL"); }
 } else pass("Mitra remote endpoint remains disabled until its exact Worker URL is deployed; the public Turnstile site key is ready");
 if (homepageCsp.includes("https://*.workers.dev") || /style-src[^;]*unsafe-inline/.test(homepageCsp) || !homepageCsp.includes("style-src-elem 'self'") || !homepageCsp.includes("style-src-attr 'none'") || !homepageCsp.includes("img-src 'self' data: https://images.pexels.com") || !homepageCsp.includes("connect-src 'self' https://challenges.cloudflare.com https://turnstile-verify.ecat007.workers.dev")) {
@@ -254,11 +273,13 @@ if (!/id="ci" name="chat-question" minlength="2" maxlength="300"/.test(html) || 
 else pass("Mitra question field has a 2–300 character limit and autocomplete disabled");
 if (!/id="f" action="#enquiry" method="post" autocomplete="on"/.test(html) || !/id="n" type="text" name="name" minlength="2" maxlength="80"/.test(html) || !/id="contactEmail" type="email" name="email" maxlength="254" autocomplete="email"[^>]*required/.test(html) || !/id="c" name="class_course" required/.test(html) || !/id="learningPoint" name="learning_point" required/.test(html) || !/id="contactChoice" name="contact_choice" required/.test(html) || !/id="m" name="message" rows="4" minlength="4" maxlength="800" placeholder="Write your question here…" required/.test(html)) fail("secure admission form must keep bounded identity, email, course, contact and message fields");
 else pass("secure admission form has required identity, email, course, contact and message fields");
-if (!html.includes('class="cf-turnstile" data-sitekey="0x4AAAAAAHJy_-0XXud3UH73"')) fail("admission form must include the verified public Turnstile widget");
-else pass("admission form includes the configured public Turnstile widget");
-if (!html.includes('<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>') || !html.includes('<script src="assets/contact-form.js" defer></script>')) fail("Turnstile API and secure contact form controller must be loaded");
-else pass("Turnstile API and secure contact form controller are loaded");
+if (!html.includes('id="admission-turnstile" class="cf-turnstile"')) fail("admission form must include its lazy Turnstile container");
+else pass("admission form includes a lazy-loaded Turnstile container");
+if (html.includes('<script src="https://challenges.cloudflare.com/turnstile/v0/api.js"') || !html.includes('<script src="assets/contact-form.js" defer></script>')) fail("Turnstile must not load globally for instant local Mitra answers; the secure contact-form controller must remain loaded");
+else pass("Turnstile is not loaded globally; the secure contact-form controller loads it on demand");
 const contactFormSource = read("assets/contact-form.js");
+if (!contactFormSource.includes('appearance: "interaction-only"') || !contactFormSource.includes('form.addEventListener("focusin"')) fail("admission form Turnstile must be lazy-loaded with interaction-only appearance");
+else pass("admission form Turnstile uses lazy interaction-only rendering");
 if (!contactFormSource.includes('https://turnstile-verify.ecat007.workers.dev') || !contactFormSource.includes('"cf-turnstile-response"') || !contactFormSource.includes('result.success !== true') || !contactFormSource.includes('credentials: "omit"')) fail("contact form must send the Turnstile token to the exact Worker and handle its success result");
 else pass("contact form posts the Turnstile token to the exact Worker and handles success without credentials");
 if (!html.includes('<script src="assets/ecat-security.js" defer></script>')) fail("browser-side form hardening script is not loaded");
