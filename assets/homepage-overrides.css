@@ -308,7 +308,7 @@ header.hero .arcade-hero-jump {
 #chat .mitra-handoff .mitra-retry-button{
   display:inline-flex;align-items:center;justify-content:center;min-height:36px;
   padding:7px 13px;border:1px solid #173d80;border-radius:10px;
-  background:#173d80;color:#fff;font:700 .78rem inherit;cursor:pointer;
+  background:#173d80;color:#fff;font:inherit;font-size:.78rem;font-weight:700;cursor:pointer;
 }
 #chat .mitra-handoff .mitra-retry-button:hover{background:#102f67}
 #chat .mitra-handoff .mitra-retry-button:focus-visible{outline:3px solid #f4b400;outline-offset:2px}
