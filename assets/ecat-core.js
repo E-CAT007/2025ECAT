@@ -700,7 +700,7 @@
     if(/admission|enrol|enrollment|apply|application|register|join|ভর্তি|ভর্তির নিয়ম|दाखिला|प्रवेश/.test(q))return 'admission';
     if(/about ecat|what is ecat|who are ecat|your mission|ecat mission|ইক্যাট কী|আপনারা কারা|পরিচিতি|ecat পরিচিতি|परिचय|ईकैट क्या है/.test(q))return 'about';
     if(/entrance preparation|entrance exam|jee|neet|clat|cuet|wbjee|jenpas|প্রবেশিকা|প্রবেশ পরীক্ষা|प्रवेश परीक्षा/.test(q))return 'entrance';
-    if(/\\b(?:photo|photos|google|gallery)\\b|ছবি|গুগল|फोटो|गूगल/.test(q))return 'googlePhotos';
+    if(/\b(?:photo|photos|google|gallery)\b|ছবি|গুগল|फोटो|गूगल/.test(q))return 'googlePhotos';
     return 'unknown';
   }
   let inappropriateAttempts=0;
