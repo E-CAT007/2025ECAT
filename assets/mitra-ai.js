@@ -137,163 +137,25 @@
     log.scrollTop = log.scrollHeight;
   }
 
-  let turnstileLoadPromise = null;
-  let turnstileWidgetId = null;
-  let turnstileToken = "";
-  let tokenWaiter = null;
-
   function setTurnstileRowVisible(visible) {
     const row = byId("mitra-turnstile-row");
     if (row) row.hidden = !visible;
   }
 
-  function finishTokenWait(token) {
-    if (!tokenWaiter) return;
-    clearTimeout(tokenWaiter.timer);
-    const resolve = tokenWaiter.resolve;
-    tokenWaiter = null;
-    resolve(token);
-  }
-
-  function loadTurnstileApi() {
-    if (window.turnstile?.render) return Promise.resolve(window.turnstile);
-    if (turnstileLoadPromise) return turnstileLoadPromise;
-
-    turnstileLoadPromise = new Promise((resolve, reject) => {
-      const apiPrefix = "https://challenges.cloudflare.com/turnstile/v0/api.js";
-      let script = [...document.scripts].find((item) => item.src.startsWith(apiPrefix));
-
-      const ready = () => {
-        if (window.turnstile?.ready) {
-          window.turnstile.ready(() => resolve(window.turnstile));
-        } else if (window.turnstile?.render) {
-          resolve(window.turnstile);
-        } else {
-          turnstileLoadPromise = null;
-          reject(new Error("Cloudflare verification did not finish loading."));
-        }
-      };
-      const failed = () => {
-        turnstileLoadPromise = null;
-        reject(new Error("Cloudflare verification could not load. Check your connection and try again."));
-      };
-
-      if (script) {
-        script.addEventListener("load", ready, { once: true });
-        script.addEventListener("error", failed, { once: true });
-        if (window.turnstile?.render) ready();
-      } else {
-        script = document.createElement("script");
-        script.src = apiPrefix + "?render=explicit";
-        script.async = true;
-        script.defer = true;
-        script.onload = ready;
-        script.onerror = failed;
-        document.head.append(script);
-      }
-    });
-    return turnstileLoadPromise;
-  }
-
-  async function ensureTurnstileWidget() {
-    if (!TURNSTILE_SITE_KEY) throw new Error("Mitra security verification is not configured.");
+  async function getFreshTurnstileToken() {
     const container = byId("mitra-turnstile");
     if (!container) throw new Error("Mitra verification container is missing.");
-    if (turnstileWidgetId !== null) return;
-
-    const api = await loadTurnstileApi();
-    await new Promise((resolve, reject) => {
-      const renderWidget = () => {
-        if (turnstileWidgetId !== null) {
-          resolve();
-          return;
+    try {
+      return await window.MitraGuard.getToken(
+        container,
+        TURNSTILE_SITE_KEY,
+        () => {
+          setTurnstileRowVisible(true);
+          if (status) status.textContent = "Cloudflare needs a quick human check for this advanced question.";
         }
-        try {
-          turnstileWidgetId = api.render(container, {
-            sitekey: TURNSTILE_SITE_KEY,
-            action: "mitra-chat",
-            execution: "render",
-            appearance: "interaction-only",
-            size: "flexible",
-            retry: "auto",
-            "retry-interval": 8000,
-            "before-interactive-callback": () => {
-              setTurnstileRowVisible(true);
-              if (status) status.textContent = "Cloudflare needs a quick human check for this advanced question.";
-            },
-            "after-interactive-callback": () => {
-              if (turnstileToken) setTurnstileRowVisible(false);
-            },
-            callback: (token) => {
-              turnstileToken = token;
-              setTurnstileRowVisible(false);
-              finishTokenWait(token);
-            },
-            "error-callback": (errorCode) => {
-              turnstileToken = "";
-              const codeValue = errorCode ? " (Cloudflare code " + String(errorCode).slice(0, 32) + ")" : "";
-              setTurnstileRowVisible(true);
-              if (status) status.textContent = "Cloudflare could not complete verification" + codeValue + ". Retrying automatically.";
-              console.warn("ECAT Mitra Turnstile error:", errorCode || "unknown");
-              return false;
-            },
-            "expired-callback": () => {
-              turnstileToken = "";
-              if (status) status.textContent = "The verification expired. Mitra will request a fresh token for the next attempt.";
-            },
-            "timeout-callback": () => {
-              turnstileToken = "";
-              setTurnstileRowVisible(true);
-              if (status) status.textContent = "Cloudflare needs you to finish the human check shown above.";
-            }
-          });
-          if (turnstileWidgetId === undefined || turnstileWidgetId === null) {
-            throw new Error("Cloudflare did not create the verification widget.");
-          }
-          resolve();
-        } catch (error) {
-          reject(error?.message ? error : new Error("Cloudflare verification could not start."));
-        }
-      };
-      if (typeof api.ready === "function") api.ready(renderWidget);
-      else renderWidget();
-    });
-  }
-
-  function waitForTurnstileToken(timeoutMs = 45000) {
-    if (turnstileToken) return Promise.resolve(turnstileToken);
-    if (tokenWaiter) return tokenWaiter.promise;
-
-    let resolveWait;
-    const promise = new Promise((resolve) => { resolveWait = resolve; });
-    const timer = setTimeout(() => {
-      tokenWaiter = null;
-      setTurnstileRowVisible(true);
-      resolveWait("");
-    }, timeoutMs);
-    tokenWaiter = { promise, resolve: resolveWait, timer };
-    return promise;
-  }
-
-  async function getTurnstileToken(refresh = false) {
-    await ensureTurnstileWidget();
-    if (refresh) {
-      turnstileToken = "";
-      const waiting = waitForTurnstileToken();
-      try { window.turnstile.reset(turnstileWidgetId); } catch (_) {}
-      return waiting;
-    }
-    if (!turnstileToken && window.turnstile && turnstileWidgetId !== null) {
-      try { turnstileToken = window.turnstile.getResponse(turnstileWidgetId) || ""; } catch (_) {}
-    }
-    if (turnstileToken) return turnstileToken;
-    return waitForTurnstileToken();
-  }
-
-  function resetTurnstileToken() {
-    turnstileToken = "";
-    if (window.turnstile && turnstileWidgetId !== null) {
-      try { window.turnstile.reset(turnstileWidgetId); } catch (_) {}
+      );
+    } finally {
+      setTurnstileRowVisible(false);
     }
   }
 
@@ -323,6 +185,27 @@
     log.scrollTop = log.scrollHeight;
   }
 
+  function addFailureActions(question) {
+    const wrap = document.createElement("div");
+    wrap.className = "mitra-handoff";
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.className = "mitra-retry-button";
+    retry.textContent = "Retry";
+    retry.addEventListener("click", () => {
+      wrap.remove();
+      ask(question);
+    });
+    const whatsapp = document.createElement("a");
+    whatsapp.href = "https://wa.me/918101375578?text=" + encodeURIComponent("Hello ECAT, Mitra could not complete this question: " + String(question).slice(0, 240) + ". Please guide me.");
+    whatsapp.target = "_blank";
+    whatsapp.rel = "noopener noreferrer";
+    whatsapp.textContent = "WhatsApp ECAT · 8101375578";
+    wrap.append(retry, whatsapp);
+    log.append(wrap);
+    log.scrollTop = log.scrollHeight;
+  }
+
   function extractWorkerAnswer(data) {
     return String(
       data?.answer ||
@@ -340,65 +223,36 @@
       statusCode === 404 || statusCode >= 500;
   }
 
-  async function postToWorker(endpoint, payload) {
-    let response;
-    try {
-      response = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-        signal: AbortSignal.timeout(18_000)
-      });
-    } catch (error) {
-      error.retryable = true;
-      throw error;
-    }
-
-    const data = await response.json().catch(() => ({}));
-    const answer = extractWorkerAnswer(data);
-    if (response.ok && answer) return { ...data, answer };
-
-    const message = typeof data.error === "string" ? data.error : "AI Worker returned HTTP " + response.status;
-    const error = new Error(message);
-    error.status = response.status;
-    error.retryable = isRetryableWorkerStatus(response.status) || (response.ok && !answer);
-    throw error;
-  }
-
   async function postWithWorkerFailover(payload) {
     const endpoints = [MITRA_API_ENDPOINT, MITRA_FALLBACK_ENDPOINT].filter(Boolean);
     let lastError = null;
     for (let index = 0; index < endpoints.length; index += 1) {
-      if (index > 0) {
-        // Turnstile tokens are single-use. Obtain a fresh token before the standby Worker.
-        payload = { ...payload, turnstileToken: await boundedVerification(true) };
-        if (!payload.turnstileToken) throw new Error("Cloudflare verification needs attention before the standby AI can be tried.");
-      }
       try {
-        return await postToWorker(endpoints[index], payload);
+        // Every Worker attempt gets its own fresh, single-use token.
+        const turnstileToken = await getFreshTurnstileToken();
+        const data = await window.MitraGuard.postJSON(
+          endpoints[index],
+          { ...payload, turnstileToken },
+          18000
+        );
+        const answer = extractWorkerAnswer(data);
+        if (!answer) {
+          const error = new Error("The AI Worker returned an empty answer.");
+          error.retryable = true;
+          throw error;
+        }
+        return { ...data, answer };
       } catch (error) {
         lastError = error;
-        if (!error.retryable || index === endpoints.length - 1) throw error;
-        console.warn("Mitra primary AI endpoint unavailable; trying standby Worker.", error.status || error.name || "network error");
+        const retryable = error?.retryable === true || isRetryableWorkerStatus(Number(error?.status));
+        if (!retryable || index === endpoints.length - 1) throw error;
+        console.warn(
+          "Mitra primary AI endpoint unavailable; trying standby Worker.",
+          error.status || error.name || "network error"
+        );
       }
     }
     throw lastError || new Error("Both Mitra AI services are unavailable.");
-  }
-
-  // Bound the waiting UI even if the verification service never loads.
-  // A timeout never bypasses verification or sends an unverified request.
-  async function boundedVerification(refresh = false) {
-    let timer;
-    try {
-      return await Promise.race([
-        getTurnstileToken(refresh),
-        new Promise((_, reject) => {
-          timer = setTimeout(() => reject(new Error("Verification timed out. Please retry or contact ECAT on WhatsApp.")), 10000);
-        })
-      ]);
-    } finally {
-      clearTimeout(timer);
-    }
   }
 
   async function ask(question) {
@@ -460,17 +314,9 @@
 
     if (status) status.textContent = "Preparing your advanced answer…";
     const pending = addTextMessage("Mitra is checking your advanced question…", "bot-message mitra-pending");
-    let tokenSubmitted = false;
-
     try {
       if (sendButton) sendButton.textContent = "Checking…";
-      const token = await boundedVerification();
-      if (!token) throw new Error("Cloudflare could not finish the background check. Please try again or use WhatsApp.");
-      payload.turnstileToken = token;
-      tokenSubmitted = true;
-
-      if (status) status.textContent = "Mitra is preparing your answer…";
-      if (sendButton) sendButton.textContent = "Please wait…";
+      if (status) status.textContent = "Mitra is checking your advanced question…";
       const data = await postWithWorkerFailover(payload);
       pending.remove();
 
@@ -494,12 +340,10 @@
       }
     } catch (error) {
       pending.remove();
-      addTextMessage("Mitra’s advanced AI is unavailable right now. Please continue with the ECAT Coaching team.", "bot-message");
-      addWhatsAppHandoff();
-      addSources([], value);
+      addTextMessage("Mitra could not complete this advanced answer. Please retry or contact the ECAT Coaching team.", "bot-message");
+      addFailureActions(value);
       if (status) status.textContent = error?.message || "Both AI services could not complete this request. WhatsApp support is available below.";
     } finally {
-      if (tokenSubmitted) resetTurnstileToken();
       setTurnstileRowVisible(false);
       busy = false;
       if (sendButton) {
