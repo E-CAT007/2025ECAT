@@ -78,8 +78,9 @@ test("local routing is invoked before the Turnstile token is requested", () => {
   assert.ok(tokenAt > localAt, "Turnstile must only be reached after the local FAQ declines the question.");
 });
 
-test("Advanced AI is optional and standby routing uses a fresh single-use token", () => {
-  assert.match(bridge, /let advancedModeEnabled = true/);
+test("Advanced AI defaults off and standby routing uses a fresh single-use token", () => {
+  assert.match(bridge, /let advancedModeEnabled = false/);
+  assert.match(bridge, /advancedToggle.setAttribute\("aria-pressed", "false"\)/);
   assert.match(bridge, /MITRA_FALLBACK_ENDPOINT/);
   assert.match(bridge, /postWithWorkerFailover/);
   assert.match(bridge, /statusCode === 429/);
