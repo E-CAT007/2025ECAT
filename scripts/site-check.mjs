@@ -566,14 +566,17 @@ if (!mitraCore.includes("if(key==='unknown'||key==='contact')addHandoff();")) {
 } else pass("Mitra contact questions show direct coaching and counselling links");
 for (const [label, pattern] of [
   ["admission intent", "apply|application|register|join"],
-  ["centre intent", "centre|center|danrpur|puinan|babnan"],
+  ["centre intent", "danrpur|puinan|babnan|address|location"],
   ["counselling intent", "counselling|counseling"],
-  ["study-help intent", "study help|study support|subject help"],
+  ["open-ended study questions routed to Advanced AI", "return 'unknown'"],
   ["About ECAT intent", "about ecat"],
 ]) {
   if (!mitraCore.includes(pattern)) fail("Mitra is missing common student wording for " + label);
   else pass("Mitra recognises common wording for " + label);
 }
+
+if (!read("mitra-worker/src/index.js").includes("step-by-step problem solving")) fail("Mitra Advanced AI must support step-by-step learning explanations");
+else pass("Mitra Advanced AI supports step-by-step learning explanations");
 
 const front = read("assets/mitra-ai.js");
 if (!front.includes("MITRA_API_ENDPOINT")) fail("Mitra endpoint configuration missing");
