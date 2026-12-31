@@ -119,8 +119,10 @@ test("postJSON exposes retryable Worker status for standby failover", async () =
   );
 });
 
-test("guard helper provides bounded script loading and does not provide its own duplicate Enter handler use", () => {
+test("guard helper bounds script loading while the bridge retains its existing Enter handler", () => {
   assert.match(source, /setTimeout\(fail, 10000\)/);
   assert.match(source, /setTimeout\(\(\) => finish\(new Error\("Cloudflare verification timed out after 10 seconds\."\)\), 10000\)/);
   assert.match(source, /function onEnter\(input, send\)/);
+  assert.match(bridge, /input\.addEventListener\("keydown"/);
+  assert.doesNotMatch(bridge, /MitraGuard\.onEnter/);
 });
