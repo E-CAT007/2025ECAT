@@ -91,7 +91,7 @@ test("Advanced AI is optional, obtains fresh tokens per Worker and exposes retry
   assert.match(bridge, /MitraGuard\.postJSON\([\s\S]*?18000/);
   assert.match(bridge, /error\?\.retryable === true/);
   assert.match(bridge, /isRetryableWorkerStatus\(Number\(error\?\.status\)\)/);
-  assert.match(bridge, /addFailureActions\(value\)/);
+  assert.match(bridge, /addFailureActions\(\)/);
   assert.match(bridge, /textContent = "Retry"/);
   assert.match(bridge, /WhatsApp ECAT · 8101375578/);
 });
