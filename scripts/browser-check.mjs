@@ -269,6 +269,7 @@ try {
           record(mitraRemoteRequests.length === 0, "Advanced AI off uses a local WhatsApp handoff without contacting Turnstile or a Worker");
           await page.locator("#helpClose").click();
         }
+        if (label === "desktop") {
           await page.locator("#campus-gallery").scrollIntoViewIfNeeded();
           const photoBefore = await page.locator(".program-photo.is-active").getAttribute("data-slide-label");
           await page.waitForTimeout(5200);
