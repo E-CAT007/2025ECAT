@@ -44,8 +44,18 @@ try {
         navFontSize: navLinks.length ? Math.min(...navLinks.map(link => Number.parseFloat(getComputedStyle(link).fontSize))) : 0,
         navSingleRow: navTops.length > 0 && Math.max(...navTops) - Math.min(...navTops) <= 3,
         navNoHorizontalClip: nav ? nav.scrollWidth <= nav.clientWidth + 1 : false,
-        footerInsideViewportWidth: Boolean(footer && footer.getBoundingClientRect().left >= -1 &&
-          footer.getBoundingClientRect().right <= innerWidth + 1 && footer.scrollWidth <= footer.clientWidth + 1)
+        footerInsideViewportWidth: (() => {
+          if (!footer) return false;
+          const bounds = footer.getBoundingClientRect();
+          if (bounds.left < -1 || bounds.right > innerWidth + 1) return false;
+          return [...footer.querySelectorAll("*")].every(element => {
+            const style = getComputedStyle(element);
+            if (style.display === "none" || style.visibility === "hidden") return true;
+            const rect = element.getBoundingClientRect();
+            if (!rect.width || !rect.height) return true;
+            return rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1;
+          });
+        })()
       };
     });
     record(beforeChat.noOverflow, viewport.width + "px zero horizontal overflow");
@@ -84,7 +94,17 @@ try {
         controls,
         logOverflowY: getComputedStyle(log).overflowY,
         logHeight: log.clientHeight,
-        footerWidth: Boolean(footer && footer.scrollWidth <= footer.clientWidth + 1)
+        footerWidth: Boolean(footer && (() => {
+          const bounds = footer.getBoundingClientRect();
+          return bounds.left >= -1 && bounds.right <= innerWidth + 1 &&
+            [...footer.querySelectorAll("*")].every(element => {
+              const style = getComputedStyle(element);
+              if (style.display === "none" || style.visibility === "hidden") return true;
+              const rect = element.getBoundingClientRect();
+              return !rect.width || !rect.height ||
+                (rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1);
+            });
+        })())
       };
     });
     record(panelState.panelInsideViewport, viewport.width + "px Mitra panel is inside viewport");
@@ -101,6 +121,8 @@ try {
       viewport.width + "px bot replies have per-message Listen controls");
     record(await page.locator("#voiceStop").isVisible(),
       viewport.width + "px global Stop voice control is visible");
+    record(await page.locator("#helpLang").evaluate(el => el.getBoundingClientRect().width >= 140),
+      viewport.width + "px bilingual language selector has enough width");
     await page.screenshot({ path: artifacts + "/mitra-responsive-" + viewport.width + ".png", animations: "disabled" });
     record(errors.length === 0, viewport.width + "px no uncaught browser errors", errors.join("; "));
     await page.close();

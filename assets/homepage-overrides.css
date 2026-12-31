@@ -579,7 +579,7 @@ small.brand-subtitle,.phone-label,.connect-label,.showcase-kicker,.arcade-kicker
 #chat #mitra-note,#chat .mitra-note{font-size:.76rem!important;line-height:1.4!important}
 #chat #mitra-advanced-toggle{font-size:.8rem!important;min-height:40px;padding-inline:12px}
 #chat .mitra-language-label select,#chat #helpLang{
-  box-sizing:border-box;width:clamp(128px,36vw,156px)!important;min-width:0!important;
+  box-sizing:border-box;width:clamp(144px,38vw,156px)!important;min-width:0!important;
   max-width:156px!important;min-height:40px;padding:6px 22px 6px 8px!important;
   font-size:.8rem!important;white-space:nowrap
 }
