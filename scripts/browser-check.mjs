@@ -247,6 +247,27 @@ try {
         record(expanded === "true", label + ": teaching section opens the existing Mitra panel");
 
         if (label === "desktop") {
+          const mitraRemoteRequests = [];
+          page.on("request", request => {
+            if (/challenges\\.cloudflare\\.com|ecat-mitra(?:-api)?\\.ecat007\\.workers\\.dev/.test(request.url())) {
+              mitraRemoteRequests.push(request.url());
+            }
+          });
+          record(await page.locator("#mitra-advanced-toggle").isVisible(), "Mitra shows the Advanced AI on/off toggle");
+          record(await page.locator("#mitra-turnstile-row").isHidden(), "Mitra verification row remains hidden before an advanced question");
+          await page.locator("#ci").fill("What classes does ECAT offer?");
+          await page.locator("#cf button[type='submit']").click();
+          await page.getByText(/Play Group to Class XII/i).waitFor({ timeout: 4000 });
+          record(await page.locator("#log .mitra-ai-answer").count() === 0, "standard ECAT questions use the instant local answer, not the AI message style");
+          record(mitraRemoteRequests.length === 0, "standard ECAT questions make no Turnstile or Worker requests");
+          await page.locator("#mitra-advanced-toggle").click();
+          record(await page.locator("#mitra-advanced-toggle").getAttribute("aria-pressed") === "false", "Advanced AI can be switched off");
+          await page.locator("#ci").fill("Explain photosynthesis step by step.");
+          await page.locator("#cf button[type='submit']").click();
+          await page.getByRole("link", { name: /Continue with ECAT Coaching on WhatsApp/i }).waitFor({ timeout: 3000 });
+          record(mitraRemoteRequests.length === 0, "Advanced AI off uses a local WhatsApp handoff without contacting Turnstile or a Worker");
+          await page.locator("#helpClose").click();
+        }
           await page.locator("#campus-gallery").scrollIntoViewIfNeeded();
           const photoBefore = await page.locator(".program-photo.is-active").getAttribute("data-slide-label");
           await page.waitForTimeout(5200);
