@@ -261,3 +261,26 @@ html,body{width:100%;max-width:100%;overflow-x:clip}
   border-bottom:1px solid #e7ebf3;
   background:#fff;
 }
+
+/* Keep translated hero content inside the viewport instead of allowing intrinsic image width to expand the header. */
+header.hero{
+  overflow-x:clip;
+}
+header.hero>.brand,
+header.hero>.two,
+header.hero>.two>div,
+header.hero .hero-promo-card,
+header.hero .hero-banner-image-frame,
+header.hero .hero-banner-image{
+  max-width:100%;
+  box-sizing:border-box;
+}
+header.hero>.two>div{
+  min-width:0;
+}
+header.hero .hero-banner-image-frame img{
+  display:block;
+  width:100%;
+  max-width:100%;
+  box-sizing:border-box;
+}
