@@ -144,6 +144,369 @@
     if (status) status.textContent = localHelpStatus[byId("helpLang")?.value || "bi"] || localHelpStatus.en;
   }
 
+
+  // Optional public Worker URL only; Azure credentials remain in Worker Secrets.
+  // Leave window.MITRA_TTS_URL unset to keep zero-key browser speech as the default.
+  const MITRA_TTS_URL = typeof window.MITRA_TTS_URL === "string" ? window.MITRA_TTS_URL.trim() : "";
+  const speakRepliesControl = byId("speakReplies");
+  const voiceStatus = byId("mitra-voice-status");
+  let cachedSpeechVoices = [];
+  let activeSpeechButton = null;
+  let activeSpeechAudio = null;
+  let activeSpeechObjectUrl = "";
+  let speechSession = 0;
+  const speechSynthesisApi = "speechSynthesis" in window ? window.speechSynthesis : null;
+
+  function cleanMitraText(rawText) {
+    return String(rawText ?? "")
+      .replace(/\r\n?/g, "\n")
+      .replace(/<[^>\n]*>/g, " ")
+      .replace(/\[([^\]]+)\]\((?:https?:\/\/|mailto:)[^)]+\)/gi, "$1")
+      .split("\n")
+      .map((line) => {
+        if (/^\s*(?:\*\s*){3,}$/.test(line)) return "";
+        return line
+          .replace(/^\s{0,3}#{1,6}\s*/, "")
+          .replace(/^\s*(?:[-+*]\s+|\d+[.)]\s*)/, "")
+          .replace(/\*\*/g, "")
+          .replace(/[*#_\x60~|]/g, " ")
+          .replace(/[ \t]+/g, " ")
+          .trim();
+      })
+      .filter(Boolean)
+      .join("\n")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
+  }
+
+  function formatMitraMessage(el, rawText) {
+    if (!el || typeof el.replaceChildren !== "function") return "";
+    const plain = cleanMitraText(rawText);
+    el.replaceChildren();
+    plain.split("\n").forEach((line, index) => {
+      if (index) el.append(document.createElement("br"));
+      const span = document.createElement("span");
+      span.textContent = line;
+      el.append(span);
+    });
+    return plain;
+  }
+
+  function toSpeechText(rawText) {
+    return cleanMitraText(rawText)
+      .replace(/\b(?:https?:\/\/|www\.)\S+/gi, " ")
+      .replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, " ")
+      .replace(/(?<!\d)(?:\+?91[\s.-]?)?([6-9]\d{9})(?!\d)/g, (_match, digits) => digits.split("").join(" "))
+      .replace(/\s*\/\s*/g, " or ")
+      .replace(/&amp;/gi, " and ")
+      .replace(/&nbsp;/gi, " ")
+      .replace(/[\u200D\uFE0E\uFE0F]/g, " ")
+      .replace(/[\p{Extended_Pictographic}\p{Regional_Indicator}]/gu, " ")
+      .replace(/[↗↘↙↖→←↑↓⇢⇒➜➤]/gu, " ")
+      .replace(/[\[\]{}()<>]/g, " ")
+      .replace(/[*#_\x60~|]/g, " ")
+      .replace(/[\r\n]+/g, ". ")
+      .replace(/\s+([,.;:!?])/g, "$1")
+      .replace(/([.!?])(?:\s*[.!?])+/g, "$1")
+      .replace(/\s{2,}/g, " ")
+      .trim();
+  }
+
+  function speechLanguage(script, fallback = "bi") {
+    if (script === "bn") return "bn-IN";
+    if (script === "hi") return "hi-IN";
+    if (script === "en") return "en-IN";
+    return fallback === "hi" ? "hi-IN" : fallback === "en" ? "en-IN" : "bn-IN";
+  }
+
+  function splitSpeechRuns(rawText, fallbackLanguage = "bi") {
+    const plain = toSpeechText(rawText);
+    const runs = [];
+    let script = "";
+    let buffer = "";
+    const detectScript = (character) => {
+      if (/[\u0980-\u09FF]/u.test(character)) return "bn";
+      if (/[\u0900-\u097F]/u.test(character)) return "hi";
+      if (/[A-Za-z\u00C0-\u024F]/u.test(character)) return "en";
+      return "";
+    };
+    const pushRun = () => {
+      const text = buffer.trim();
+      if (text) runs.push({ text, lang: speechLanguage(script, fallbackLanguage) });
+      buffer = "";
+    };
+
+    for (const character of [...plain]) {
+      const nextScript = detectScript(character);
+      if (nextScript && script && nextScript !== script) {
+        pushRun();
+        script = nextScript;
+      } else if (nextScript && !script) {
+        script = nextScript;
+      }
+      buffer += character;
+    }
+    pushRun();
+
+    const merged = [];
+    for (const run of runs) {
+      if (!/[\p{L}\p{N}]/u.test(run.text)) {
+        if (merged.length) merged[merged.length - 1].text += run.text;
+        else if (runs.length > 1) runs[1].text = run.text + runs[1].text;
+        continue;
+      }
+      merged.push(run);
+    }
+    return merged;
+  }
+
+  function chooseSpeechVoice(language, voices = cachedSpeechVoices) {
+    const target = String(language || "bn-IN").toLowerCase();
+    const prefix = target.split("-")[0];
+    let best = null;
+    let bestScore = -Infinity;
+    for (const voice of Array.isArray(voices) ? voices : []) {
+      const voiceLanguage = String(voice.lang || "").toLowerCase();
+      const name = String(voice.name || "");
+      const lowerName = name.toLowerCase();
+      let score = voiceLanguage === target ? 120 : voiceLanguage.startsWith(prefix + "-") ? 88 : -40;
+      if (voiceLanguage !== prefix && !voiceLanguage.startsWith(prefix + "-")) continue;
+      if (/online\s*\(\s*natural\s*\)/i.test(name)) score += 65;
+      if (/natural/i.test(name)) score += 48;
+      if (/neural/i.test(name)) score += 48;
+      if (/wavenet/i.test(name)) score += 42;
+      if (/google/i.test(name)) score += 28;
+      if (voice.default) score += 3;
+      if (/compact|robot|robotic|novelty|cartoon|whisper|espeak|festival|test voice/i.test(lowerName)) score -= 90;
+      if (score > bestScore) {
+        best = voice;
+        bestScore = score;
+      }
+    }
+    return bestScore >= 0 ? best : null;
+  }
+
+  function refreshSpeechVoices() {
+    try { cachedSpeechVoices = speechSynthesisApi?.getVoices?.() || []; }
+    catch (_) { cachedSpeechVoices = []; }
+    return cachedSpeechVoices;
+  }
+
+  function setVoiceStatus(message) {
+    if (voiceStatus) voiceStatus.textContent = message || "";
+  }
+
+  function resetSpeechButton() {
+    if (activeSpeechButton) {
+      activeSpeechButton.textContent = "Listen";
+      activeSpeechButton.setAttribute("aria-pressed", "false");
+    }
+    activeSpeechButton = null;
+  }
+
+  function releaseServerAudio() {
+    if (activeSpeechAudio) {
+      try {
+        activeSpeechAudio.pause();
+        activeSpeechAudio.removeAttribute("src");
+        activeSpeechAudio.load();
+      } catch (_) {}
+    }
+    activeSpeechAudio = null;
+    if (activeSpeechObjectUrl) {
+      try { URL.revokeObjectURL(activeSpeechObjectUrl); } catch (_) {}
+    }
+    activeSpeechObjectUrl = "";
+  }
+
+  function stopMitraSpeech() {
+    speechSession += 1;
+    try { speechSynthesisApi?.cancel(); } catch (_) {}
+    releaseServerAudio();
+    resetSpeechButton();
+    setVoiceStatus("");
+  }
+
+  function finishMitraSpeech(session, clearStatus = true) {
+    if (session !== speechSession) return;
+    releaseServerAudio();
+    resetSpeechButton();
+    if (clearStatus) setVoiceStatus("");
+  }
+
+  async function tryServerStudioSpeech(text, language, session) {
+    if (!MITRA_TTS_URL || !/^https:\/\//i.test(MITRA_TTS_URL)) return false;
+    try {
+      const response = await fetch(MITRA_TTS_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text, language }),
+        signal: AbortSignal.timeout(8000)
+      });
+      if (session !== speechSession) return true;
+      if (response.status === 429) {
+        setVoiceStatus("Studio voice is busy. Using your browser voice instead.");
+        return false;
+      }
+      if (!response.ok || !/^audio\//i.test(response.headers.get("content-type") || "")) return false;
+      const blob = await response.blob();
+      if (session !== speechSession || !blob.size) return session !== speechSession;
+      activeSpeechObjectUrl = URL.createObjectURL(blob);
+      const audio = new Audio(activeSpeechObjectUrl);
+      activeSpeechAudio = audio;
+      return await new Promise((resolve) => {
+        let settled = false;
+        const finish = (ok) => {
+          if (settled) return;
+          settled = true;
+          if (!ok) releaseServerAudio();
+          resolve(ok);
+        };
+        audio.addEventListener("ended", () => finish(true), { once: true });
+        audio.addEventListener("error", () => finish(false), { once: true });
+        Promise.resolve(audio.play()).catch(() => finish(false));
+      });
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function speakBrowserRuns(runs, session) {
+    if (!speechSynthesisApi || typeof window.SpeechSynthesisUtterance !== "function") return Promise.resolve(false);
+    return new Promise((resolve) => {
+      let index = 0;
+      let settled = false;
+      const finish = (success) => {
+        if (settled) return;
+        settled = true;
+        resolve(success);
+      };
+      const next = () => {
+        if (session !== speechSession) return finish(false);
+        if (index >= runs.length) return finish(true);
+        const run = runs[index++];
+        try {
+          const utterance = new window.SpeechSynthesisUtterance(run.text);
+          utterance.lang = run.lang;
+          utterance.rate = 0.92;
+          utterance.pitch = 0.98;
+          utterance.volume = 1.0;
+          const voice = chooseSpeechVoice(run.lang);
+          if (voice) utterance.voice = voice;
+          utterance.onend = next;
+          utterance.onerror = () => finish(false);
+          speechSynthesisApi.speak(utterance);
+        } catch (_) {
+          finish(false);
+        }
+      };
+      next();
+    });
+  }
+
+  async function speakMitraText(rawText, language = "bi", button = null) {
+    const plain = toSpeechText(rawText);
+    if (!plain) {
+      setVoiceStatus("There is no readable text in this reply.");
+      return false;
+    }
+    stopMitraSpeech();
+    const session = speechSession;
+    if (button) {
+      activeSpeechButton = button;
+      button.textContent = "Stop";
+      button.setAttribute("aria-pressed", "true");
+    }
+    const studioPlayed = await tryServerStudioSpeech(plain, language, session);
+    if (session !== speechSession) return false;
+    if (studioPlayed) {
+      finishMitraSpeech(session);
+      return true;
+    }
+    if (!speechSynthesisApi || typeof window.SpeechSynthesisUtterance !== "function") {
+      setVoiceStatus("Voice playback is not available in this browser. You can still read the reply.");
+      finishMitraSpeech(session, false);
+      return false;
+    }
+    refreshSpeechVoices();
+    if (!cachedSpeechVoices.length) {
+      setVoiceStatus("Voice playback is not ready in this browser. You can still read the reply.");
+      finishMitraSpeech(session, false);
+      return false;
+    }
+    const runs = splitSpeechRuns(plain, language);
+    const spoken = await speakBrowserRuns(runs, session);
+    if (session === speechSession) {
+      if (!spoken) setVoiceStatus("Voice playback stopped or could not start. You can still read the reply.");
+      finishMitraSpeech(session, spoken);
+    }
+    return spoken;
+  }
+
+  function attachMitraListenButtons() {
+    if (!log) return;
+    log.querySelectorAll("p.bot-message:not(.mitra-pending)").forEach((message) => {
+      if (message.dataset.mitraFormatted !== "true") {
+        const raw = message.dataset.mitraRawText ?? message.textContent ?? "";
+        message.dataset.mitraRawText = raw;
+        formatMitraMessage(message, raw);
+        message.dataset.mitraFormatted = "true";
+      }
+      if (message.querySelector(".mitra-listen-toggle")) return;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "mitra-listen-toggle";
+      button.textContent = "Listen";
+      button.setAttribute("aria-pressed", "false");
+      button.setAttribute("aria-label", "Listen to this Mitra reply");
+      message.append(button);
+    });
+  }
+
+  if (speechSynthesisApi) {
+    refreshSpeechVoices();
+    if (typeof speechSynthesisApi.addEventListener === "function") {
+      speechSynthesisApi.addEventListener("voiceschanged", refreshSpeechVoices);
+    } else {
+      speechSynthesisApi.onvoiceschanged = refreshSpeechVoices;
+    }
+  }
+
+  if (log) {
+    attachMitraListenButtons();
+    if (typeof MutationObserver === "function") {
+      const messageObserver = new MutationObserver(attachMitraListenButtons);
+      messageObserver.observe(log, { childList: true, subtree: true });
+    }
+    log.addEventListener("click", (event) => {
+      const button = event.target?.closest?.(".mitra-listen-toggle");
+      if (!button) return;
+      const message = button.closest("p.bot-message");
+      if (!message) return;
+      if (button.getAttribute("aria-pressed") === "true") stopMitraSpeech();
+      else void speakMitraText(message.dataset.mitraRawText || message.textContent || "", byId("helpLang")?.value || "bi", button);
+    });
+  }
+
+  byId("voiceStop")?.addEventListener("click", stopMitraSpeech);
+  const chatPanelForVoice = byId("chat");
+  if (chatPanelForVoice && typeof MutationObserver === "function") {
+    new MutationObserver(() => {
+      if (chatPanelForVoice.hidden) stopMitraSpeech();
+    }).observe(chatPanelForVoice, { attributes: true, attributeFilter: ["hidden"] });
+  }
+
+  window.ECATMitraVoice = Object.freeze({
+    cleanMitraText,
+    formatMitraMessage,
+    toSpeechText,
+    splitSpeechRuns,
+    chooseSpeechVoice,
+    speak: speakMitraText,
+    stop: stopMitraSpeech
+  });
+
+
   if (!MITRA_READY) {
     updateLocalHelpStatus();
     byId("helpLang")?.addEventListener("change", updateLocalHelpStatus);
@@ -166,7 +529,9 @@
   function addTextMessage(text, className) {
     const p = document.createElement("p");
     p.className = className;
-    p.textContent = text;
+    p.dataset.mitraRawText = String(text ?? "");
+    formatMitraMessage(p, text);
+    p.dataset.mitraFormatted = "true";
     log.append(p);
     log.scrollTop = log.scrollHeight;
     return p;
@@ -648,13 +1013,8 @@
           ? "Advanced answer prepared with live web sources."
           : "Advanced answer prepared by Mitra AI.";
       }
-      if (byId("speakReplies")?.checked && "speechSynthesis" in window) {
-        const utterance = new SpeechSynthesisUtterance(data.answer);
-        const lang = currentLanguage();
-        utterance.lang = lang === "hi" ? "hi-IN" : lang === "en" ? "en-IN" : "bn-IN";
-        utterance.rate = 0.95;
-        speechSynthesis.cancel();
-        speechSynthesis.speak(utterance);
+      if (speakRepliesControl?.checked) {
+        void speakMitraText(data.answer, currentLanguage());
       }
     } catch (error) {
       pending.remove();

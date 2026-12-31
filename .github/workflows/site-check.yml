@@ -52,6 +52,9 @@ jobs:
       - name: Test rendered desktop, mobile and quiz journeys
         run: node scripts/browser-check.mjs
 
+      - name: Test Mitra plain-text voice and fluid responsive layouts
+        run: node scripts/mitra-responsive-check.mjs
+
       - name: Upload browser screenshots
         if: always()
         uses: actions/upload-artifact@v4
@@ -73,6 +76,7 @@ jobs:
           node --check assets/programme-slideshow.js
           node --check assets/page-motion.js
           node --check scripts/browser-check.mjs
+          node --check scripts/mitra-responsive-check.mjs
           node --check scripts/build-social-image.mjs
           node --check scripts/configure-mitra-frontend.mjs
           node --check scripts/configure-mitra-turnstile.mjs

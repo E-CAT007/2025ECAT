@@ -519,3 +519,96 @@ header.hero::before{
     line-height:1.25;
   }
 }
+
+
+/* Fluid readability pass: preserve PR #48 Mitra layout and overflow guards. */
+body{font-size:clamp(1rem,.96rem + .2vw,1.125rem);line-height:1.65}
+h1{font-size:clamp(2.05rem,1.45rem + 2.9vw,4.5rem);line-height:1.12}
+h2{font-size:clamp(1.65rem,1.25rem + 1.5vw,2.75rem);line-height:1.18}
+h3{font-size:clamp(1.25rem,1.05rem + .8vw,1.8rem);line-height:1.22}
+section,header,footer{padding-inline:clamp(16px,4vw,56px)}
+header.hero{padding-inline:clamp(16px,4vw,56px)}
+header.hero>.brand,header.hero>.two,
+#showcase>.showcase-shell,#showcase .showcase-shell,
+#classes>.classes-shell,#classes>.classes-content,#classes>.grid,#classes>.batch-announcement,footer>*{
+  width:min(100%,1320px);max-width:1320px;margin-inline:auto
+}
+header.hero>.two{width:min(100%,1320px)}
+.method-platform-heading{width:min(100%,1080px);max-width:1080px}
+#heroSubtitleText,.hero h1 .hero-sub,.hero h1 .hero-subtitle{
+  letter-spacing:normal!important;line-height:1.42!important;
+  font-size:clamp(1.02rem,.92rem + .55vw,1.42rem)!important
+}
+small.brand-subtitle,.phone-label,.connect-label,.showcase-kicker,.arcade-kicker,
+.games-preview-kicker,.batch-kicker,.mentor-role,.mentor-profile-role,
+.program-photo-caption small,.program-photo-credit,.hero-promo-kicker,
+.footer-illustration-note{
+  font-size:clamp(.78rem,.74rem + .1vw,.84rem)!important;line-height:1.45
+}
+.tag,.chip-row span,.hero-promo-chips span,.ecat-arcade-chip,.mentor-profile-copy .role{
+  font-size:clamp(.78rem,.76rem + .1vw,.88rem)
+}
+.showcase-heading p,.gallery-card-action,.ecat-vector-card figcaption span,
+.method-step p,.contact-entry>small,footer p,footer li{
+  font-size:clamp(.875rem,.84rem + .12vw,1rem);line-height:1.65
+}
+@media(min-width:761px){
+  nav.top.desk{
+    gap:clamp(3px,.35vw,7px)!important;
+    padding-left:clamp(8px,1.1vw,18px)!important;
+    padding-right:clamp(8px,1.1vw,18px)!important;
+    overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none;justify-content:flex-start
+  }
+  nav.top.desk::-webkit-scrollbar{display:none}
+  nav.top.desk>a{
+    flex:0 0 auto;padding:6px clamp(3px,.35vw,7px)!important;
+    font-size:clamp(.84rem,.78rem + .18vw,.94rem)!important;
+    line-height:1.2;white-space:nowrap
+  }
+}
+@media(max-width:760px){
+  section,header,footer{padding-inline:clamp(16px,4vw,28px)}
+  .hero h1{font-size:clamp(2.05rem,1.7rem + 2vw,2.5rem)}
+}
+
+/* Mitra text, language selector and touch controls. */
+#chat .mitra-log p{
+  font-size:clamp(.95rem,.92rem + .15vw,1.02rem)!important;line-height:1.6!important
+}
+#chat #ci,#chat .mitra-compose input{font-size:16px!important;min-height:44px}
+#chat #mitra-note,#chat .mitra-note{font-size:.76rem!important;line-height:1.4!important}
+#chat #mitra-advanced-toggle{font-size:.8rem!important;min-height:40px;padding-inline:12px}
+#chat .mitra-language-label select,#chat #helpLang{
+  box-sizing:border-box;width:clamp(128px,36vw,156px)!important;min-width:0!important;
+  max-width:156px!important;min-height:40px;padding:6px 22px 6px 8px!important;
+  font-size:.8rem!important;white-space:nowrap
+}
+#chat .mitra-topics-toggle{min-height:40px;font-size:.8rem}
+#chat .mitra-quick-questions button{min-height:40px;font-size:.8rem}
+#chat .mitra-voice-controls button,#chat .mitra-listen-toggle{
+  display:inline-flex;align-items:center;justify-content:center;min-height:44px!important;
+  padding:8px 12px;font-size:.82rem!important
+}
+#chat .mitra-voice-controls label{font-size:.8rem!important}
+#chat .mitra-voice-status{
+  display:block;flex:1 1 100%;min-width:0;color:#52617b;font-size:.76rem;line-height:1.35
+}
+#chat .mitra-listen-toggle{
+  margin:8px 0 0 auto;border:1px solid #cbd6e9;border-radius:999px;
+  background:#f5f7fc;color:#243c70;cursor:pointer
+}
+#chat .mitra-listen-toggle[aria-pressed="true"]{background:#e8efff;border-color:#879ed0}
+#chat .mitra-listen-toggle:focus-visible{outline:3px solid #d5a32a;outline-offset:2px}
+@media(hover:none){
+  #chat button,#chat select,#chat input{min-height:44px}
+  #chat .mitra-topics-toggle,#chat .mitra-quick-questions button{min-height:44px}
+}
+
+@media(min-width:1100px){
+  nav.top.desk{overflow:visible!important;justify-content:center}
+}
+
+#classes>h2{width:min(100%,1320px);margin-inline:auto}
+.hero h1{font-size:clamp(2.1rem,1.55rem + 2.8vw,4.35rem);line-height:1.12}
+.ad-slide h3{font-size:clamp(1.75rem,1.25rem + 2.1vw,3.8rem);line-height:1.12}
+.showcase-heading h2,#classes>h2{font-size:clamp(1.7rem,1.25rem + 1.65vw,2.8rem)}
