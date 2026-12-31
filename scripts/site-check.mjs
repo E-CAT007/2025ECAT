@@ -608,8 +608,13 @@ else pass("Mitra logs non-2xx Tavily responses");
 const mitraFront = read("assets/mitra-ai.js");
 if (/\.(?:innerHTML|outerHTML)\s*=|insertAdjacentHTML\s*\(|document\.write\s*\(/i.test(mitraFront)) {
   fail("Mitra frontend contains an unsafe HTML-writing sink");
-} else if (mitraFront.includes("textContent = text") && mitraFront.includes("a.textContent = source.title")) {
-  pass("Mitra answer messages and source titles are rendered as text, not HTML");
+} else if (
+  mitraFront.includes("function formatMitraMessage(el, rawText)") &&
+  mitraFront.includes("span.textContent = line") &&
+  mitraFront.includes("formatMitraMessage(p, text)") &&
+  mitraFront.includes("a.textContent = source.title")
+) {
+  pass("Mitra answer messages and source titles are rendered as safe DOM text nodes, not HTML");
 } else {
   fail("Mitra safe text rendering pattern changed; requires manual security review");
 }
