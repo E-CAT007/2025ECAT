@@ -58,8 +58,8 @@ for (const file of mobileCtaPages) {
 }
 if (read("index.html").includes(mobileCtaMarkup)) fail("homepage must retain its existing four-action quick-access bar without a duplicate CTA");
 else pass("homepage keeps its existing quick-access bar without a duplicate CTA");
-const landingCss = read("assets/landing-pages.css");
-if (!landingCss.includes(".ecat-mobile-cta{display:none}") || !landingCss.includes("@media(max-width:768px)") || !landingCss.includes("body.has-mobile-cta{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))")) {
+const standaloneCtaCss = read("assets/landing-pages.css");
+if (!standaloneCtaCss.includes(".ecat-mobile-cta{display:none}") || !standaloneCtaCss.includes("@media(max-width:768px)") || !standaloneCtaCss.includes("body.has-mobile-cta{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))")) {
   fail("standalone mobile CTA must be mobile-only and reserve safe-area-aware bottom space");
 } else pass("standalone mobile CTA is mobile-only and reserves safe-area-aware bottom space");
 const expectedCanonicals = {
