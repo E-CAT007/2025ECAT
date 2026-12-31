@@ -579,6 +579,11 @@ for (const [label, pattern] of [
 if (!read("mitra-worker/src/index.js").includes("step-by-step problem solving")) fail("Mitra Advanced AI must support step-by-step learning explanations");
 else pass("Mitra Advanced AI supports step-by-step learning explanations");
 
+const chatSecuritySource = read("assets/ecat-security.js");
+if (chatSecuritySource.includes("lastChatSubmit") || chatSecuritySource.includes("Please wait a moment before sending another question")) {
+  fail("Client-side chat cooldown must not delay instant local answers; rely on server-side AI rate limiting");
+} else pass("Mitra has no client-side chat delay; Worker rate limiting remains responsible for AI traffic");
+
 const front = read("assets/mitra-ai.js");
 if (!front.includes("MITRA_API_ENDPOINT")) fail("Mitra endpoint configuration missing");
 else pass("Mitra endpoint setting exists in front-end");
