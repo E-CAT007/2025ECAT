@@ -284,3 +284,10 @@ header.hero .hero-banner-image-frame img{
   max-width:100%;
   box-sizing:border-box;
 }
+
+/* Keep the decorative hero orbit inside the header; right:-17% creates horizontal scroll width. */
+header.hero::before{
+  right:0;
+  max-width:100%;
+  box-sizing:border-box;
+}
