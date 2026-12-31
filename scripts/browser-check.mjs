@@ -340,15 +340,15 @@ try {
         if (label === "desktop") {
           page.on("request", request => {
             const url = request.url();
-            if (/challenges\\.cloudflare\\.com\\/turnstile\\/v0\\/api\\.js/.test(url)) {
+            if (/challenges\.cloudflare\.com\/turnstile\/v0\/api\.js/.test(url)) {
               mitraTurnstileApiRequests.push(url);
             }
-            if (/ecat-mitra(?:-api)?\\.ecat007\\.workers\\.dev/.test(url)) {
+            if (/ecat-mitra(?:-api)?\.ecat007\.workers\.dev/.test(url)) {
               mitraWorkerRequests.push(url);
             }
           });
           const preloadRequestPromise = page.waitForRequest(
-            request => /challenges\\.cloudflare\\.com\\/turnstile\\/v0\\/api\\.js/.test(request.url()),
+            request => /challenges\.cloudflare\.com\/turnstile\/v0\/api\.js/.test(request.url()),
             { timeout: 3000 }
           ).catch(() => null);
           await page.locator("#methodMitraOpen").click();
