@@ -519,3 +519,184 @@ header.hero::before{
     line-height:1.25;
   }
 }
+
+
+/* PR B: clear typography, wider desktop sections and calm Mitra controls. */
+nav.top.desk>a{
+  font-size:clamp(0.84rem, 0.78rem + 0.18vw, 0.94rem)!important;
+  line-height:1.25;
+  flex:0 1 auto;
+  min-width:0;
+  padding:5px clamp(4px,0.55vw,9px);
+}
+@media(min-width:761px){
+  nav.top.desk{
+    flex-wrap:nowrap!important;
+    justify-content:center!important;
+    gap:clamp(4px,0.62vw,10px)!important;
+    overflow-x:hidden!important;
+    overflow-y:hidden!important;
+    width:100%;
+    max-width:100%;
+    box-sizing:border-box;
+    padding-left:clamp(10px,1.5vw,26px);
+    padding-right:clamp(10px,1.5vw,26px);
+  }
+}
+@media(max-width:760px){
+  nav.top.desk>a{
+    font-size:clamp(0.84rem, 0.78rem + 0.18vw, 0.94rem)!important;
+    padding:7px 10px;
+  }
+}
+
+/* Give the main content areas more usable desktop width without losing mobile gutters. */
+.hero>.two{
+  width:min(100%,1320px)!important;
+  max-width:1320px!important;
+  padding-inline:clamp(16px,4vw,56px);
+  box-sizing:border-box;
+}
+:where(.showcase-shell,.learning-gallery-shell,.ecat-arcade-shell,.method-platform-shell,.connect-wrap,.ecat-section-shell,.games-preview-shell){
+  width:min(100%,1320px)!important;
+  max-width:1320px!important;
+  margin-inline:auto!important;
+  padding-inline:clamp(16px,4vw,56px)!important;
+  box-sizing:border-box;
+}
+:where(.showcase-shell,.learning-gallery-shell,.connect-wrap,.ecat-section-shell,.games-preview-shell){
+  min-width:0;
+}
+.share-shell{
+  width:min(100%,1320px);
+  max-width:1320px;
+}
+.trust-strip{
+  max-width:1320px;
+  padding-left:clamp(16px,4vw,56px);
+  padding-right:clamp(16px,4vw,56px);
+  box-sizing:border-box;
+}
+:where(#showcase,.learning-gallery,.connect-section,.share-section,.ecat-learning-section,.ecat-mentor-section){
+  padding-left:clamp(16px,4vw,56px)!important;
+  padding-right:clamp(16px,4vw,56px)!important;
+}
+
+/* Avoid the negative inherited tracking that makes the hero subtitle look cramped. */
+#heroSubtitleText{
+  letter-spacing:normal!important;
+  line-height:1.42!important;
+  max-width:100%;
+}
+
+/* The method heading can use the wider reading column on desktop. */
+#method.method-platform .method-platform-shell{
+  width:min(100%,1320px)!important;
+  max-width:1320px!important;
+}
+#method.method-platform .method-platform-heading{
+  width:min(100%,1080px)!important;
+  max-width:1080px!important;
+}
+#method.method-platform .method-platform-heading h2{
+  max-width:none!important;
+  font-size:clamp(1.85rem,3.5vw,2.8rem)!important;
+  line-height:1.18!important;
+  letter-spacing:-.02em;
+}
+@media(max-width:620px){
+  #method.method-platform .method-platform-heading{
+    width:100%!important;
+    max-width:none!important;
+  }
+}
+
+/* Keep labels and all Mitra controls readable at phone size. */
+:where(.tag,.small-label,.showcase-kicker,.gallery-how-to,.games-preview-kicker,.games-preview-note,
+  .ecat-kicker,.method-eyebrow,.method-next-kicker,.batch-kicker,.contact-entry>small,
+  .contact-directory-heading>span,.share-kicker,.mitra-status,.mitra-note,
+  .mitra-voice-controls label,.mitra-voice-controls button,.mitra-quick-questions button,
+  .mitra-mode-row button){
+  font-size:max(13.4px,0.84rem)!important;
+  line-height:1.4;
+}
+#chat .mitra-heading strong,
+#chat .mitra-heading small{
+  font-size:max(13.4px,0.84rem)!important;
+  line-height:1.25;
+}
+#chat .mitra-status{
+  font-size:13.4px!important;
+  line-height:1.4;
+}
+#mitra-note{
+  font-size:14px!important;
+  line-height:1.45!important;
+  padding:4px 12px 10px;
+}
+#mitra-advanced-toggle{
+  min-height:44px;
+  padding:8px 12px;
+  font-size:14px!important;
+  line-height:1.3;
+}
+#chat #helpLang,
+#chat .mitra-language-label select{
+  width:clamp(112px,30vw,150px)!important;
+  min-width:112px!important;
+  max-width:150px!important;
+  padding:6px 22px 6px 8px!important;
+  font-size:14px!important;
+  line-height:1.3;
+}
+#ci,
+#chat .mitra-compose input{
+  font-size:16px!important;
+  line-height:1.4;
+}
+#chat .mitra-voice-controls label{
+  font-size:13.4px!important;
+}
+#chat .mitra-listen-button{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:82px;
+  min-height:44px;
+  padding:8px 12px;
+  border:1px solid #c7d4e9;
+  border-radius:10px;
+  background:#eef3ff;
+  color:#1d3977;
+  font-size:14px!important;
+  font-weight:800;
+  cursor:pointer;
+}
+#chat .mitra-listen-button[aria-pressed="true"]{
+  border-color:#17417f;
+  background:#173d80;
+  color:#fff;
+}
+#chat .mitra-message-actions{
+  display:flex;
+  align-self:flex-start;
+  gap:6px;
+  margin-top:-3px;
+  padding-left:2px;
+}
+#chat .mitra-listen-button:focus-visible{
+  outline:3px solid #e4b638;
+  outline-offset:2px;
+}
+@media(max-width:430px){
+  #chat #helpLang,
+  #chat .mitra-language-label select{
+    width:clamp(112px,34vw,128px)!important;
+    min-width:112px!important;
+    max-width:128px!important;
+    font-size:13.4px!important;
+  }
+  #chat .mitra-heading strong{font-size:13.4px!important}
+  #chat .mitra-log p{font-size:15px;line-height:1.55}
+  #chat .mitra-note{font-size:13.4px!important;line-height:1.4}
+}
