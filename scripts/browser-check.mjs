@@ -265,7 +265,7 @@ try {
           await page.waitForTimeout(350);
           await page.locator("#ci").fill("Explain photosynthesis step by step.");
           await page.locator("#cf button[type='submit']").click();
-          await page.locator("#log a[href*=\"wa.me/918101375578\"]").waitFor({ timeout: 3000 });
+          await page.locator("#log .mitra-handoff a[href^=\"https://wa.me/918101375578\"]").waitFor({ state: "attached", timeout: 3000 });
           record(mitraRemoteRequests.length === 0, "Advanced AI off uses a local WhatsApp handoff without contacting Turnstile or a Worker");
           await page.locator("#helpClose").click();
         }
