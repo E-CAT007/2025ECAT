@@ -438,6 +438,104 @@ try {
   }
 
 
+  // Exercise the admission form's human-check waiting -> ready -> second-tap flow.
+  const admissionFormPage = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  const admissionPayloads = [];
+  let failNextAdmissionPost = false;
+  await admissionFormPage.addInitScript(() => {
+    window.__ecatTurnstileOptions = null;
+    window.turnstile = {
+      render(_container, options) {
+        window.__ecatTurnstileOptions = options;
+        return "ecat-browser-test-widget";
+      },
+      reset() {},
+      getResponse() { return ""; }
+    };
+  });
+  await admissionFormPage.route(/https:\/\/turnstile-verify\.ecat007\.workers\.dev\/?/, async route => {
+    const request = route.request();
+    const corsHeaders = {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "POST, OPTIONS",
+      "access-control-allow-headers": "content-type",
+      "access-control-max-age": "60"
+    };
+    if (request.method() === "OPTIONS") {
+      await route.fulfill({ status: 204, headers: corsHeaders, body: "" });
+      return;
+    }
+    admissionPayloads.push(JSON.parse(request.postData() || "{}"));
+    if (failNextAdmissionPost) {
+      await route.fulfill({
+        status: 503,
+        headers: { ...corsHeaders, "content-type": "application/json" },
+        body: JSON.stringify({ success: false, error: "Test submission service unavailable." })
+      });
+      return;
+    }
+    await route.fulfill({
+      status: 200,
+      headers: { ...corsHeaders, "content-type": "application/json" },
+      body: JSON.stringify({ success: true })
+    });
+  });
+  const admissionResponse = await admissionFormPage.goto(new URL("index.html", base).href, { waitUntil: "domcontentloaded" });
+  record(Boolean(admissionResponse && admissionResponse.status() === 200), "admission form mock: homepage loads");
+  record(await admissionFormPage.locator("#s a.admission-whatsapp-fallback").count() === 0,
+    "admission form does not show a WhatsApp failure link before verification starts");
+  await admissionFormPage.locator("#n").focus();
+  await admissionFormPage.waitForFunction(() => Boolean(window.__ecatTurnstileOptions));
+  record((await admissionFormPage.locator("#s").innerText()).includes("Please complete the quick security check above, then tap Send again."),
+    "admission form shows calm security-check wording while Turnstile loads");
+  await admissionFormPage.evaluate(() => window.__ecatTurnstileOptions["before-interactive-callback"]());
+  record(await admissionFormPage.locator("#s a.admission-whatsapp-fallback").count() === 0,
+    "normal human-check waiting does not display the WhatsApp failure fallback");
+
+  await admissionFormPage.locator("#n").fill("ECAT Browser Test");
+  await admissionFormPage.locator("#contactEmail").fill("parent@example.com");
+  await admissionFormPage.locator("#c").selectOption({ label: "Classes IX and X" });
+  await admissionFormPage.locator("#m").fill("Please share admission details.");
+  await admissionFormPage.locator("#f button[type='submit']").click();
+  await admissionFormPage.waitForTimeout(100);
+  await admissionFormPage.evaluate(() => window.__ecatTurnstileOptions.callback("ecat-browser-test-token"));
+  await admissionFormPage.locator("#s").filter({ hasText: "Security check completed ✓ — tap Send to submit." }).waitFor();
+  record((await admissionFormPage.locator("#s").innerText()).includes("Security check completed ✓ — tap Send to submit."),
+    "admission form confirms token readiness and asks for the second tap");
+  record(admissionPayloads.length === 0,
+    "admission form does not submit automatically when the security check completes after the first tap");
+  record(await admissionFormPage.locator("#s a.admission-whatsapp-fallback").count() === 0,
+    "successful verification does not show a WhatsApp failure fallback");
+
+  await admissionFormPage.locator("#f button[type='submit']").click();
+  await admissionFormPage.locator("#s").filter({ hasText: "Thank you. Your enquiry has been received by ECAT." }).waitFor();
+  record(admissionPayloads.length === 1 && admissionPayloads[0]["cf-turnstile-response"] === "ecat-browser-test-token",
+    "the second tap submits the enquiry with the verified Turnstile token");
+
+  // A normal submission-service error is not a Turnstile failure and must not offer the fallback.
+  failNextAdmissionPost = true;
+  await admissionFormPage.locator("#n").fill("ECAT Browser Test");
+  await admissionFormPage.locator("#contactEmail").fill("parent@example.com");
+  await admissionFormPage.locator("#c").selectOption({ label: "Classes IX and X" });
+  await admissionFormPage.locator("#m").fill("Please share admission details.");
+  await admissionFormPage.evaluate(() => window.__ecatTurnstileOptions.callback("ecat-browser-test-token-2"));
+  await admissionFormPage.locator("#f button[type='submit']").click();
+  await admissionFormPage.locator("#s").filter({ hasText: "Test submission service unavailable." }).waitFor();
+  record(await admissionFormPage.locator("#s a.admission-whatsapp-fallback").count() === 0,
+    "a normal enquiry submission error does not display the Turnstile WhatsApp fallback");
+  await admissionFormPage.close();
+
+  // A real Turnstile script load failure does show the direct WhatsApp recovery link.
+  const failedTurnstilePage = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  await failedTurnstilePage.route("https://challenges.cloudflare.com/turnstile/v0/api.js*", route => route.abort());
+  const failedTurnstileResponse = await failedTurnstilePage.goto(new URL("index.html", base).href, { waitUntil: "domcontentloaded" });
+  record(Boolean(failedTurnstileResponse && failedTurnstileResponse.status() === 200), "Turnstile failure mock: homepage loads");
+  await failedTurnstilePage.locator("#n").focus();
+  await failedTurnstilePage.locator("#s a.admission-whatsapp-fallback").waitFor({ timeout: 4000 });
+  record((await failedTurnstilePage.locator("#s a.admission-whatsapp-fallback").getAttribute("href")).startsWith("https://wa.me/918101375578"),
+    "a genuine Turnstile API load failure shows the ECAT Coaching WhatsApp recovery link");
+  await failedTurnstilePage.close();
+
   // Verify the phone link stays fully visible in the shared standalone navigation
   // on desktop and tablet widths across all three academic landing pages.
   for (const width of [800, 1280]) {
